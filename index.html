@@ -25,7 +25,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 overflow-x: hidden;
-padding: 16px 12px 48px;
+padding: 12px 10px 28px;
 }
 [hidden] {
 display: none !important;
@@ -42,7 +42,7 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 gap: 8px;
-margin-bottom: 12px;
+margin-bottom: 8px;
 z-index: 20;
 }
 .nav-group {
@@ -108,7 +108,7 @@ display: none !important;
 .stage {
 position: relative;
 width: min(460px, 94vw);
-min-height: 480px;
+min-height: 440px;
 display: flex;
 flex-direction: column;
 align-items: center;
@@ -285,7 +285,7 @@ pointer-events: none;
 .open-btn {
 appearance: none;
 border: none;
-padding: 12px 30px;
+padding: 10px 28px;
 border-radius: 9999px;
 font-size: 14px;
 font-weight: 800;
@@ -307,7 +307,7 @@ cursor: not-allowed;
 display: none;
 flex-direction: column;
 align-items: center;
-gap: 12px;
+gap: 10px;
 z-index: 6;
 perspective: 1200px;
 }
@@ -512,6 +512,13 @@ scroll-snap-stop: always;
 display: flex;
 flex-direction: column;
 gap: 4px;
+}
+.card-tags-person {
+font-size: 10px;
+font-weight: 800;
+text-align: center;
+color: #1e293b;
+line-height: 1.2;
 }
 .card-tags {
 display: flex;
@@ -725,6 +732,17 @@ padding: 3px 9px;
 border-radius: 9999px;
 cursor: pointer;
 }
+.dex-active-name {
+appearance: none;
+border: 1px solid #f472b6;
+background: rgba(244, 114, 182, 0.2);
+color: #fce7f3;
+font-size: 10px;
+font-weight: 800;
+padding: 3px 9px;
+border-radius: 9999px;
+cursor: pointer;
+}
 .dex-tag-clear {
 appearance: none;
 border: 1px solid rgba(248, 113, 113, 0.45);
@@ -739,7 +757,7 @@ cursor: pointer;
 .dex-tag-drawer {
 display: none;
 flex-direction: column;
-gap: 7px;
+gap: 8px;
 padding-top: 6px;
 border-top: 1px dashed rgba(148, 163, 184, 0.22);
 }
@@ -747,7 +765,7 @@ border-top: 1px dashed rgba(148, 163, 184, 0.22);
 display: flex;
 }
 .dex-tag-search {
-width: min(260px, 78vw);
+width: min(300px, 82vw);
 border: 1px solid rgba(148, 163, 184, 0.35);
 background: rgba(15, 23, 42, 0.9);
 color: #f8fafc;
@@ -756,11 +774,17 @@ padding: 5px 10px;
 border-radius: 9999px;
 outline: none;
 }
+.dex-sub-label {
+font-size: 10px;
+font-weight: 800;
+color: #94a3b8;
+margin-top: 2px;
+}
 .dex-tag-list {
 display: flex;
 flex-wrap: wrap;
 gap: 5px;
-max-height: 150px;
+max-height: 140px;
 overflow-y: auto;
 padding: 2px 0;
 }
@@ -780,6 +804,11 @@ background: #38bdf8;
 border-color: #e0f2fe;
 color: #090d16;
 }
+.dex-tag-opt.name-opt.selected {
+background: #f472b6;
+border-color: #fce7f3;
+color: #090d16;
+}
 .dex-gallery {
 display: grid;
 grid-template-columns: repeat(4, var(--dex-w));
@@ -789,11 +818,12 @@ gap: var(--dex-gap);
 .dex-card {
 position: relative;
 width: var(--dex-w);
+padding: 3px;
 border-radius: 12px;
 overflow: hidden;
 display: flex;
 flex-direction: column;
-border: 2px solid rgba(148, 163, 184, 0.28);
+border: 2px solid rgba(148, 163, 184, 0.35);
 background: rgba(15, 23, 42, 0.88);
 cursor: pointer;
 transition: transform 0.16s ease, box-shadow 0.16s ease;
@@ -802,26 +832,14 @@ transition: transform 0.16s ease, box-shadow 0.16s ease;
 transform: translateY(-3px);
 box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
 }
-.dex-card.locked {
-cursor: default;
-opacity: 0.72;
-}
-.dex-card.locked:hover {
-transform: none;
-box-shadow: none;
-}
 .dex-card.in-progress {
-cursor: pointer;
-opacity: 0.92;
-}
-.dex-card.in-progress:hover {
-transform: translateY(-3px);
-box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+opacity: 0.94;
 }
 .dex-thumb-wrap {
 position: relative;
-width: calc(var(--dex-w) - 4px);
-height: calc((var(--dex-w) - 4px) * 1.33);
+width: calc(var(--dex-w) - 10px);
+height: calc((var(--dex-w) - 10px) * 1.33);
+border-radius: 8px 8px 0 0;
 background: #0f172a;
 overflow: hidden;
 display: flex;
@@ -830,8 +848,8 @@ justify-content: center;
 }
 .dex-thumb {
 display: block;
-width: calc(var(--dex-w) - 4px);
-height: calc((var(--dex-w) - 4px) * 1.33);
+width: calc(var(--dex-w) - 10px);
+height: calc((var(--dex-w) - 10px) * 1.33);
 object-fit: cover;
 object-position: top center;
 }
@@ -851,20 +869,9 @@ border-radius: 14px;
 background: rgba(15, 23, 42, 0.65);
 border: 1px dashed rgba(148, 163, 184, 0.28);
 }
-.dex-badge {
-position: absolute;
-top: 6px;
-left: 6px;
-font-size: 8px;
-font-weight: 900;
-padding: 2px 6px;
-border-radius: 9999px;
-color: #0f172a;
-border: 1px solid rgba(15, 23, 42, 0.3);
-box-shadow: none;
-}
 .dex-cap {
-padding: 6px 7px;
+padding: 5px 6px;
+border-radius: 0 0 8px 8px;
 display: flex;
 flex-direction: column;
 gap: 2px;
@@ -958,8 +965,8 @@ display: none;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-gap: 12px;
-padding: 16px 12px;
+gap: 8px;
+padding: 10px 8px;
 z-index: 60;
 overflow-y: auto;
 }
@@ -979,7 +986,7 @@ background: rgba(15, 23, 42, 0.95);
 color: #f8fafc;
 font-size: 12px;
 font-weight: 800;
-padding: 9px 24px;
+padding: 8px 22px;
 border-radius: 9999px;
 cursor: pointer;
 }
@@ -1064,12 +1071,15 @@ to { transform: scale(1.65); opacity: 0; }
 <div class="dex-controls" id="dex-controls"></div>
 </div>
 <div class="dex-tag-row">
-<button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグ一覧</button>
+<button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグ・女性一覧</button>
 <div class="dex-active-tags" id="dex-active-tags"></div>
 </div>
 <div class="dex-tag-drawer" id="dex-tag-drawer">
-<input type="search" class="dex-tag-search" id="dex-tag-search" placeholder="タグ名で検索...">
+<input type="search" class="dex-tag-search" id="dex-tag-search" placeholder="タグ名・女性名で検索...">
+<div class="dex-sub-label">タグ一覧 (全件)</div>
 <div class="dex-tag-list" id="dex-tag-list"></div>
+<div class="dex-sub-label">女性一覧 (獲得済みのみ)</div>
+<div class="dex-tag-list" id="dex-name-list"></div>
 </div>
 </div>
 <div class="dex-gallery" id="dex-gallery"></div>
@@ -1116,6 +1126,7 @@ allowDuplicate: false,
 dexFilter: "ALL",
 dexOnlyOwned: false,
 dexTags: [],
+dexNames: [],
 dexTagSearch: "",
 dexTagDrawerOpen: false,
 dexPage: 1,
@@ -1164,6 +1175,7 @@ dexActiveTags: document.getElementById("dex-active-tags"),
 dexTagDrawer: document.getElementById("dex-tag-drawer"),
 dexTagSearch: document.getElementById("dex-tag-search"),
 dexTagList: document.getElementById("dex-tag-list"),
+dexNameList: document.getElementById("dex-name-list"),
 dexGallery: document.getElementById("dex-gallery"),
 dexPager: document.getElementById("dex-pager"),
 dexModal: document.getElementById("dex-modal"),
@@ -1198,9 +1210,9 @@ let modalSeqToken = 0;
 let activeScratch = null;
 let cardScaleRatio = 1;
 let lockedCardViewportW = window.innerWidth;
-let lockedCardMaxH = Math.max(240, window.innerHeight - 50);
+let lockedCardMaxH = Math.max(240, window.innerHeight - 95);
 let lockedModalViewportW = window.innerWidth;
-let lockedModalMaxH = Math.max(240, window.innerHeight - 50);
+let lockedModalMaxH = Math.max(240, window.innerHeight - 75);
 function getNeededCount(rarity) {
 return RARITY_NEEDED[rarity] || 3;
 }
@@ -1247,12 +1259,12 @@ window.addEventListener("resize", () => {
 resizeCanvas();
 if (Math.abs(window.innerWidth - lockedCardViewportW) > 2) {
 lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 200);
+lockedCardMaxH = Math.max(240, window.innerHeight - 95);
 adjustCardScale();
 }
 if (Math.abs(window.innerWidth - lockedModalViewportW) > 2) {
 lockedModalViewportW = window.innerWidth;
-lockedModalMaxH = Math.max(240, window.innerHeight - 130);
+lockedModalMaxH = Math.max(240, window.innerHeight - 75);
 adjustModalScale();
 }
 });
@@ -1306,13 +1318,22 @@ if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return
 if (y < 1800 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return null;
 return { y, m, d };
 }
-function calcAge(birth) {
+function calcAge(birth, dayStr) {
 if (!birth) return null;
+const target = parseBirthDate(dayStr);
+let refY, refM, refD;
+if (target) {
+refY = target.y;
+refM = target.m;
+refD = target.d;
+} else {
 const now = new Date();
-let age = now.getFullYear() - birth.y;
-const curM = now.getMonth() + 1;
-const curD = now.getDate();
-if (curM < birth.m || (curM === birth.m && curD < birth.d)) {
+refY = now.getFullYear();
+refM = now.getMonth() + 1;
+refD = now.getDate();
+}
+let age = refY - birth.y;
+if (refM < birth.m || (refM === birth.m && refD < birth.d)) {
 age -= 1;
 }
 return age >= 0 ? age : null;
@@ -1488,12 +1509,7 @@ return a.sourceOrder - b.sourceOrder;
 byDay.forEach((card, idx) => {
 card.no = idx + 1;
 });
-state.uniqueCards = list.sort((a, b) => {
-const ra = RARITY_ORDER.indexOf(a.rarity);
-const rb = RARITY_ORDER.indexOf(b.rarity);
-if (ra !== rb) return ra - rb;
-return a.no - b.no;
-});
+state.uniqueCards = byDay;
 }
 function formatCardHeaderMeta(card) {
 const nameParts = [];
@@ -1502,7 +1518,7 @@ const jobSeen = new Set();
 card.names.forEach((personName) => {
 const info = state.nameMap[personName];
 if (info) {
-const age = calcAge(info.birth);
+const age = calcAge(info.birth, card.day);
 nameParts.push(age !== null ? personName + "(" + age + ")" : personName);
 if (info.job && !jobSeen.has(info.job)) {
 jobSeen.add(info.job);
@@ -1514,7 +1530,7 @@ nameParts.push(personName);
 });
 return {
 nameText: nameParts.join("×"),
-jobText: jobs.join(" / ")
+jobText: jobs.join(" × ")
 };
 }
 function showError(message) {
@@ -1974,9 +1990,13 @@ viewport.scrollTo({ left: targetIdx * w, behavior: "smooth" });
 }
 function buildTagSlides(card, viewport) {
 const slideFrag = document.createDocumentFragment();
-card.names.forEach((_, idx) => {
+card.names.forEach((personName, idx) => {
 const slide = document.createElement("div");
 slide.className = "card-tags-slide";
+const personLabel = document.createElement("div");
+personLabel.className = "card-tags-person";
+personLabel.textContent = personName;
+slide.appendChild(personLabel);
 const tagBox = document.createElement("div");
 tagBox.className = "card-tags";
 const tagsToShow = card.personEffective[idx] || [];
@@ -2002,11 +2022,17 @@ targets.name.classList.remove("is-hidden-meta");
 targets.job.classList.remove("is-hidden-meta");
 targets.day.classList.remove("is-hidden-meta");
 targets.title.classList.remove("is-hidden-meta");
+targets.tagsViewport.querySelectorAll(".card-tags-person").forEach((p) => {
+p.classList.remove("is-hidden-meta");
+});
 } else {
 targets.name.classList.add("is-hidden-meta");
 targets.job.classList.add("is-hidden-meta");
 targets.day.classList.add("is-hidden-meta");
 targets.title.classList.add("is-hidden-meta");
+targets.tagsViewport.querySelectorAll(".card-tags-person").forEach((p) => {
+p.classList.add("is-hidden-meta");
+});
 }
 }
 function applyCardTextData(card, targets, showMeta) {
@@ -2159,7 +2185,8 @@ setCardMetaVisibility({
 name: el.cardName,
 job: el.cardJob,
 day: el.cardDay,
-title: el.cardTitle
+title: el.cardTitle,
+tagsViewport: el.cardTagsViewport
 }, true);
 requestAnimationFrame(() => {
 if (el.cardScene.classList.contains("active")) {
@@ -2200,13 +2227,12 @@ finish();
 }
 function openDexModal(card) {
 const count = getCardCount(card.key);
-if (count <= 0) return;
 const needed = getNeededCount(card.rarity);
 const unlocked = count >= needed;
 modalSeqToken += 1;
 const token = modalSeqToken;
 lockedModalViewportW = window.innerWidth;
-lockedModalMaxH = Math.max(240, window.innerHeight - 130);
+lockedModalMaxH = Math.max(240, window.innerHeight - 75);
 const modalTargets = {
 cardEl: el.modalCardEl,
 baseClass: "card",
@@ -2275,17 +2301,47 @@ el.packBottom.getAnimations().forEach((a) => a.cancel());
 el.tearBeam.getAnimations().forEach((a) => a.cancel());
 el.packSpill.getAnimations().forEach((a) => a.cancel());
 }
-function collectAvailableTags() {
-const tagSet = new Set();
-state.uniqueCards.forEach((card) => {
-if (!isCardUnlocked(card)) return;
-card.allTags.forEach((t) => tagSet.add(t));
+function collectAllTagsOrdered() {
+const countMap = new Map();
+const firstOrder = new Map();
+let orderSeq = 0;
+const ordered = state.uniqueCards.slice().sort((a, b) => a.sourceOrder - b.sourceOrder);
+ordered.forEach((card) => {
+card.allTags.forEach((t) => {
+countMap.set(t, (countMap.get(t) || 0) + 1);
+if (!firstOrder.has(t)) {
+firstOrder.set(t, orderSeq);
+orderSeq += 1;
+}
 });
-return Array.from(tagSet).sort((a, b) => {
-const ra = RARITY_ORDER.indexOf(state.tagMap[a] || "N");
-const rb = RARITY_ORDER.indexOf(state.tagMap[b] || "N");
-if (ra !== rb) return rb - ra;
-return a.localeCompare(b, "ja");
+});
+return Array.from(countMap.keys()).sort((a, b) => {
+const ca = countMap.get(a);
+const cb = countMap.get(b);
+if (ca !== cb) return cb - ca;
+return firstOrder.get(a) - firstOrder.get(b);
+});
+}
+function collectOwnedNamesOrdered() {
+const countMap = new Map();
+const firstOrder = new Map();
+let orderSeq = 0;
+const ordered = state.uniqueCards.slice().sort((a, b) => a.sourceOrder - b.sourceOrder);
+ordered.forEach((card) => {
+if (!isCardUnlocked(card)) return;
+card.names.forEach((n) => {
+countMap.set(n, (countMap.get(n) || 0) + 1);
+if (!firstOrder.has(n)) {
+firstOrder.set(n, orderSeq);
+orderSeq += 1;
+}
+});
+});
+return Array.from(countMap.keys()).sort((a, b) => {
+const ca = countMap.get(a);
+const cb = countMap.get(b);
+if (ca !== cb) return cb - ca;
+return firstOrder.get(a) - firstOrder.get(b);
 });
 }
 function toggleDexTag(tag) {
@@ -2299,11 +2355,34 @@ state.dexTags.push(tag);
 state.dexPage = 1;
 updateDexUI();
 }
-function matchesTagFilter(card, selectedTags) {
-if (selectedTags.length === 0) return true;
+function toggleDexName(name) {
+if (!name) return;
+const idx = state.dexNames.indexOf(name);
+if (idx >= 0) {
+state.dexNames.splice(idx, 1);
+} else {
+state.dexNames.push(name);
+}
+state.dexPage = 1;
+updateDexUI();
+}
+function matchesTagAndNameFilter(card, selectedTags, selectedNames) {
+const hasTag = selectedTags.length > 0;
+const hasName = selectedNames.length > 0;
+if (!hasTag && !hasName) return true;
+if (hasTag && hasName) {
+return card.names.some((n, idx) => {
+if (!selectedNames.includes(n)) return false;
+const effList = card.personEffective[idx] || [];
+return selectedTags.every((t) => effList.includes(t));
+});
+}
+if (hasTag) {
 return card.personEffective.some((effList) => {
 return selectedTags.every((t) => effList.includes(t));
 });
+}
+return selectedNames.every((n) => card.names.includes(n));
 }
 function updateDexUI() {
 el.dexSummary.textContent = "図鑑一覧";
@@ -2331,8 +2410,10 @@ updateDexUI();
 });
 ctrlFrag.appendChild(ownedToggleBtn);
 el.dexControls.replaceChildren(ctrlFrag);
-const availTags = collectAvailableTags();
+const availTags = collectAllTagsOrdered();
+const availNames = collectOwnedNamesOrdered();
 state.dexTags = state.dexTags.filter((t) => availTags.includes(t));
+state.dexNames = state.dexNames.filter((n) => availNames.includes(n));
 if (state.dexTagDrawerOpen) {
 el.dexTagDrawer.classList.add("open");
 el.dexTagDrawerBtn.classList.add("active");
@@ -2349,26 +2430,35 @@ chip.textContent = t + " ×";
 chip.addEventListener("click", () => toggleDexTag(t));
 activeFrag.appendChild(chip);
 });
-if (state.dexTags.length > 0) {
+state.dexNames.forEach((n) => {
+const chip = document.createElement("button");
+chip.type = "button";
+chip.className = "dex-active-name";
+chip.textContent = n + " ×";
+chip.addEventListener("click", () => toggleDexName(n));
+activeFrag.appendChild(chip);
+});
+if (state.dexTags.length > 0 || state.dexNames.length > 0) {
 const clearBtn = document.createElement("button");
 clearBtn.type = "button";
 clearBtn.className = "dex-tag-clear";
 clearBtn.textContent = "解除";
 clearBtn.addEventListener("click", () => {
 state.dexTags = [];
+state.dexNames = [];
 state.dexPage = 1;
 updateDexUI();
 });
 activeFrag.appendChild(clearBtn);
 }
 el.dexActiveTags.replaceChildren(activeFrag);
-renderDexTagList(availTags);
+renderDexFilterLists(availTags, availNames);
 const filteredCards = state.uniqueCards.filter((card) => {
 if (state.dexFilter !== "ALL" && card.rarity !== state.dexFilter) return false;
 const unlocked = isCardUnlocked(card);
 if (state.dexOnlyOwned && !unlocked) return false;
-if (state.dexTags.length > 0 && !unlocked) return false;
-if (!matchesTagFilter(card, state.dexTags)) return false;
+if (state.dexNames.length > 0 && !unlocked) return false;
+if (!matchesTagAndNameFilter(card, state.dexTags, state.dexNames)) return false;
 return true;
 });
 const totalPages = Math.max(1, Math.ceil(filteredCards.length / DEX_PER_PAGE));
@@ -2383,11 +2473,9 @@ const needed = getNeededCount(card.rarity);
 const unlocked = count >= needed;
 const item = document.createElement("div");
 if (unlocked) {
-item.className = "dex-card";
-} else if (count > 0) {
-item.className = "dex-card in-progress";
+item.className = "dex-card theme-" + card.rarity;
 } else {
-item.className = "dex-card locked";
+item.className = "dex-card in-progress theme-" + card.rarity;
 }
 const thumbWrap = document.createElement("div");
 thumbWrap.className = "dex-thumb-wrap";
@@ -2407,8 +2495,7 @@ errBox.textContent = "画像読込エラー";
 thumbWrap.appendChild(errBox);
 };
 thumbWrap.appendChild(img);
-item.addEventListener("click", () => openDexModal(card));
-} else if (count > 0) {
+} else {
 const progBox = document.createElement("div");
 progBox.className = "dex-progress-box";
 const lockMark = document.createElement("div");
@@ -2423,17 +2510,8 @@ progBar.appendChild(progFill);
 progBox.appendChild(lockMark);
 progBox.appendChild(progBar);
 thumbWrap.appendChild(progBox);
-item.addEventListener("click", () => openDexModal(card));
-} else {
-const lockMark = document.createElement("div");
-lockMark.className = "dex-locked-mark";
-lockMark.textContent = "???";
-thumbWrap.appendChild(lockMark);
 }
-const badge = document.createElement("span");
-badge.className = "dex-badge theme-" + card.rarity;
-badge.textContent = card.rarity;
-thumbWrap.appendChild(badge);
+item.addEventListener("click", () => openDexModal(card));
 const cap = document.createElement("div");
 cap.className = "dex-cap";
 const capName = document.createElement("div");
@@ -2453,7 +2531,7 @@ const empty = document.createElement("div");
 empty.className = "dex-empty";
 if (state.uniqueCards.length === 0) {
 empty.textContent = "カードデータが読み込まれていません。";
-} else if (state.dexTags.length > 0 || state.dexFilter !== "ALL") {
+} else if (state.dexTags.length > 0 || state.dexNames.length > 0 || state.dexFilter !== "ALL") {
 empty.textContent = "選択中の条件に一致するカードがありません。";
 } else {
 empty.textContent = "表示できる解放済み画像がありません（右上のボタンで全表示にできます）。";
@@ -2463,9 +2541,9 @@ galFrag.appendChild(empty);
 el.dexGallery.replaceChildren(galFrag);
 renderDexPager(filteredCards.length, totalPages);
 }
-function renderDexTagList(availTags) {
+function renderDexFilterLists(availTags, availNames) {
 const q = state.dexTagSearch.trim().toLowerCase();
-const listFrag = document.createDocumentFragment();
+const tagFrag = document.createDocumentFragment();
 availTags.forEach((t) => {
 if (q && !t.toLowerCase().includes(q)) return;
 const btn = document.createElement("button");
@@ -2474,15 +2552,33 @@ const selected = state.dexTags.includes(t);
 btn.className = "dex-tag-opt" + (selected ? " selected" : "");
 btn.textContent = t;
 btn.addEventListener("click", () => toggleDexTag(t));
-listFrag.appendChild(btn);
+tagFrag.appendChild(btn);
 });
-if (listFrag.childNodes.length === 0) {
+if (tagFrag.childNodes.length === 0) {
 const span = document.createElement("span");
 span.className = "dex-page-info";
-span.textContent = availTags.length === 0 ? "解放済みカードのタグがありません" : "一致するタグがありません";
-listFrag.appendChild(span);
+span.textContent = availTags.length === 0 ? "タグがありません" : "一致するタグがありません";
+tagFrag.appendChild(span);
 }
-el.dexTagList.replaceChildren(listFrag);
+el.dexTagList.replaceChildren(tagFrag);
+const nameFrag = document.createDocumentFragment();
+availNames.forEach((n) => {
+if (q && !n.toLowerCase().includes(q)) return;
+const btn = document.createElement("button");
+btn.type = "button";
+const selected = state.dexNames.includes(n);
+btn.className = "dex-tag-opt name-opt" + (selected ? " selected" : "");
+btn.textContent = n;
+btn.addEventListener("click", () => toggleDexName(n));
+nameFrag.appendChild(btn);
+});
+if (nameFrag.childNodes.length === 0) {
+const span = document.createElement("span");
+span.className = "dex-page-info";
+span.textContent = availNames.length === 0 ? "獲得済みの女性がいません" : "一致する女性がいません";
+nameFrag.appendChild(span);
+}
+el.dexNameList.replaceChildren(nameFrag);
 }
 function renderDexPager(totalItems, totalPages) {
 const frag = document.createDocumentFragment();
@@ -2545,10 +2641,6 @@ el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 });
 frag.appendChild(nextBtn);
-const info = document.createElement("span");
-info.className = "dex-page-info";
-info.textContent = state.dexPage + " / " + totalPages + " ページ (" + totalItems + "件)";
-frag.appendChild(info);
 el.dexPager.replaceChildren(frag);
 }
 async function openPackSequence() {
@@ -2618,7 +2710,7 @@ const botAnim = el.packBottom.animate([
 ], { duration: 360, easing: "ease-in", fill: "forwards" });
 await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(900)])]);
 lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 200);
+lockedCardMaxH = Math.max(240, window.innerHeight - 95);
 el.packWrap.classList.add("hidden");
 el.cardScene.classList.add("active");
 adjustCardScale();
@@ -2745,7 +2837,7 @@ updateDexUI();
 });
 el.dexTagSearch.addEventListener("input", () => {
 state.dexTagSearch = el.dexTagSearch.value || "";
-renderDexTagList(collectAvailableTags());
+renderDexFilterLists(collectAllTagsOrdered(), collectOwnedNamesOrdered());
 });
 el.navGacha.addEventListener("click", () => switchView("gacha"));
 el.navDex.addEventListener("click", () => switchView("dex"));
@@ -2760,6 +2852,7 @@ if (window.confirm("獲得済みのデータをリセットしますか？")) {
 state.counts.clear();
 saveOwned();
 state.dexTags = [];
+state.dexNames = [];
 state.dexPage = 1;
 resetToPack();
 switchView("gacha");
