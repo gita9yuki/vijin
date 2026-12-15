@@ -376,16 +376,16 @@ color: #111827;
 .card-header {
 position: relative;
 z-index: 3;
-display: grid;
-grid-template-columns: auto 1fr;
+display: flex;
+flex-direction: column;
 align-items: center;
-gap: 8px;
-min-height: 30px;
+gap: 4px;
+width: var(--card-inner-w);
 }
 .card-rarity {
 position: relative;
 overflow: hidden;
-justify-self: start;
+align-self: flex-start;
 font-size: 15px;
 font-weight: 900;
 letter-spacing: 0.08em;
@@ -396,6 +396,7 @@ border: 1px solid rgba(15, 23, 42, 0.25);
 box-shadow: none;
 }
 .card-name-wrap {
+width: var(--card-inner-w);
 min-width: 0;
 display: flex;
 flex-direction: column;
@@ -805,12 +806,12 @@ gap: var(--dex-gap);
 .dex-card {
 position: relative;
 width: var(--dex-w);
-padding: 4px;
-border-radius: 12px;
+padding: 2px;
+border-radius: 10px;
 overflow: hidden;
 display: flex;
 flex-direction: column;
-border: 2px soild #d4d4d8;
+border: 1px solid #d4d4d8;
 background: whitesmoke;
 cursor: pointer;
 transition: transform 0.16s ease, box-shadow 0.16s ease;
@@ -848,8 +849,8 @@ opacity: 0.94;
 }
 .dex-thumb-wrap {
 position: relative;
-width: calc(var(--dex-w) - 12px);
-height: calc((var(--dex-w) - 12px) * 1.33);
+width: calc(var(--dex-w) - 6px);
+height: calc((var(--dex-w) - 6px) * 1.33);
 border-radius: 7px 7px 0 0;
 background: #0f172a;
 overflow: hidden;
@@ -859,8 +860,8 @@ justify-content: center;
 }
 .dex-thumb {
 display: block;
-width: calc(var(--dex-w) - 12px);
-height: calc((var(--dex-w) - 12px) * 1.33);
+width: calc(var(--dex-w) - 6px);
+height: calc((var(--dex-w) - 6px) * 1.33);
 object-fit: cover;
 object-position: top center;
 }
