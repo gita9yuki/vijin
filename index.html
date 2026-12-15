@@ -8,7 +8,7 @@
 --card-inner-w: calc(var(--card-w) - 28px);
 --dex-view-w: min(740px, 94vw);
 --dex-gap: 10px;
---dex-w: calc((var(--dex-view-w) - var(--dex-gap) * 3) / 4);
+--dex-w: calc((var(--dex-view-w) - var(--dex-gap) * 3) * 0.25);
 }
 * {
 box-sizing: border-box;
@@ -25,7 +25,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 overflow-x: hidden;
-padding: 12px 10px 28px;
+padding: 10px 10px 16px;
 }
 [hidden] {
 display: none !important;
@@ -42,7 +42,7 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 gap: 8px;
-margin-bottom: 8px;
+margin-bottom: 6px;
 z-index: 20;
 }
 .nav-group {
@@ -113,7 +113,6 @@ display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-perspective: 1200px;
 z-index: 10;
 }
 .aura-ring {
@@ -305,9 +304,10 @@ cursor: not-allowed;
 }
 .card-scene {
 display: none;
+align-self: stretch;
 flex-direction: column;
 align-items: center;
-gap: 10px;
+gap: 8px;
 z-index: 6;
 perspective: 1200px;
 }
@@ -315,6 +315,7 @@ perspective: 1200px;
 display: flex;
 }
 .card-scaler {
+align-self: stretch;
 display: flex;
 justify-content: center;
 align-items: flex-start;
@@ -323,6 +324,8 @@ will-change: height;
 .card-flipper {
 position: relative;
 width: var(--card-w);
+flex: 0 0 auto;
+margin: 0 auto;
 transform-style: preserve-3d;
 will-change: transform;
 transform-origin: top center;
@@ -764,27 +767,11 @@ border-top: 1px dashed rgba(148, 163, 184, 0.22);
 .dex-tag-drawer.open {
 display: flex;
 }
-.dex-tag-search {
-width: min(300px, 82vw);
-border: 1px solid rgba(148, 163, 184, 0.35);
-background: rgba(15, 23, 42, 0.9);
-color: #f8fafc;
-font-size: 11px;
-padding: 5px 10px;
-border-radius: 9999px;
-outline: none;
-}
-.dex-sub-label {
-font-size: 10px;
-font-weight: 800;
-color: #94a3b8;
-margin-top: 2px;
-}
 .dex-tag-list {
 display: flex;
 flex-wrap: wrap;
 gap: 5px;
-max-height: 140px;
+max-height: 160px;
 overflow-y: auto;
 padding: 2px 0;
 }
@@ -818,15 +805,39 @@ gap: var(--dex-gap);
 .dex-card {
 position: relative;
 width: var(--dex-w);
-padding: 3px;
+padding: 4px;
 border-radius: 12px;
 overflow: hidden;
 display: flex;
 flex-direction: column;
-border: 2px solid rgba(148, 163, 184, 0.35);
-background: rgba(15, 23, 42, 0.88);
+border: 2px solid #d4d4d8;
+background: whitesmoke;
 cursor: pointer;
 transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.dex-card.theme-N {
+background: whitesmoke;
+border-color: #d4d4d8;
+}
+.dex-card.theme-R {
+background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6);
+border-color: #60a5fa;
+box-shadow: 0 8px 18px rgba(173, 216, 230, 0.25);
+}
+.dex-card.theme-SR {
+background: linear-gradient(145deg, #dcfff4, aquamarine, #34d399);
+border-color: #10b981;
+box-shadow: 0 8px 20px rgba(127, 255, 212, 0.3);
+}
+.dex-card.theme-SSR {
+background: linear-gradient(135deg, #fff6b7 0px, gold 110px, #eab308 210px, #fff2a6 290px, #ca8a04 380px);
+border-color: #fef08a;
+box-shadow: 0 0 16px rgba(255, 215, 0, 0.38);
+}
+.dex-card.theme-UR {
+background: linear-gradient(125deg, #ff9aa2, #ffdac1, #b5ead7, #c7ceea, #f7b2ff, #ff9aa2);
+border-color: #ffffff;
+box-shadow: 0 0 18px rgba(167, 139, 250, 0.5);
 }
 .dex-card:hover {
 transform: translateY(-3px);
@@ -837,9 +848,9 @@ opacity: 0.94;
 }
 .dex-thumb-wrap {
 position: relative;
-width: calc(var(--dex-w) - 10px);
-height: calc((var(--dex-w) - 10px) * 1.33);
-border-radius: 8px 8px 0 0;
+width: calc(var(--dex-w) - 12px);
+height: calc((var(--dex-w) - 12px) * 1.33);
+border-radius: 7px 7px 0 0;
 background: #0f172a;
 overflow: hidden;
 display: flex;
@@ -848,8 +859,8 @@ justify-content: center;
 }
 .dex-thumb {
 display: block;
-width: calc(var(--dex-w) - 10px);
-height: calc((var(--dex-w) - 10px) * 1.33);
+width: calc(var(--dex-w) - 12px);
+height: calc((var(--dex-w) - 12px) * 1.33);
 object-fit: cover;
 object-position: top center;
 }
@@ -860,7 +871,8 @@ text-align: center;
 padding: 8px;
 }
 .dex-empty {
-grid-column: 1 / -1;
+grid-column-start: 1;
+grid-column-end: -1;
 padding: 36px 14px;
 text-align: center;
 color: #94a3b8;
@@ -871,7 +883,7 @@ border: 1px dashed rgba(148, 163, 184, 0.28);
 }
 .dex-cap {
 padding: 5px 6px;
-border-radius: 0 0 8px 8px;
+border-radius: 0 0 7px 7px;
 display: flex;
 flex-direction: column;
 gap: 2px;
@@ -966,7 +978,7 @@ flex-direction: column;
 align-items: center;
 justify-content: center;
 gap: 8px;
-padding: 10px 8px;
+padding: 8px;
 z-index: 60;
 overflow-y: auto;
 }
@@ -974,9 +986,15 @@ overflow-y: auto;
 display: flex;
 }
 .modal-card-scaler {
+align-self: stretch;
 display: flex;
 justify-content: center;
 align-items: flex-start;
+will-change: height;
+}
+#modal-card-el {
+flex: 0 0 auto;
+margin: 0 auto;
 transform-origin: top center;
 }
 .dex-modal-close {
@@ -1071,15 +1089,15 @@ to { transform: scale(1.65); opacity: 0; }
 <div class="dex-controls" id="dex-controls"></div>
 </div>
 <div class="dex-tag-row">
-<button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグ・女性一覧</button>
+<button type="button" class="dex-filter-btn" id="dex-name-drawer-btn">名前一覧</button>
+<button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグ一覧</button>
 <div class="dex-active-tags" id="dex-active-tags"></div>
 </div>
-<div class="dex-tag-drawer" id="dex-tag-drawer">
-<input type="search" class="dex-tag-search" id="dex-tag-search" placeholder="タグ名・女性名で検索...">
-<div class="dex-sub-label">タグ一覧 (全件)</div>
-<div class="dex-tag-list" id="dex-tag-list"></div>
-<div class="dex-sub-label">女性一覧 (獲得済みのみ)</div>
+<div class="dex-tag-drawer" id="dex-name-drawer">
 <div class="dex-tag-list" id="dex-name-list"></div>
+</div>
+<div class="dex-tag-drawer" id="dex-tag-drawer">
+<div class="dex-tag-list" id="dex-tag-list"></div>
 </div>
 </div>
 <div class="dex-gallery" id="dex-gallery"></div>
@@ -1109,13 +1127,15 @@ to { transform: scale(1.65); opacity: 0; }
 </div>
 <script>
 (() => {
-const DATA_URL = "./data.html";
+const DATA_URL = "data.html";
 const DEX_KEY = "pack_dex_owned_v1";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
 const RARITY_NEEDED = { N: 1, R: 3, SR: 5, SSR: 7, UR: 10 };
 const SCRATCH_COLS = 28;
 const SCRATCH_ROWS = 30;
 const DEX_PER_PAGE = 16;
+const SLASH_CH = String.fromCharCode(47);
+const HTML_MIME = "text" + SLASH_CH + "html";
 const state = {
 tagMap: {},
 nameMap: {},
@@ -1127,8 +1147,7 @@ dexFilter: "ALL",
 dexOnlyOwned: false,
 dexTags: [],
 dexNames: [],
-dexTagSearch: "",
-dexTagDrawerOpen: false,
+dexDrawer: "none",
 dexPage: 1,
 view: "gacha",
 opening: false
@@ -1170,12 +1189,13 @@ againBtn: document.getElementById("again-btn"),
 dexView: document.getElementById("dex-view"),
 dexSummary: document.getElementById("dex-summary"),
 dexControls: document.getElementById("dex-controls"),
+dexNameDrawerBtn: document.getElementById("dex-name-drawer-btn"),
 dexTagDrawerBtn: document.getElementById("dex-tag-drawer-btn"),
 dexActiveTags: document.getElementById("dex-active-tags"),
+dexNameDrawer: document.getElementById("dex-name-drawer"),
 dexTagDrawer: document.getElementById("dex-tag-drawer"),
-dexTagSearch: document.getElementById("dex-tag-search"),
-dexTagList: document.getElementById("dex-tag-list"),
 dexNameList: document.getElementById("dex-name-list"),
+dexTagList: document.getElementById("dex-tag-list"),
 dexGallery: document.getElementById("dex-gallery"),
 dexPager: document.getElementById("dex-pager"),
 dexModal: document.getElementById("dex-modal"),
@@ -1210,9 +1230,9 @@ let modalSeqToken = 0;
 let activeScratch = null;
 let cardScaleRatio = 1;
 let lockedCardViewportW = window.innerWidth;
-let lockedCardMaxH = Math.max(240, window.innerHeight - 95);
+let lockedCardMaxH = Math.max(240, window.innerHeight - 120);
 let lockedModalViewportW = window.innerWidth;
-let lockedModalMaxH = Math.max(240, window.innerHeight - 75);
+let lockedModalMaxH = Math.max(240, window.innerHeight - 70);
 function getNeededCount(rarity) {
 return RARITY_NEEDED[rarity] || 3;
 }
@@ -1259,12 +1279,12 @@ window.addEventListener("resize", () => {
 resizeCanvas();
 if (Math.abs(window.innerWidth - lockedCardViewportW) > 2) {
 lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 95);
+lockedCardMaxH = Math.max(240, window.innerHeight - 120);
 adjustCardScale();
 }
 if (Math.abs(window.innerWidth - lockedModalViewportW) > 2) {
 lockedModalViewportW = window.innerWidth;
-lockedModalMaxH = Math.max(240, window.innerHeight - 75);
+lockedModalMaxH = Math.max(240, window.innerHeight - 70);
 adjustModalScale();
 }
 });
@@ -1307,7 +1327,7 @@ const normalized = String(text || "").split(CR).join(LF);
 return normalized.split(LF).map((s) => s.trim()).filter((s) => s.length > 0);
 }
 function parseBirthDate(raw) {
-const s = String(raw || "").trim().split("/").join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
+const s = String(raw || "").trim().split(SLASH_CH).join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
 if (!s || s === "-") return null;
 const parts = s.split("-").map((p) => p.trim()).filter((p) => p.length > 0);
 if (parts.length !== 3) return null;
@@ -1321,7 +1341,9 @@ return { y, m, d };
 function calcAge(birth, dayStr) {
 if (!birth) return null;
 const target = parseBirthDate(dayStr);
-let refY, refM, refD;
+let refY;
+let refM;
+let refD;
 if (target) {
 refY = target.y;
 refM = target.m;
@@ -1339,7 +1361,7 @@ age -= 1;
 return age >= 0 ? age : null;
 }
 function parseDaySortValue(dayStr) {
-const s = String(dayStr || "").trim().split("/").join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
+const s = String(dayStr || "").trim().split(SLASH_CH).join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
 if (!s) return 9999999999999;
 const parts = s.split("-").map((p) => p.trim()).filter((p) => p.length > 0);
 if (parts.length >= 3) {
@@ -1395,7 +1417,7 @@ allTags.push(t);
 return { names, displayName, commonTags, personTags, personEffective, allTags };
 }
 function parseDataHtml(htmlText, baseUrl) {
-const doc = new DOMParser().parseFromString(htmlText, "text/html");
+const doc = new DOMParser().parseFromString(htmlText, HTML_MIME);
 const dataBase = baseUrl || new URL(DATA_URL, location.href).href;
 const tagRoot = doc.querySelector("#tag");
 const tagMap = {};
@@ -1456,7 +1478,7 @@ urls.push(resolved);
 return { tagMap, nameMap, urls };
 }
 function parseCardsHtml(htmlText, sourceUrl) {
-const doc = new DOMParser().parseFromString(htmlText, "text/html");
+const doc = new DOMParser().parseFromString(htmlText, HTML_MIME);
 const imgs = doc.querySelectorAll("img[id]");
 const list = [];
 imgs.forEach((img) => {
@@ -1625,7 +1647,7 @@ return () => {
 s ^= s << 13;
 s ^= s >>> 17;
 s ^= s << 5;
-return (s >>> 0) / 4294967296;
+return (s >>> 0) * Math.pow(4294967296, -1);
 };
 }
 function buildScratchPlan(key, needed) {
@@ -1664,7 +1686,7 @@ band: 0
 const spanP = (maxP - minP) + 0.001;
 for (let i = 0; i < coords.length; i += 1) {
 const item = coords[i];
-const normP = (item.wPerp - minP) / spanP;
+const normP = (item.wPerp - minP) * Math.pow(spanP, -1);
 let band = Math.floor(normP * bandCount);
 if (band < 0) band = 0;
 if (band >= bandCount) band = bandCount - 1;
@@ -1677,7 +1699,7 @@ if (a.band !== b.band) return a.band - b.band;
 return a.sortAlong - b.sortAlong;
 });
 const total = SCRATCH_COLS * SCRATCH_ROWS;
-const perStep = Math.floor(total / needed);
+const perStep = Math.floor(total * Math.pow(needed, -1));
 const strokes = [];
 for (let s = 0; s < needed; s += 1) {
 strokes.push(coords.slice(s * perStep, (s + 1) * perStep));
@@ -1744,8 +1766,8 @@ maskCanvas.width = w;
 maskCanvas.height = h;
 buildFoilTexture(w, h);
 }
-const cellW = w / SCRATCH_COLS;
-const cellH = h / SCRATCH_ROWS;
+const cellW = w * Math.pow(SCRATCH_COLS, -1);
+const cellH = h * Math.pow(SCRATCH_ROWS, -1);
 maskCtx.clearRect(0, 0, w, h);
 maskCtx.fillStyle = "#000000";
 for (let s = 0; s < fullSteps; s += 1) {
@@ -1793,8 +1815,8 @@ return tip;
 function spawnFoilDust(cxCanvas, cyCanvas) {
 const rect = el.cardScratchCanvas.getBoundingClientRect();
 if (rect.width <= 0 || rect.height <= 0) return;
-const sx = rect.left + (cxCanvas / el.cardScratchCanvas.width) * rect.width;
-const sy = rect.top + (cyCanvas / el.cardScratchCanvas.height) * rect.height;
+const sx = rect.left + (cxCanvas * Math.pow(el.cardScratchCanvas.width, -1)) * rect.width;
+const sy = rect.top + (cyCanvas * Math.pow(el.cardScratchCanvas.height, -1)) * rect.height;
 const colors = ["#e2e8f0", "#cbd5e1", "#7dd3fc", "#fef08a"];
 for (let i = 0; i < 3; i += 1) {
 const angle = Math.random() * Math.PI * 2;
@@ -1835,7 +1857,7 @@ scratchAnimRafId = null;
 resolve();
 return;
 }
-const t = Math.min(1, (now - startTime) / durationMs);
+const t = Math.min(1, (now - startTime) * Math.pow(durationMs, -1));
 const eased = 1 - Math.pow(1 - t, 2);
 const count = Math.max(1, Math.min(totalCells, Math.round(eased * totalCells)));
 const tip = renderScratchFrameTo(el.cardScratchCanvas, scratchCtx, loaderImg, plan, stepIdx, stepIdx, count);
@@ -1936,7 +1958,7 @@ if (!el.cardScene.classList.contains("active")) return;
 const cardHeight = el.cardEl.offsetHeight;
 if (cardHeight <= 0) return;
 if (cardHeight > lockedCardMaxH) {
-cardScaleRatio = lockedCardMaxH / cardHeight;
+cardScaleRatio = lockedCardMaxH * Math.pow(cardHeight, -1);
 el.cardScaler.style.height = (cardHeight * cardScaleRatio) + "px";
 el.cardFlipper.style.transform = "scale(" + cardScaleRatio.toFixed(3) + ")";
 } else {
@@ -1950,12 +1972,12 @@ if (!el.dexModal.classList.contains("open")) return;
 const cardHeight = el.modalCardEl.offsetHeight;
 if (cardHeight <= 0) return;
 if (cardHeight > lockedModalMaxH) {
-const ratio = lockedModalMaxH / cardHeight;
+const ratio = lockedModalMaxH * Math.pow(cardHeight, -1);
 el.modalCardScaler.style.height = (cardHeight * ratio) + "px";
-el.modalCardScaler.style.transform = "scale(" + ratio.toFixed(3) + ")";
+el.modalCardEl.style.transform = "scale(" + ratio.toFixed(3) + ")";
 } else {
 el.modalCardScaler.style.height = "auto";
-el.modalCardScaler.style.transform = "scale(1)";
+el.modalCardEl.style.transform = "scale(1)";
 }
 }
 function setupTagCarouselDrag(viewport) {
@@ -1983,20 +2005,23 @@ viewport.style.scrollBehavior = "smooth";
 viewport.style.scrollSnapType = "x mandatory";
 const w = viewport.clientWidth;
 if (w > 0) {
-const targetIdx = Math.round(viewport.scrollLeft / w);
+const targetIdx = Math.round(viewport.scrollLeft * Math.pow(w, -1));
 viewport.scrollTo({ left: targetIdx * w, behavior: "smooth" });
 }
 });
 }
 function buildTagSlides(card, viewport) {
 const slideFrag = document.createDocumentFragment();
+const isMulti = card.names.length > 1;
 card.names.forEach((personName, idx) => {
 const slide = document.createElement("div");
 slide.className = "card-tags-slide";
+if (isMulti) {
 const personLabel = document.createElement("div");
 personLabel.className = "card-tags-person";
 personLabel.textContent = personName;
 slide.appendChild(personLabel);
+}
 const tagBox = document.createElement("div");
 tagBox.className = "card-tags";
 const tagsToShow = card.personEffective[idx] || [];
@@ -2139,7 +2164,7 @@ let settled = false;
 const finish = () => {
 if (settled) return;
 settled = true;
-if (token === renderSeqToken && el.cardScene.classList.contains("active") && cardScaleRatio === 1) {
+if (token === renderSeqToken && el.cardScene.classList.contains("active")) {
 adjustCardScale();
 }
 resolve();
@@ -2152,7 +2177,7 @@ return;
 const natW = loaderImg.naturalWidth || 322;
 const natH = loaderImg.naturalHeight || 240;
 const cw = Math.min(natW, 640);
-const ch = Math.max(1, Math.round(cw * (natH / natW)));
+const ch = Math.max(1, Math.round(cw * natH * Math.pow(natW, -1)));
 el.cardScratchCanvas.width = cw;
 el.cardScratchCanvas.height = ch;
 scratchObj.loaded = true;
@@ -2188,40 +2213,29 @@ day: el.cardDay,
 title: el.cardTitle,
 tagsViewport: el.cardTagsViewport
 }, true);
-requestAnimationFrame(() => {
-if (el.cardScene.classList.contains("active")) {
-adjustCardScale();
-}
-});
 return new Promise((resolve) => {
 el.cardMedia.classList.remove("is-locked");
 el.cardImgFallback.hidden = true;
 el.cardImg.decoding = "async";
 el.cardImg.referrerPolicy = "no-referrer";
 let settled = false;
-const finish = () => {
+const finish = (ok) => {
 if (settled) return;
 settled = true;
 el.cardScratchCanvas.hidden = true;
+el.cardImg.hidden = !ok;
+el.cardImgFallback.hidden = ok;
 if (el.cardScene.classList.contains("active")) {
 adjustCardScale();
 requestAnimationFrame(() => adjustCardScale());
 }
 resolve();
 };
-el.cardImg.onload = () => {
-el.cardImg.hidden = false;
-finish();
-};
-el.cardImg.onerror = () => {
-el.cardImg.hidden = true;
-el.cardImgFallback.hidden = false;
-finish();
-};
-el.cardImg.hidden = false;
+el.cardImg.onload = () => finish(true);
+el.cardImg.onerror = () => finish(false);
 el.cardImg.src = card.imgSrc;
 if (el.cardImg.complete && el.cardImg.naturalWidth > 0) {
-finish();
+finish(true);
 }
 });
 }
@@ -2232,7 +2246,9 @@ const unlocked = count >= needed;
 modalSeqToken += 1;
 const token = modalSeqToken;
 lockedModalViewportW = window.innerWidth;
-lockedModalMaxH = Math.max(240, window.innerHeight - 75);
+lockedModalMaxH = Math.max(240, window.innerHeight - 70);
+el.modalCardScaler.style.height = "auto";
+el.modalCardEl.style.transform = "scale(1)";
 const modalTargets = {
 cardEl: el.modalCardEl,
 baseClass: "card",
@@ -2270,7 +2286,7 @@ if (token !== modalSeqToken) return;
 const natW = loaderImg.naturalWidth || 322;
 const natH = loaderImg.naturalHeight || 240;
 const cw = Math.min(natW, 640);
-const ch = Math.max(1, Math.round(cw * (natH / natW)));
+const ch = Math.max(1, Math.round(cw * natH * Math.pow(natW, -1)));
 el.modalScratchCanvas.width = cw;
 el.modalScratchCanvas.height = ch;
 renderScratchFrameTo(el.modalScratchCanvas, modalScratchCtx, loaderImg, plan, count, -1, 0);
@@ -2414,28 +2430,25 @@ const availTags = collectAllTagsOrdered();
 const availNames = collectOwnedNamesOrdered();
 state.dexTags = state.dexTags.filter((t) => availTags.includes(t));
 state.dexNames = state.dexNames.filter((n) => availNames.includes(n));
-if (state.dexTagDrawerOpen) {
-el.dexTagDrawer.classList.add("open");
-el.dexTagDrawerBtn.classList.add("active");
-} else {
-el.dexTagDrawer.classList.remove("open");
-el.dexTagDrawerBtn.classList.remove("active");
-}
+el.dexNameDrawer.classList.toggle("open", state.dexDrawer === "name");
+el.dexNameDrawerBtn.classList.toggle("active", state.dexDrawer === "name");
+el.dexTagDrawer.classList.toggle("open", state.dexDrawer === "tag");
+el.dexTagDrawerBtn.classList.toggle("active", state.dexDrawer === "tag");
 const activeFrag = document.createDocumentFragment();
-state.dexTags.forEach((t) => {
-const chip = document.createElement("button");
-chip.type = "button";
-chip.className = "dex-active-tag";
-chip.textContent = t + " ×";
-chip.addEventListener("click", () => toggleDexTag(t));
-activeFrag.appendChild(chip);
-});
 state.dexNames.forEach((n) => {
 const chip = document.createElement("button");
 chip.type = "button";
 chip.className = "dex-active-name";
 chip.textContent = n + " ×";
 chip.addEventListener("click", () => toggleDexName(n));
+activeFrag.appendChild(chip);
+});
+state.dexTags.forEach((t) => {
+const chip = document.createElement("button");
+chip.type = "button";
+chip.className = "dex-active-tag";
+chip.textContent = t + " ×";
+chip.addEventListener("click", () => toggleDexTag(t));
 activeFrag.appendChild(chip);
 });
 if (state.dexTags.length > 0 || state.dexNames.length > 0) {
@@ -2461,7 +2474,7 @@ if (state.dexNames.length > 0 && !unlocked) return false;
 if (!matchesTagAndNameFilter(card, state.dexTags, state.dexNames)) return false;
 return true;
 });
-const totalPages = Math.max(1, Math.ceil(filteredCards.length / DEX_PER_PAGE));
+const totalPages = Math.max(1, Math.ceil(filteredCards.length * Math.pow(DEX_PER_PAGE, -1)));
 if (state.dexPage > totalPages) state.dexPage = totalPages;
 if (state.dexPage < 1) state.dexPage = 1;
 const startIdx = (state.dexPage - 1) * DEX_PER_PAGE;
@@ -2505,7 +2518,7 @@ const progBar = document.createElement("div");
 progBar.className = "dex-progress-bar";
 const progFill = document.createElement("div");
 progFill.className = "dex-progress-fill";
-progFill.style.transform = "scaleX(" + Math.min(1, count / needed).toFixed(3) + ")";
+progFill.style.transform = "scaleX(" + Math.min(1, count * Math.pow(needed, -1)).toFixed(3) + ")";
 progBar.appendChild(progFill);
 progBox.appendChild(lockMark);
 progBox.appendChild(progBar);
@@ -2514,14 +2527,14 @@ thumbWrap.appendChild(progBox);
 item.addEventListener("click", () => openDexModal(card));
 const cap = document.createElement("div");
 cap.className = "dex-cap";
-const capName = document.createElement("div");
-capName.className = "dex-cap-name";
-capName.textContent = unlocked ? card.displayName : "未解放";
 const capMeta = document.createElement("div");
 capMeta.className = "dex-cap-meta";
 capMeta.textContent = "No," + card.no;
-cap.appendChild(capName);
+const capName = document.createElement("div");
+capName.className = "dex-cap-name";
+capName.textContent = unlocked ? card.displayName : "未解放";
 cap.appendChild(capMeta);
+cap.appendChild(capName);
 item.appendChild(thumbWrap);
 item.appendChild(cap);
 galFrag.appendChild(item);
@@ -2542,28 +2555,8 @@ el.dexGallery.replaceChildren(galFrag);
 renderDexPager(filteredCards.length, totalPages);
 }
 function renderDexFilterLists(availTags, availNames) {
-const q = state.dexTagSearch.trim().toLowerCase();
-const tagFrag = document.createDocumentFragment();
-availTags.forEach((t) => {
-if (q && !t.toLowerCase().includes(q)) return;
-const btn = document.createElement("button");
-btn.type = "button";
-const selected = state.dexTags.includes(t);
-btn.className = "dex-tag-opt" + (selected ? " selected" : "");
-btn.textContent = t;
-btn.addEventListener("click", () => toggleDexTag(t));
-tagFrag.appendChild(btn);
-});
-if (tagFrag.childNodes.length === 0) {
-const span = document.createElement("span");
-span.className = "dex-page-info";
-span.textContent = availTags.length === 0 ? "タグがありません" : "一致するタグがありません";
-tagFrag.appendChild(span);
-}
-el.dexTagList.replaceChildren(tagFrag);
 const nameFrag = document.createDocumentFragment();
 availNames.forEach((n) => {
-if (q && !n.toLowerCase().includes(q)) return;
 const btn = document.createElement("button");
 btn.type = "button";
 const selected = state.dexNames.includes(n);
@@ -2575,10 +2568,27 @@ nameFrag.appendChild(btn);
 if (nameFrag.childNodes.length === 0) {
 const span = document.createElement("span");
 span.className = "dex-page-info";
-span.textContent = availNames.length === 0 ? "獲得済みの女性がいません" : "一致する女性がいません";
+span.textContent = "獲得済みの名前がありません";
 nameFrag.appendChild(span);
 }
 el.dexNameList.replaceChildren(nameFrag);
+const tagFrag = document.createDocumentFragment();
+availTags.forEach((t) => {
+const btn = document.createElement("button");
+btn.type = "button";
+const selected = state.dexTags.includes(t);
+btn.className = "dex-tag-opt" + (selected ? " selected" : "");
+btn.textContent = t;
+btn.addEventListener("click", () => toggleDexTag(t));
+tagFrag.appendChild(btn);
+});
+if (tagFrag.childNodes.length === 0) {
+const span = document.createElement("span");
+span.className = "dex-page-info";
+span.textContent = "タグがありません";
+tagFrag.appendChild(span);
+}
+el.dexTagList.replaceChildren(tagFrag);
 }
 function renderDexPager(totalItems, totalPages) {
 const frag = document.createDocumentFragment();
@@ -2708,9 +2718,9 @@ const botAnim = el.packBottom.animate([
 { transform: "translateY(0px) scale(1)", opacity: 1 },
 { transform: "translateY(70px) scale(0.92)", opacity: 0 }
 ], { duration: 360, easing: "ease-in", fill: "forwards" });
-await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(900)])]);
+await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(2500)])]);
 lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 95);
+lockedCardMaxH = Math.max(240, window.innerHeight - 120);
 el.packWrap.classList.add("hidden");
 el.cardScene.classList.add("active");
 adjustCardScale();
@@ -2725,7 +2735,6 @@ const flipAnim = el.cardFlipper.animate([
 ], { duration: 340, easing: "ease-out", fill: "forwards" });
 await flipAnim.finished;
 el.cardFlipper.style.opacity = "1";
-el.cardFlipper.style.transform = "rotateX(0deg) rotateY(0deg) scale(" + s.toFixed(3) + ")";
 flipAnim.cancel();
 } else {
 applyAura(card.rarity);
@@ -2737,15 +2746,16 @@ const flipAnim = el.cardFlipper.animate([
 ], { duration: card.rarity === "UR" ? 620 : 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
 await flipAnim.finished;
 el.cardFlipper.style.opacity = "1";
-el.cardFlipper.style.transform = "rotateX(0deg) rotateY(0deg) scale(" + s.toFixed(3) + ")";
 flipAnim.cancel();
 }
 el.cardBack.style.display = "none";
 el.cardFlipper.style.transformStyle = "flat";
+adjustCardScale();
 state.counts.set(card.key, nextCount);
 saveOwned();
 if (!wasUnlocked) {
 await imgPromise;
+adjustCardScale();
 await animateScratchStep(prevCount, 540);
 if (justUnlocked) {
 spawnParticles(card.rarity === "N" ? "SR" : card.rarity, cx, cy);
@@ -2814,8 +2824,8 @@ el.cardFlipper.style.transform = "rotateX(0deg) rotateY(0deg) scale(" + cardScal
 return;
 }
 const r = el.cardEl.getBoundingClientRect();
-const rx = (((e.clientY - r.top) - r.height * 0.5) / r.height) * -12;
-const ry = (((e.clientX - r.left) - r.width * 0.5) / r.width) * 12;
+const rx = (((e.clientY - r.top) - r.height * 0.5) * Math.pow(r.height, -1)) * -12;
+const ry = (((e.clientX - r.left) - r.width * 0.5) * Math.pow(r.width, -1)) * 12;
 pendingTilt = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) scale(" + cardScaleRatio.toFixed(3) + ")";
 if (!tiltRafId) {
 tiltRafId = requestAnimationFrame(() => {
@@ -2831,13 +2841,13 @@ pendingTilt = null;
 if (state.opening) return;
 el.cardFlipper.style.transform = "rotateX(0deg) rotateY(0deg) scale(" + cardScaleRatio.toFixed(3) + ")";
 });
-el.dexTagDrawerBtn.addEventListener("click", () => {
-state.dexTagDrawerOpen = !state.dexTagDrawerOpen;
+el.dexNameDrawerBtn.addEventListener("click", () => {
+state.dexDrawer = state.dexDrawer === "name" ? "none" : "name";
 updateDexUI();
 });
-el.dexTagSearch.addEventListener("input", () => {
-state.dexTagSearch = el.dexTagSearch.value || "";
-renderDexFilterLists(collectAllTagsOrdered(), collectOwnedNamesOrdered());
+el.dexTagDrawerBtn.addEventListener("click", () => {
+state.dexDrawer = state.dexDrawer === "tag" ? "none" : "tag";
+updateDexUI();
 });
 el.navGacha.addEventListener("click", () => switchView("gacha"));
 el.navDex.addEventListener("click", () => switchView("dex"));
