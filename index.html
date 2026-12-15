@@ -799,6 +799,10 @@ body {
   border-color: #38bdf8;
   color: #090d16;
 }
+.dex-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .dex-page-info {
   font-size: 11px;
   font-weight: 700;
@@ -1113,18 +1117,13 @@ body {
       .filter(Boolean);
   }
 
-  function parseTagsAndNames(rawName, rawTag) {
+  function parsePeople(rawName, rawTag) {
     const names = splitClean(rawName);
-    const rawTags = splitClean(rawTag);
-    const people = [];
-    const personCount = Math.max(names.length, 1);
-    for (let i = 0; i < personCount; i++) {
-      people.push({
-        name: names[i] || `人物${i + 1}`,
-        tags: []
-      });
-    }
-    rawTags.forEach((t) => {
+    const cardTags = splitClean(rawTag);
+    const people = names.length
+      ? names.map((n) => ({ name: n, tags: [] }))
+      : [{ name: "CARD", tags: [] }];
+    cardTags.forEach((t) => {
       people[0].tags.push(t);
     });
     return people;
@@ -1171,42 +1170,50 @@ body {
         if (!fRes.ok) throw new Error(`ファイル取得に失敗: ${fUrl} (${fRes.status})`);
         const fText = await fRes.text();
         const fDoc = new DOMParser().parseFromString(fText, "text/html");
-        const items = fDoc.querySelectorAll(".item");
-        items.forEach((item, idx) => {
-          const rarityRaw = (item.querySelector(".rarity")?.textContent || "N").trim().toUpperCase();
-          const rarity = RARITY_ORDER.includes(rarityRaw) ? rarityRaw : "N";
-          const nameRaw = item.querySelector(".name")?.textContent || "";
-          const tagRaw = item.querySelector(".tag")?.textContent || "";
-          const imgRaw = item.querySelector(".img")?.textContent || "";
-          const dayRaw = item.querySelector(".day")?.textContent || "";
-          const dayHref = item.querySelector(".day a")?.getAttribute("href") || item.querySelector(".day")?.getAttribute("href") || "";
-          const titleRaw = item.querySelector(".title")?.textContent || "";
-          const titleHref = item.querySelector(".title a")?.getAttribute("href") || item.querySelector(".title")?.getAttribute("href") || "";
 
-          const people = parseTagsAndNames(nameRaw, tagRaw);
-          const mergedTags = Array.from(new Set([
-            ...people.flatMap((p) => p.tags),
-            ...(tagMap[rarity] || [])
-          ]));
-          const imgUrl = safeUrl(imgRaw, fUrl);
-          const key = `${rarity}__${imgUrl}__${people.map((p) => p.name).join("/")}`;
+        const groups = Array.from(fDoc.body.children).filter(
+          (node) => node.tagName === "DIV" && node.querySelector("img")
+        );
 
-          allCards.push({
-            id: `${fUrl}#${idx}`,
-            key,
-            rarity,
-            people,
-            tags: mergedTags,
-            imgUrl,
-            dayText: dayRaw.trim() || "2026-01-01",
-            dayUrl: safeUrl(dayHref, fUrl),
-            titleText: titleRaw.trim() || people[0]?.name || "CARD",
-            titleUrl: safeUrl(titleHref, fUrl)
+        groups.forEach((group, gIdx) => {
+          const groupTitle = (group.getAttribute("title") || "").trim();
+          const groupDay = (group.getAttribute("day") || "").trim() || "2026-01-01";
+          const groupName = (group.getAttribute("name") || "").trim();
+          const groupSrc = (group.getAttribute("src") || "").trim();
+
+          const imgs = Array.from(group.querySelectorAll("img"));
+          imgs.forEach((imgEl, iIdx) => {
+            const rarityRaw = (imgEl.getAttribute("id") || "N").trim().toUpperCase();
+            const rarity = RARITY_ORDER.includes(rarityRaw) ? rarityRaw : "N";
+            const imgRaw = imgEl.getAttribute("src") || "";
+            const tagRaw = imgEl.getAttribute("tag") || "";
+
+            const people = parsePeople(groupName, tagRaw);
+            const ownTags = splitClean(tagRaw);
+            const mergedTags = Array.from(new Set([
+              ...ownTags,
+              ...(tagMap[rarity] || [])
+            ]));
+            const imgUrl = safeUrl(imgRaw, fUrl);
+            const key = `${rarity}__${imgUrl}__${people.map((p) => p.name).join("/")}`;
+
+            allCards.push({
+              id: `${fUrl}#${gIdx}-${iIdx}`,
+              key,
+              rarity,
+              people,
+              tags: mergedTags,
+              imgUrl,
+              dayText: groupDay,
+              dayUrl: safeUrl(groupSrc, fUrl),
+              titleText: groupTitle || people[0]?.name || "CARD",
+              titleUrl: safeUrl(groupSrc, fUrl)
+            });
           });
         });
       }
 
-      if (!allCards.length) throw new Error("カードデータ（.item）が0件でした");
+      if (!allCards.length) throw new Error("カードデータが見つかりませんでした");
 
       state.cards = allCards;
       const map = new Map();
