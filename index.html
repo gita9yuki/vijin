@@ -374,25 +374,33 @@ color: #111827;
 position: relative;
 z-index: 3;
 display: grid;
-grid-template-columns: auto 1fr auto;
+grid-template-columns: auto 1fr;
 align-items: center;
-gap: 6px;
-min-height: 22px;
+gap: 8px;
+min-height: 30px;
 }
 .card-rarity {
 position: relative;
 overflow: hidden;
 justify-self: start;
-font-size: 11px;
+font-size: 15px;
 font-weight: 900;
 letter-spacing: 0.08em;
-padding: 3px 9px;
+line-height: 1.1;
+padding: 5px 12px;
 border-radius: 9999px;
 border: 1px solid rgba(15, 23, 42, 0.25);
 box-shadow: none;
 }
+.card-name-wrap {
+min-width: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 2px;
+}
 .card-name {
-justify-self: center;
 font-size: 14px;
 font-weight: 900;
 text-align: center;
@@ -402,20 +410,14 @@ color: #0f172a;
 min-width: 0;
 word-break: break-word;
 }
-.card-head-side {
-justify-self: end;
-min-width: 34px;
-display: flex;
-justify-content: flex-end;
-}
-.card-people-badge {
-font-size: 9px;
-font-weight: 800;
-padding: 2px 6px;
-border-radius: 9999px;
-background: rgba(15, 23, 42, 0.1);
+.card-job {
+font-size: 10px;
+font-weight: 700;
+text-align: center;
+line-height: 1.2;
 color: #334155;
-display: none;
+min-width: 0;
+word-break: break-word;
 }
 #stage .card-media,
 #dex-modal .card-media {
@@ -511,21 +513,6 @@ display: flex;
 flex-direction: column;
 gap: 4px;
 }
-.card-tags-person {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 6px;
-font-size: 9px;
-font-weight: 800;
-color: #334155;
-padding: 0 2px;
-}
-.card-tags-hint {
-font-size: 8px;
-font-weight: 700;
-color: #64748b;
-}
 .card-tags {
 display: flex;
 flex-wrap: wrap;
@@ -547,17 +534,19 @@ color: #111827;
 .card-footer {
 position: relative;
 z-index: 3;
+width: var(--card-inner-w);
 display: flex;
 flex-wrap: nowrap;
 justify-content: flex-end;
-align-items: baseline;
+align-items: center;
 gap: 6px;
 padding-top: 2px;
 min-height: 16px;
 }
 .meta-link {
-font-size: 8px;
+font-size: 9px;
 font-weight: 600;
+line-height: 1.3;
 color: #52525b;
 text-decoration: none;
 border-bottom: 1px dotted rgba(82, 82, 91, 0.45);
@@ -566,6 +555,7 @@ border-bottom: 1px dotted rgba(82, 82, 91, 0.45);
 flex-shrink: 0;
 }
 .meta-title {
+flex: 0 1 auto;
 min-width: 0;
 overflow: hidden;
 text-overflow: ellipsis;
@@ -573,6 +563,7 @@ white-space: nowrap;
 }
 .is-hidden-meta {
 visibility: hidden;
+opacity: 0;
 pointer-events: none;
 }
 .theme-N {
@@ -649,6 +640,9 @@ z-index: 2;
 }
 .card.theme-UR .card-name {
 color: #090d16;
+}
+.card.theme-UR .card-job {
+color: #1e293b;
 }
 .dex-view {
 width: var(--dex-view-w);
@@ -880,6 +874,7 @@ background: rgba(15, 23, 42, 0.92);
 font-size: 11px;
 font-weight: 800;
 color: #f8fafc;
+text-align: center;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
@@ -887,6 +882,7 @@ text-overflow: ellipsis;
 .dex-cap-meta {
 font-size: 9px;
 color: #94a3b8;
+text-align: center;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
@@ -1034,14 +1030,16 @@ to { transform: scale(1.65); opacity: 0; }
 <section class="card-scene" id="card-scene">
 <div class="card-scaler" id="card-scaler">
 <div class="card-flipper" id="card-flipper">
-<div class="card-face card-back">
+<div class="card-face card-back" id="card-back">
 <div class="card-back-mark">MYSTIC</div>
 </div>
 <article class="card-face card theme-N" id="card-el">
 <header class="card-header">
 <span class="card-rarity theme-N" id="card-rarity">N</span>
+<div class="card-name-wrap">
 <h2 class="card-name" id="card-name">NAME</h2>
-<div class="card-head-side"><span class="card-people-badge" id="card-people-badge"></span></div>
+<div class="card-job" id="card-job" hidden=""></div>
+</div>
 </header>
 <div class="card-media" id="card-media"><canvas class="scratch-canvas" id="card-scratch-canvas" hidden=""></canvas><img id="card-img" alt="card image" hidden=""><div class="card-img-fallback" id="card-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
@@ -1082,8 +1080,10 @@ to { transform: scale(1.65); opacity: 0; }
 <article class="card theme-N" id="modal-card-el">
 <header class="card-header">
 <span class="card-rarity theme-N" id="modal-rarity">N</span>
+<div class="card-name-wrap">
 <h2 class="card-name" id="modal-name">NAME</h2>
-<div class="card-head-side"><span class="card-people-badge" id="modal-people-badge"></span></div>
+<div class="card-job" id="modal-job" hidden=""></div>
+</div>
 </header>
 <div class="card-media" id="modal-media"><canvas class="scratch-canvas" id="modal-scratch-canvas" hidden=""></canvas><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
@@ -1108,6 +1108,7 @@ const SCRATCH_ROWS = 30;
 const DEX_PER_PAGE = 16;
 const state = {
 tagMap: {},
+nameMap: {},
 cards: [],
 uniqueCards: [],
 counts: new Map(),
@@ -1142,10 +1143,11 @@ openBtn: document.getElementById("open-btn"),
 cardScene: document.getElementById("card-scene"),
 cardScaler: document.getElementById("card-scaler"),
 cardFlipper: document.getElementById("card-flipper"),
+cardBack: document.getElementById("card-back"),
 cardEl: document.getElementById("card-el"),
 cardRarity: document.getElementById("card-rarity"),
 cardName: document.getElementById("card-name"),
-cardPeopleBadge: document.getElementById("card-people-badge"),
+cardJob: document.getElementById("card-job"),
 cardMedia: document.getElementById("card-media"),
 cardScratchCanvas: document.getElementById("card-scratch-canvas"),
 cardImg: document.getElementById("card-img"),
@@ -1169,7 +1171,7 @@ modalCardScaler: document.getElementById("modal-card-scaler"),
 modalCardEl: document.getElementById("modal-card-el"),
 modalRarity: document.getElementById("modal-rarity"),
 modalName: document.getElementById("modal-name"),
-modalPeopleBadge: document.getElementById("modal-people-badge"),
+modalJob: document.getElementById("modal-job"),
 modalMedia: document.getElementById("modal-media"),
 modalScratchCanvas: document.getElementById("modal-scratch-canvas"),
 modalImg: document.getElementById("modal-img"),
@@ -1286,6 +1288,50 @@ const TAB = String.fromCharCode(9);
 const normalized = String(text || "").split(CR).join(",").split(LF).join(",").split(TAB).join("").split("、").join(",");
 return normalized.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
 }
+function splitLines(text) {
+const LF = String.fromCharCode(10);
+const CR = String.fromCharCode(13);
+const normalized = String(text || "").split(CR).join(LF);
+return normalized.split(LF).map((s) => s.trim()).filter((s) => s.length > 0);
+}
+function parseBirthDate(raw) {
+const s = String(raw || "").trim().split("/").join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
+if (!s || s === "-") return null;
+const parts = s.split("-").map((p) => p.trim()).filter((p) => p.length > 0);
+if (parts.length !== 3) return null;
+const y = Number(parts[0]);
+const m = Number(parts[1]);
+const d = Number(parts[2]);
+if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+if (y < 1800 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+return { y, m, d };
+}
+function calcAge(birth) {
+if (!birth) return null;
+const now = new Date();
+let age = now.getFullYear() - birth.y;
+const curM = now.getMonth() + 1;
+const curD = now.getDate();
+if (curM < birth.m || (curM === birth.m && curD < birth.d)) {
+age -= 1;
+}
+return age >= 0 ? age : null;
+}
+function parseDaySortValue(dayStr) {
+const s = String(dayStr || "").trim().split("/").join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
+if (!s) return 9999999999999;
+const parts = s.split("-").map((p) => p.trim()).filter((p) => p.length > 0);
+if (parts.length >= 3) {
+const y = Number(parts[0]);
+const m = Number(parts[1]);
+const d = Number(parts[2]);
+if (!Number.isNaN(y) && !Number.isNaN(m) && !Number.isNaN(d) && y > 0 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+return Date.UTC(y, m - 1, d);
+}
+}
+const ts = Date.parse(s);
+return Number.isNaN(ts) ? 9999999999999 : ts;
+}
 function parseTagsAndNames(rawName, rawTag) {
 const parsedNames = splitSpaces(rawName);
 const names = parsedNames.length > 0 ? parsedNames : ["Unknown"];
@@ -1342,6 +1388,28 @@ tagMap[t] = rarity;
 }
 });
 }
+const nameRoot = doc.querySelector("#name");
+const nameMap = {};
+if (nameRoot) {
+const clone = nameRoot.cloneNode(true);
+const LF = String.fromCharCode(10);
+clone.querySelectorAll("br, hr").forEach((node) => {
+node.replaceWith(doc.createTextNode(LF));
+});
+clone.querySelectorAll("p, div, li").forEach((node) => {
+node.appendChild(doc.createTextNode(LF));
+});
+const lines = splitLines(clone.textContent || "");
+lines.forEach((line) => {
+const parts = splitSpaces(line);
+if (parts.length === 0) return;
+const personName = parts[0];
+const birth = parts.length >= 2 ? parseBirthDate(parts[1]) : null;
+const rawJob = parts.length >= 3 ? parts.slice(2).join(" ").trim() : "";
+const job = rawJob && rawJob !== "-" ? rawJob : "";
+nameMap[personName] = { birth, job };
+});
+}
 const urlRoot = doc.querySelector("#url");
 const urls = [];
 if (urlRoot) {
@@ -1364,7 +1432,7 @@ urls.push(resolved);
 });
 });
 }
-return { tagMap, urls };
+return { tagMap, nameMap, urls };
 }
 function parseCardsHtml(htmlText, sourceUrl) {
 const doc = new DOMParser().parseFromString(htmlText, "text/html");
@@ -1387,6 +1455,9 @@ list.push({
 key,
 title,
 day,
+daySort: parseDaySortValue(day),
+sourceOrder: 0,
+no: 0,
 name: rawName,
 names: meta.names,
 displayName: meta.displayName,
@@ -1403,12 +1474,48 @@ return list;
 }
 function buildUniqueCards() {
 const map = new Map();
-state.cards.forEach((c) => {
-if (!map.has(c.key)) map.set(c.key, c);
+state.cards.forEach((c, idx) => {
+if (!map.has(c.key)) {
+c.sourceOrder = idx;
+map.set(c.key, c);
+}
 });
-state.uniqueCards = Array.from(map.values()).sort((a, b) => {
-return RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity);
+const list = Array.from(map.values());
+const byDay = list.slice().sort((a, b) => {
+if (a.daySort !== b.daySort) return a.daySort - b.daySort;
+return a.sourceOrder - b.sourceOrder;
 });
+byDay.forEach((card, idx) => {
+card.no = idx + 1;
+});
+state.uniqueCards = list.sort((a, b) => {
+const ra = RARITY_ORDER.indexOf(a.rarity);
+const rb = RARITY_ORDER.indexOf(b.rarity);
+if (ra !== rb) return ra - rb;
+return a.no - b.no;
+});
+}
+function formatCardHeaderMeta(card) {
+const nameParts = [];
+const jobs = [];
+const jobSeen = new Set();
+card.names.forEach((personName) => {
+const info = state.nameMap[personName];
+if (info) {
+const age = calcAge(info.birth);
+nameParts.push(age !== null ? personName + "(" + age + ")" : personName);
+if (info.job && !jobSeen.has(info.job)) {
+jobSeen.add(info.job);
+jobs.push(info.job);
+}
+} else {
+nameParts.push(personName);
+}
+});
+return {
+nameText: nameParts.join("×"),
+jobText: jobs.join(" / ")
+};
 }
 function showError(message) {
 el.statusText.textContent = message;
@@ -1448,6 +1555,7 @@ if (allCards.length === 0) {
 throw new Error("参照先URLからカードデータを1件も取得できませんでした。");
 }
 state.tagMap = parsed.tagMap;
+state.nameMap = parsed.nameMap;
 state.cards = allCards;
 buildUniqueCards();
 updateDexUI();
@@ -1455,6 +1563,7 @@ el.openBtn.disabled = false;
 el.openBtn.textContent = "パックを開ける";
 } catch (err) {
 state.tagMap = {};
+state.nameMap = {};
 state.cards = [];
 state.uniqueCards = [];
 updateDexUI();
@@ -1864,23 +1973,10 @@ viewport.scrollTo({ left: targetIdx * w, behavior: "smooth" });
 });
 }
 function buildTagSlides(card, viewport) {
-const isMulti = card.names.length > 1;
 const slideFrag = document.createDocumentFragment();
-card.names.forEach((personName, idx) => {
+card.names.forEach((_, idx) => {
 const slide = document.createElement("div");
 slide.className = "card-tags-slide";
-if (isMulti) {
-const header = document.createElement("div");
-header.className = "card-tags-person";
-const label = document.createElement("span");
-label.textContent = personName + " (" + (idx + 1) + " / " + card.names.length + ")";
-const hint = document.createElement("span");
-hint.className = "card-tags-hint";
-hint.textContent = idx < card.names.length - 1 ? "← スワイプで次へ" : "→ スワイプで前へ";
-header.appendChild(label);
-header.appendChild(hint);
-slide.appendChild(header);
-}
 const tagBox = document.createElement("div");
 tagBox.className = "card-tags";
 const tagsToShow = card.personEffective[idx] || [];
@@ -1903,28 +1999,28 @@ setupTagCarouselDrag(viewport);
 function setCardMetaVisibility(targets, visible) {
 if (visible) {
 targets.name.classList.remove("is-hidden-meta");
-targets.peopleBadge.classList.remove("is-hidden-meta");
-targets.tagsViewport.classList.remove("is-hidden-meta");
+targets.job.classList.remove("is-hidden-meta");
 targets.day.classList.remove("is-hidden-meta");
 targets.title.classList.remove("is-hidden-meta");
 } else {
 targets.name.classList.add("is-hidden-meta");
-targets.peopleBadge.classList.add("is-hidden-meta");
-targets.tagsViewport.classList.add("is-hidden-meta");
+targets.job.classList.add("is-hidden-meta");
 targets.day.classList.add("is-hidden-meta");
 targets.title.classList.add("is-hidden-meta");
 }
 }
 function applyCardTextData(card, targets, showMeta) {
+const headerMeta = formatCardHeaderMeta(card);
 targets.cardEl.className = targets.baseClass + " theme-" + card.rarity;
 targets.rarity.className = "card-rarity theme-" + card.rarity;
 targets.rarity.textContent = card.rarity;
-targets.name.textContent = card.displayName;
-if (card.names.length > 1) {
-targets.peopleBadge.textContent = card.names.length + "名";
-targets.peopleBadge.style.display = "inline-block";
+targets.name.textContent = headerMeta.nameText;
+if (headerMeta.jobText) {
+targets.job.textContent = headerMeta.jobText;
+targets.job.hidden = false;
 } else {
-targets.peopleBadge.style.display = "none";
+targets.job.textContent = "";
+targets.job.hidden = true;
 }
 buildTagSlides(card, targets.tagsViewport);
 targets.day.textContent = card.day;
@@ -1970,7 +2066,7 @@ cardEl: el.cardEl,
 baseClass: "card-face card",
 rarity: el.cardRarity,
 name: el.cardName,
-peopleBadge: el.cardPeopleBadge,
+job: el.cardJob,
 img: el.cardImg,
 imgFallback: el.cardImgFallback,
 tagsViewport: el.cardTagsViewport,
@@ -2054,13 +2150,22 @@ loaderImg.onload();
 });
 }
 function revealUnlockedCardImage(card) {
+el.cardTitle.textContent = card.title;
+el.cardTitle.title = card.title;
+el.cardTitle.href = card.link;
+el.cardDay.textContent = card.day;
+el.cardDay.href = card.link;
 setCardMetaVisibility({
 name: el.cardName,
-peopleBadge: el.cardPeopleBadge,
-tagsViewport: el.cardTagsViewport,
+job: el.cardJob,
 day: el.cardDay,
 title: el.cardTitle
 }, true);
+requestAnimationFrame(() => {
+if (el.cardScene.classList.contains("active")) {
+adjustCardScale();
+}
+});
 return new Promise((resolve) => {
 el.cardMedia.classList.remove("is-locked");
 el.cardImgFallback.hidden = true;
@@ -2073,6 +2178,7 @@ settled = true;
 el.cardScratchCanvas.hidden = true;
 if (el.cardScene.classList.contains("active")) {
 adjustCardScale();
+requestAnimationFrame(() => adjustCardScale());
 }
 resolve();
 };
@@ -2106,7 +2212,7 @@ cardEl: el.modalCardEl,
 baseClass: "card",
 rarity: el.modalRarity,
 name: el.modalName,
-peopleBadge: el.modalPeopleBadge,
+job: el.modalJob,
 img: el.modalImg,
 imgFallback: el.modalImgFallback,
 tagsViewport: el.modalTagsViewport,
@@ -2335,7 +2441,7 @@ capName.className = "dex-cap-name";
 capName.textContent = unlocked ? card.displayName : "未解放";
 const capMeta = document.createElement("div");
 capMeta.className = "dex-cap-meta";
-capMeta.textContent = unlocked ? (card.day ? card.day + " " : "") + card.title : "???";
+capMeta.textContent = "No," + card.no;
 cap.appendChild(capName);
 cap.appendChild(capMeta);
 item.appendChild(thumbWrap);
@@ -2463,6 +2569,8 @@ const nowUnlocked = nextCount >= needed;
 const justUnlocked = !wasUnlocked && nowUnlocked;
 clearCardAnims();
 el.cardScene.classList.remove("active");
+el.cardBack.style.display = "flex";
+el.cardFlipper.style.transformStyle = "preserve-3d";
 const imgPromise = renderGachaCard(card, prevCount, nextCount, needed);
 el.packWrap.classList.remove("hidden");
 el.auraRing.style.opacity = "0";
@@ -2540,6 +2648,8 @@ el.cardFlipper.style.opacity = "1";
 el.cardFlipper.style.transform = "rotateX(0deg) rotateY(0deg) scale(" + s.toFixed(3) + ")";
 flipAnim.cancel();
 }
+el.cardBack.style.display = "none";
+el.cardFlipper.style.transformStyle = "flat";
 state.counts.set(card.key, nextCount);
 saveOwned();
 if (!wasUnlocked) {
@@ -2565,6 +2675,8 @@ cardScaleRatio = 1;
 el.cardScaler.style.height = "auto";
 el.cardFlipper.style.opacity = "1";
 el.cardFlipper.style.transform = "";
+el.cardFlipper.style.transformStyle = "preserve-3d";
+el.cardBack.style.display = "flex";
 el.cardScene.classList.remove("active");
 el.cardMedia.classList.remove("is-locked");
 el.cardScratchCanvas.hidden = true;
