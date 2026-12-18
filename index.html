@@ -25,7 +25,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 overflow-x: hidden;
-padding: 10px 10px 16px;
+padding: 8px 10px 10px;
 }
 [hidden] {
 display: none !important;
@@ -34,7 +34,37 @@ display: none !important;
 position: fixed;
 inset: 0;
 pointer-events: none;
-z-index: 40;
+z-index: 44;
+}
+#fx-flash {
+position: fixed;
+inset: 0;
+pointer-events: none;
+opacity: 0;
+z-index: 42;
+}
+#fx-rays {
+position: fixed;
+inset: 0;
+margin: auto;
+width: 1100px;
+height: 1100px;
+border-radius: 9999px;
+pointer-events: none;
+opacity: 0;
+z-index: 4;
+}
+.fx-extra-ring {
+position: fixed;
+inset: 0;
+margin: auto;
+width: 130px;
+height: 130px;
+border-radius: 9999px;
+border: 4px solid #ffffff;
+pointer-events: none;
+opacity: 0;
+z-index: 43;
 }
 .topbar {
 width: min(920px, 94vw);
@@ -42,7 +72,7 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 gap: 8px;
-margin-bottom: 6px;
+margin-bottom: 4px;
 z-index: 20;
 }
 .nav-group {
@@ -107,8 +137,9 @@ display: none !important;
 }
 .stage {
 position: relative;
-width: min(460px, 94vw);
-min-height: 440px;
+width: min(520px, 96vw);
+flex: 1 0 auto;
+min-height: calc(100svh - 68px);
 display: flex;
 flex-direction: column;
 align-items: center;
@@ -119,8 +150,8 @@ z-index: 10;
 position: absolute;
 inset: 0;
 margin: auto;
-width: min(340px, 84vw);
-height: min(340px, 84vw);
+width: min(360px, 86vw);
+height: min(360px, 86vw);
 border-radius: 9999px;
 pointer-events: none;
 opacity: 0;
@@ -129,10 +160,13 @@ z-index: 1;
 }
 .pack-wrap {
 position: relative;
+width: 100vw;
+max-width: 520px;
 display: flex;
 flex-direction: column;
 align-items: center;
-gap: 18px;
+justify-content: center;
+gap: 16px;
 z-index: 5;
 }
 .pack-wrap.hidden {
@@ -140,17 +174,27 @@ display: none;
 }
 .pack-body {
 position: relative;
-width: min(270px, 74vw);
-height: 390px;
+width: min(310px, 78vw);
+height: min(460px, 64svh);
+min-height: 320px;
 cursor: pointer;
 transform-style: preserve-3d;
 will-change: transform;
 transition: transform 0.2s ease;
-filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.65));
 user-select: none;
+z-index: 3;
 }
 .pack-body:hover {
 transform: translateY(-4px);
+}
+.pack-shadow {
+width: min(240px, 60vw);
+height: 18px;
+margin-top: -6px;
+border-radius: 9999px;
+background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72), transparent);
+pointer-events: none;
+z-index: 1;
 }
 .pack-top,
 .pack-bottom {
@@ -158,28 +202,28 @@ position: absolute;
 left: 0;
 right: 0;
 overflow: hidden;
-background: linear-gradient(135deg, #1e293b 0px, #334155 90px, #0f172a 190px, #475569 270px);
+background: linear-gradient(135deg, #1e293b 0px, #334155 110px, #0f172a 230px, #475569 320px);
 border: 1px solid rgba(255, 255, 255, 0.24);
 border-radius: 2px;
 will-change: transform, opacity;
 }
 .pack-top {
 top: 0;
-height: 64px;
+height: 68px;
 border-top: none;
 border-bottom: 2px dashed rgba(255, 255, 255, 0.45);
 z-index: 3;
 -webkit-mask-image: conic-gradient(from 135deg at 7.5px 0px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
 -webkit-mask-position: 0px 0px, 0px 7px;
--webkit-mask-size: 15px 8px, 400px 64px;
+-webkit-mask-size: 15px 8px, 460px 68px;
 -webkit-mask-repeat: repeat-x, no-repeat;
 mask-image: conic-gradient(from 135deg at 7.5px 0px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
 mask-position: 0px 0px, 0px 7px;
-mask-size: 15px 8px, 400px 64px;
+mask-size: 15px 8px, 460px 68px;
 mask-repeat: repeat-x, no-repeat;
 }
 .pack-bottom {
-top: 64px;
+top: 68px;
 bottom: 0;
 border-top: none;
 border-bottom: none;
@@ -191,11 +235,11 @@ padding: 20px;
 z-index: 2;
 -webkit-mask-image: conic-gradient(from 315deg at 7.5px 8px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
 -webkit-mask-position: 0px bottom, 0px 0px;
--webkit-mask-size: 15px 8px, 400px 319px;
+-webkit-mask-size: 15px 8px, 460px 420px;
 -webkit-mask-repeat: repeat-x, no-repeat;
 mask-image: conic-gradient(from 315deg at 7.5px 8px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
 mask-position: 0px bottom, 0px 0px;
-mask-size: 15px 8px, 400px 319px;
+mask-size: 15px 8px, 460px 420px;
 mask-repeat: repeat-x, no-repeat;
 }
 .pack-crimp-top,
@@ -215,7 +259,7 @@ bottom: 0;
 .pack-foil {
 position: absolute;
 inset: 0;
-background: linear-gradient(115deg, transparent 20px, rgba(56, 189, 248, 0.14) 95px, rgba(255, 255, 255, 0.26) 135px, rgba(168, 85, 247, 0.16) 180px, transparent 245px);
+background: linear-gradient(115deg, transparent 20px, rgba(56, 189, 248, 0.14) 105px, rgba(255, 255, 255, 0.28) 155px, rgba(168, 85, 247, 0.18) 210px, transparent 290px);
 pointer-events: none;
 }
 .pack-spill {
@@ -223,7 +267,7 @@ position: absolute;
 top: -20px;
 left: 10px;
 right: 10px;
-height: 80px;
+height: 92px;
 border-radius: 9999px;
 opacity: 0;
 filter: blur(14px);
@@ -233,44 +277,44 @@ z-index: 4;
 }
 .pack-emblem {
 position: relative;
-width: 146px;
-height: 146px;
+width: 162px;
+height: 162px;
 border-radius: 9999px;
 border: 2px solid rgba(226, 232, 240, 0.5);
 display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0px, rgba(15, 23, 42, 0.92) 74px);
+background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0px, rgba(15, 23, 42, 0.92) 82px);
 box-shadow: 0 0 24px rgba(56, 189, 248, 0.32), inset 0 0 18px rgba(255, 255, 255, 0.16);
 text-align: center;
 z-index: 2;
 }
 .pack-emblem-title {
-font-size: 16px;
+font-size: 18px;
 font-weight: 900;
 letter-spacing: 0.14em;
 color: #f8fafc;
 }
 .pack-emblem-sub {
 margin-top: 6px;
-font-size: 9px;
+font-size: 10px;
 letter-spacing: 0.22em;
 color: #7dd3fc;
 }
 .pack-label {
-margin-top: 22px;
-font-size: 10px;
+margin-top: 24px;
+font-size: 11px;
 letter-spacing: 0.18em;
 color: #cbd5e1;
-opacity: 0.85;
+opacity: 0.9;
 }
 .tear-beam {
 position: absolute;
-top: 62px;
-left: -18px;
-right: -18px;
-height: 5px;
+top: 66px;
+left: -24px;
+right: -24px;
+height: 6px;
 border-radius: 9999px;
 background: #ffffff;
 box-shadow: 0 0 18px #fff, 0 0 36px #38bdf8;
@@ -282,16 +326,18 @@ z-index: 8;
 pointer-events: none;
 }
 .open-btn {
+position: relative;
+z-index: 10;
 appearance: none;
 border: none;
-padding: 10px 28px;
+padding: 12px 32px;
 border-radius: 9999px;
 font-size: 14px;
 font-weight: 800;
 letter-spacing: 0.12em;
 color: #090d16;
 background: linear-gradient(135deg, #e0f2fe, #38bdf8, #818cf8);
-box-shadow: 0 10px 24px rgba(56, 189, 248, 0.35);
+box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
 cursor: pointer;
 transition: transform 0.15s ease, opacity 0.2s ease;
 }
@@ -379,21 +425,23 @@ z-index: 3;
 display: flex;
 flex-direction: column;
 align-items: center;
-gap: 4px;
+gap: 3px;
 width: var(--card-inner-w);
 }
-.card-rarity {
-position: relative;
-overflow: hidden;
-align-self: flex-start;
-font-size: 15px;
-font-weight: 900;
-letter-spacing: 0.08em;
-line-height: 1.1;
-padding: 5px 12px;
-border-radius: 9999px;
-border: 1px solid rgba(15, 23, 42, 0.25);
-box-shadow: none;
+.card-top-meta {
+width: var(--card-inner-w);
+display: flex;
+justify-content: flex-end;
+align-items: center;
+min-height: 12px;
+}
+.meta-no {
+font-size: 9px;
+font-weight: 600;
+line-height: 1.3;
+color: #52525b;
+text-decoration: none;
+border-bottom: none;
 }
 .card-name-wrap {
 width: var(--card-inner-w);
@@ -603,13 +651,7 @@ border-color: #ffffff;
 .card.theme-UR {
 border: 3px solid #ffffff;
 padding: 11px;
-box-shadow: 0 0 32px rgba(167, 139, 250, 0.6), 0 18px 40px rgba(0, 0, 0, 0.65);
-}
-.card-rarity.theme-R,
-.card-rarity.theme-SR,
-.card-rarity.theme-SSR,
-.card-rarity.theme-UR {
-box-shadow: none;
+box-shadow: 0 0 36px rgba(167, 139, 250, 0.7), 0 0 64px rgba(244, 114, 182, 0.4), 0 18px 40px rgba(0, 0, 0, 0.65);
 }
 .tag-chip.theme-N {
 background: #ffffff;
@@ -736,17 +778,6 @@ padding: 3px 9px;
 border-radius: 9999px;
 cursor: pointer;
 }
-.dex-active-name {
-appearance: none;
-border: 1px solid #f472b6;
-background: rgba(244, 114, 182, 0.2);
-color: #fce7f3;
-font-size: 10px;
-font-weight: 800;
-padding: 3px 9px;
-border-radius: 9999px;
-cursor: pointer;
-}
 .dex-tag-clear {
 appearance: none;
 border: 1px solid rgba(248, 113, 113, 0.45);
@@ -792,11 +823,6 @@ background: #38bdf8;
 border-color: #e0f2fe;
 color: #090d16;
 }
-.dex-tag-opt.name-opt.selected {
-background: #f472b6;
-border-color: #fce7f3;
-color: #090d16;
-}
 .dex-gallery {
 display: grid;
 grid-template-columns: repeat(4, var(--dex-w));
@@ -806,38 +832,33 @@ gap: var(--dex-gap);
 .dex-card {
 position: relative;
 width: var(--dex-w);
-padding: 2px;
+padding: 3px;
 border-radius: 10px;
 overflow: hidden;
 display: flex;
 flex-direction: column;
-border: 1px solid #d4d4d8;
+border: none;
 background: whitesmoke;
 cursor: pointer;
 transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .dex-card.theme-N {
 background: whitesmoke;
-border-color: #d4d4d8;
 }
 .dex-card.theme-R {
 background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6);
-border-color: #60a5fa;
 box-shadow: 0 8px 18px rgba(173, 216, 230, 0.25);
 }
 .dex-card.theme-SR {
 background: linear-gradient(145deg, #dcfff4, aquamarine, #34d399);
-border-color: #10b981;
 box-shadow: 0 8px 20px rgba(127, 255, 212, 0.3);
 }
 .dex-card.theme-SSR {
 background: linear-gradient(135deg, #fff6b7 0px, gold 110px, #eab308 210px, #fff2a6 290px, #ca8a04 380px);
-border-color: #fef08a;
 box-shadow: 0 0 16px rgba(255, 215, 0, 0.38);
 }
 .dex-card.theme-UR {
 background: linear-gradient(125deg, #ff9aa2, #ffdac1, #b5ead7, #c7ceea, #f7b2ff, #ff9aa2);
-border-color: #ffffff;
 box-shadow: 0 0 18px rgba(167, 139, 250, 0.5);
 }
 .dex-card:hover {
@@ -1014,10 +1035,11 @@ from { transform: translateX(0px) rotate(24deg); opacity: 0.2; }
 to { transform: translateX(620px) rotate(24deg); opacity: 0.8; }
 }
 @keyframes ringPulse {
-from { transform: scale(0.55); opacity: 0.85; }
-to { transform: scale(1.65); opacity: 0; }
+from { transform: scale(0.55); opacity: 0.9; }
+to { transform: scale(1.75); opacity: 0; }
 }
 </style>
+<div id="fx-flash"></div>
 <canvas id="fx-canvas"></canvas>
 <header class="topbar">
 <div class="nav-group">
@@ -1032,6 +1054,7 @@ to { transform: scale(1.65); opacity: 0; }
 <button type="button" class="retry-btn" id="retry-btn">再読込する</button>
 </div>
 <main class="stage" id="stage">
+<div id="fx-rays"></div>
 <div class="aura-ring" id="aura-ring"></div>
 <section class="pack-wrap" id="pack-wrap">
 <div class="pack-body" id="pack-body" role="button" tabindex="0" aria-label="パック開封">
@@ -1051,6 +1074,7 @@ to { transform: scale(1.65); opacity: 0; }
 </div>
 <div class="tear-beam" id="tear-beam"></div>
 </div>
+<div class="pack-shadow"></div>
 <button type="button" class="open-btn" id="open-btn" disabled="">読込中...</button>
 </section>
 <section class="card-scene" id="card-scene">
@@ -1061,7 +1085,7 @@ to { transform: scale(1.65); opacity: 0; }
 </div>
 <article class="card-face card theme-N" id="card-el">
 <header class="card-header">
-<span class="card-rarity theme-N" id="card-rarity">N</span>
+<div class="card-top-meta"><span class="meta-no" id="card-no">No,1</span></div>
 <div class="card-name-wrap">
 <h2 class="card-name" id="card-name">NAME</h2>
 <div class="card-job" id="card-job" hidden=""></div>
@@ -1108,7 +1132,7 @@ to { transform: scale(1.65); opacity: 0; }
 <div class="modal-card-scaler" id="modal-card-scaler">
 <article class="card theme-N" id="modal-card-el">
 <header class="card-header">
-<span class="card-rarity theme-N" id="modal-rarity">N</span>
+<div class="card-top-meta"><span class="meta-no" id="modal-no">No,1</span></div>
 <div class="card-name-wrap">
 <h2 class="card-name" id="modal-name">NAME</h2>
 <div class="card-job" id="modal-job" hidden=""></div>
@@ -1130,22 +1154,26 @@ to { transform: scale(1.65); opacity: 0; }
 (() => {
 const DATA_URL = "data.html";
 const DEX_KEY = "pack_dex_owned_v1";
+const SCRATCH_KEY = "pack_dex_scratch_v1";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
 const RARITY_NEEDED = { N: 1, R: 3, SR: 5, SSR: 7, UR: 10 };
 const SCRATCH_COLS = 28;
 const SCRATCH_ROWS = 30;
+const SCRATCH_TOTAL = SCRATCH_COLS * SCRATCH_ROWS;
 const DEX_PER_PAGE = 16;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
 const state = {
 tagMap: {},
+tagOrder: [],
 nameMap: {},
+nameOrder: [],
 cards: [],
 uniqueCards: [],
 counts: new Map(),
+revealedCells: new Map(),
 allowDuplicate: false,
 dexFilter: "ALL",
-dexOnlyOwned: false,
 dexTags: [],
 dexNames: [],
 dexDrawer: "none",
@@ -1154,6 +1182,8 @@ view: "gacha",
 opening: false
 };
 const el = {
+fxFlash: document.getElementById("fx-flash"),
+fxRays: document.getElementById("fx-rays"),
 canvas: document.getElementById("fx-canvas"),
 navGacha: document.getElementById("nav-gacha"),
 navDex: document.getElementById("nav-dex"),
@@ -1176,7 +1206,7 @@ cardScaler: document.getElementById("card-scaler"),
 cardFlipper: document.getElementById("card-flipper"),
 cardBack: document.getElementById("card-back"),
 cardEl: document.getElementById("card-el"),
-cardRarity: document.getElementById("card-rarity"),
+cardNo: document.getElementById("card-no"),
 cardName: document.getElementById("card-name"),
 cardJob: document.getElementById("card-job"),
 cardMedia: document.getElementById("card-media"),
@@ -1202,7 +1232,7 @@ dexPager: document.getElementById("dex-pager"),
 dexModal: document.getElementById("dex-modal"),
 modalCardScaler: document.getElementById("modal-card-scaler"),
 modalCardEl: document.getElementById("modal-card-el"),
-modalRarity: document.getElementById("modal-rarity"),
+modalNo: document.getElementById("modal-no"),
 modalName: document.getElementById("modal-name"),
 modalJob: document.getElementById("modal-job"),
 modalMedia: document.getElementById("modal-media"),
@@ -1243,11 +1273,15 @@ return state.counts.get(key) || 0;
 function isCardUnlocked(card) {
 return getCardCount(card.key) >= getNeededCount(card.rarity);
 }
+function getRevealedArray(key) {
+return state.revealedCells.get(key) || [];
+}
 function loadOwned() {
 state.counts.clear();
+state.revealedCells.clear();
 try {
 const raw = localStorage.getItem(DEX_KEY);
-if (!raw) return;
+if (raw) {
 const parsed = JSON.parse(raw);
 if (Array.isArray(parsed)) {
 parsed.forEach((k) => {
@@ -1261,6 +1295,21 @@ const n = Math.floor(Number(parsed[k]) || 0);
 if (n > 0) state.counts.set(k, n);
 });
 }
+}
+} catch (e) {}
+try {
+const rawScratch = localStorage.getItem(SCRATCH_KEY);
+if (rawScratch) {
+const parsed = JSON.parse(rawScratch);
+if (parsed && typeof parsed === "object") {
+Object.keys(parsed).forEach((k) => {
+if (Array.isArray(parsed[k])) {
+const valid = parsed[k].filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < SCRATCH_TOTAL);
+if (valid.length > 0) state.revealedCells.set(k, valid);
+}
+});
+}
+}
 } catch (e) {}
 }
 function saveOwned() {
@@ -1270,6 +1319,13 @@ state.counts.forEach((v, k) => {
 if (v > 0) obj[k] = v;
 });
 localStorage.setItem(DEX_KEY, JSON.stringify(obj));
+} catch (e) {}
+try {
+const sobj = {};
+state.revealedCells.forEach((arr, k) => {
+if (Array.isArray(arr) && arr.length > 0) sobj[k] = arr;
+});
+localStorage.setItem(SCRATCH_KEY, JSON.stringify(sobj));
 } catch (e) {}
 }
 function resizeCanvas() {
@@ -1422,18 +1478,36 @@ const doc = new DOMParser().parseFromString(htmlText, HTML_MIME);
 const dataBase = baseUrl || new URL(DATA_URL, location.href).href;
 const tagRoot = doc.querySelector("#tag");
 const tagMap = {};
+const tagOrder = [];
+const tagSeen = new Set();
 if (tagRoot) {
-RARITY_ORDER.forEach((rarity) => {
-const node = tagRoot.querySelector('[id="' + rarity + '"]');
-if (node) {
+const children = Array.from(tagRoot.children);
+if (children.length > 0) {
+children.forEach((node) => {
+const rawId = (node.getAttribute("id") || "").trim().toUpperCase();
+const rarity = RARITY_ORDER.includes(rawId) ? rawId : "N";
 splitClean(node.textContent || "").forEach((t) => {
 tagMap[t] = rarity;
-});
+if (!tagSeen.has(t)) {
+tagSeen.add(t);
+tagOrder.push(t);
 }
 });
+});
+} else {
+splitClean(tagRoot.textContent || "").forEach((t) => {
+tagMap[t] = "N";
+if (!tagSeen.has(t)) {
+tagSeen.add(t);
+tagOrder.push(t);
+}
+});
+}
 }
 const nameRoot = doc.querySelector("#name");
 const nameMap = {};
+const nameOrder = [];
+const nameSeen = new Set();
 if (nameRoot) {
 const clone = nameRoot.cloneNode(true);
 const LF = String.fromCharCode(10);
@@ -1452,6 +1526,10 @@ const birth = parts.length >= 2 ? parseBirthDate(parts[1]) : null;
 const rawJob = parts.length >= 3 ? parts.slice(2).join(" ").trim() : "";
 const job = rawJob && rawJob !== "-" ? rawJob : "";
 nameMap[personName] = { birth, job };
+if (!nameSeen.has(personName)) {
+nameSeen.add(personName);
+nameOrder.push(personName);
+}
 });
 }
 const urlRoot = doc.querySelector("#url");
@@ -1476,7 +1554,7 @@ urls.push(resolved);
 });
 });
 }
-return { tagMap, nameMap, urls };
+return { tagMap, tagOrder, nameMap, nameOrder, urls };
 }
 function parseCardsHtml(htmlText, sourceUrl) {
 const doc = new DOMParser().parseFromString(htmlText, HTML_MIME);
@@ -1594,7 +1672,9 @@ if (allCards.length === 0) {
 throw new Error("参照先URLからカードデータを1件も取得できませんでした。");
 }
 state.tagMap = parsed.tagMap;
+state.tagOrder = parsed.tagOrder;
 state.nameMap = parsed.nameMap;
+state.nameOrder = parsed.nameOrder;
 state.cards = allCards;
 buildUniqueCards();
 updateDexUI();
@@ -1602,7 +1682,9 @@ el.openBtn.disabled = false;
 el.openBtn.textContent = "パックを開ける";
 } catch (err) {
 state.tagMap = {};
+state.tagOrder = [];
 state.nameMap = {};
+state.nameOrder = [];
 state.cards = [];
 state.uniqueCards = [];
 updateDexUI();
@@ -1634,91 +1716,78 @@ const pool = state.allowDuplicate ? state.cards : state.cards.filter((c) => !isC
 if (pool.length === 0) return null;
 return pool[Math.floor(Math.random() * pool.length)];
 }
-function hashSeed(str) {
-let h = 2166136261;
-for (let i = 0; i < str.length; i += 1) {
-h ^= str.charCodeAt(i);
-h = Math.imul(h, 16777619);
+function idxToCoord(idx) {
+const r = Math.floor(idx * Math.pow(SCRATCH_COLS, -1));
+const c = idx - r * SCRATCH_COLS;
+return { idx, r, c };
 }
-return h >>> 0;
+function pickRandomScratchCells(existingSet, remainingDraws) {
+const unrevealed = [];
+for (let r = 0; r < SCRATCH_ROWS; r += 1) {
+for (let c = 0; c < SCRATCH_COLS; c += 1) {
+const idx = r * SCRATCH_COLS + c;
+if (!existingSet.has(idx)) {
+unrevealed.push({ idx, r, c });
 }
-function makeRng(seedStr) {
-let s = hashSeed(seedStr) || 1;
-return () => {
-s ^= s << 13;
-s ^= s >>> 17;
-s ^= s << 5;
-return (s >>> 0) * Math.pow(4294967296, -1);
-};
 }
-function buildScratchPlan(key, needed) {
-const rng = makeRng(key + "|" + String(needed));
-const theta = rng() * Math.PI * 2;
+}
+if (unrevealed.length === 0) return [];
+if (remainingDraws <= 1) {
+const all = unrevealed.map((u) => u.idx);
+for (let i = all.length - 1; i > 0; i -= 1) {
+const j = Math.floor(Math.random() * (i + 1));
+const tmp = all[i];
+all[i] = all[j];
+all[j] = tmp;
+}
+return all;
+}
+const countToPick = Math.max(1, Math.ceil(unrevealed.length * Math.pow(remainingDraws, -1)));
+const start = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+const theta = Math.random() * Math.PI * 2;
 const vx = Math.cos(theta);
 const vy = Math.sin(theta);
 const px = -vy;
 const py = vx;
-const waveFreq = 0.35 + rng() * 0.25;
-const waveAmp = 1.5 + rng() * 2.0;
-const bandCount = 3 + Math.floor(rng() * 3);
-const coords = [];
-let minP = 1000000000;
-let maxP = -1000000000;
-for (let r = 0; r < SCRATCH_ROWS; r += 1) {
-for (let c = 0; c < SCRATCH_COLS; c += 1) {
-const along = c * vx + r * vy;
-const perp = c * px + r * py;
-const wPerp = perp + Math.sin(along * waveFreq) * waveAmp;
-if (wPerp < minP) minP = wPerp;
-if (wPerp > maxP) maxP = wPerp;
-coords.push({
-r,
-c,
-along,
-wPerp,
-jx: (rng() - 0.5) * 0.32,
-jy: (rng() - 0.5) * 0.32,
-jr: 0.78 + rng() * 0.18,
-sortAlong: 0,
-band: 0
+const waveFreq = 0.35 + Math.random() * 0.25;
+const waveAmp = 1.1 + Math.random() * 1.4;
+const scored = unrevealed.map((u) => {
+const dr = u.r - start.r;
+const dc = u.c - start.c;
+const dist = Math.sqrt(dc * dc + dr * dr);
+const along = dc * vx + dr * vy;
+const perp = Math.abs(dc * px + dr * py + Math.sin(along * waveFreq) * waveAmp);
+const score = dist * 0.55 + perp * 1.15 + Math.random() * 0.7;
+return { score, idx: u.idx };
+});
+scored.sort((a, b) => a.score - b.score);
+return scored.slice(0, countToPick).map((x) => x.idx);
+}
+function ensureRevealedCellsForCount(cardKey, count, needed) {
+let arr = getRevealedArray(cardKey).slice();
+if (count >= needed) {
+const full = [];
+for (let i = 0; i < SCRATCH_TOTAL; i += 1) full.push(i);
+state.revealedCells.set(cardKey, full);
+return full;
+}
+const targetMin = Math.min(SCRATCH_TOTAL, Math.ceil(SCRATCH_TOTAL * count * Math.pow(needed, -1)));
+if (arr.length === 0 && count > 0) {
+const existingSet = new Set(arr);
+for (let step = 0; step < count; step += 1) {
+const rem = Math.max(1, needed - step);
+const batch = pickRandomScratchCells(existingSet, rem);
+batch.forEach((id) => {
+existingSet.add(id);
+arr.push(id);
 });
 }
+state.revealedCells.set(cardKey, arr);
+} else if (arr.length > targetMin) {
+arr = arr.slice(0, targetMin);
+state.revealedCells.set(cardKey, arr);
 }
-const spanP = (maxP - minP) + 0.001;
-for (let i = 0; i < coords.length; i += 1) {
-const item = coords[i];
-const normP = (item.wPerp - minP) * Math.pow(spanP, -1);
-let band = Math.floor(normP * bandCount);
-if (band < 0) band = 0;
-if (band >= bandCount) band = bandCount - 1;
-const dirAlong = (band & 1) === 0 ? item.along : -item.along;
-item.band = band;
-item.sortAlong = dirAlong + (rng() - 0.5) * 1.1;
-}
-coords.sort((a, b) => {
-if (a.band !== b.band) return a.band - b.band;
-return a.sortAlong - b.sortAlong;
-});
-const total = SCRATCH_COLS * SCRATCH_ROWS;
-const perStep = Math.floor(total * Math.pow(needed, -1));
-const strokes = [];
-for (let s = 0; s < needed; s += 1) {
-strokes.push(coords.slice(s * perStep, (s + 1) * perStep));
-}
-for (let i = needed - 1; i > 0; i -= 1) {
-const j = Math.floor(rng() * (i + 1));
-const tmp = strokes[i];
-strokes[i] = strokes[j];
-strokes[j] = tmp;
-}
-return strokes;
-}
-function getCardScratchPlan(card, needed) {
-if (!card._scratchPlans) card._scratchPlans = {};
-if (!card._scratchPlans[needed]) {
-card._scratchPlans[needed] = buildScratchPlan(card.key, needed);
-}
-return card._scratchPlans[needed];
+return arr;
 }
 function buildFoilTexture(w, h) {
 foilCanvas.width = w;
@@ -1748,17 +1817,20 @@ foilCtx.fill();
 }
 }
 }
-function drawMaskCell(cell, cellW, cellH) {
-const cx = (cell.c + 0.5 + cell.jx) * cellW;
-const cy = (cell.r + 0.5 + cell.jy) * cellH;
-const rx = cellW * cell.jr;
-const ry = cellH * cell.jr;
+function drawMaskCellIdx(idx, cellW, cellH) {
+const { r, c } = idxToCoord(idx);
+const jx = (Math.sin(idx * 12.9898) * 0.5) * 0.28;
+const jy = (Math.cos(idx * 78.233) * 0.5) * 0.28;
+const cx = (c + 0.5 + jx) * cellW;
+const cy = (r + 0.5 + jy) * cellH;
+const rx = cellW * 0.86;
+const ry = cellH * 0.86;
 maskCtx.beginPath();
 maskCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
 maskCtx.fill();
 return { cx, cy };
 }
-function renderScratchFrameTo(targetCanvas, targetCtx, loaderImg, plan, fullSteps, partialStepIdx, partialCount) {
+function renderScratchCellsTo(targetCanvas, targetCtx, loaderImg, baseCells, extraCells, extraCount) {
 const w = targetCanvas.width;
 const h = targetCanvas.height;
 if (w <= 0 || h <= 0) return null;
@@ -1771,19 +1843,14 @@ const cellW = w * Math.pow(SCRATCH_COLS, -1);
 const cellH = h * Math.pow(SCRATCH_ROWS, -1);
 maskCtx.clearRect(0, 0, w, h);
 maskCtx.fillStyle = "#000000";
-for (let s = 0; s < fullSteps; s += 1) {
-const st = plan[s];
-if (!st) continue;
-for (let i = 0; i < st.length; i += 1) {
-drawMaskCell(st[i], cellW, cellH);
-}
+for (let i = 0; i < baseCells.length; i += 1) {
+drawMaskCellIdx(baseCells[i], cellW, cellH);
 }
 let tip = null;
-if (partialStepIdx >= 0 && partialStepIdx < plan.length && partialCount > 0) {
-const st = plan[partialStepIdx];
-const limit = Math.min(partialCount, st.length);
+if (extraCells && extraCount > 0) {
+const limit = Math.min(extraCount, extraCells.length);
 for (let i = 0; i < limit; i += 1) {
-tip = drawMaskCell(st[i], cellW, cellH);
+tip = drawMaskCellIdx(extraCells[i], cellW, cellH);
 }
 }
 targetCtx.clearRect(0, 0, w, h);
@@ -1837,19 +1904,14 @@ if (!animFrameId) {
 animFrameId = requestAnimationFrame(tickParticles);
 }
 }
-function animateScratchStep(stepIdx, durationMs) {
+function animateRandomScratch(baseCells, newCells, durationMs) {
 return new Promise((resolve) => {
-if (!activeScratch || !activeScratch.loaded || activeScratch.failed) {
+if (!activeScratch || !activeScratch.loaded || activeScratch.failed || newCells.length === 0) {
 resolve();
 return;
 }
-const { loaderImg, plan } = activeScratch;
-if (stepIdx < 0 || stepIdx >= plan.length) {
-resolve();
-return;
-}
-const stroke = plan[stepIdx];
-const totalCells = stroke.length;
+const { loaderImg } = activeScratch;
+const totalCells = newCells.length;
 const startTime = performance.now();
 let lastCount = 0;
 function frame(now) {
@@ -1861,7 +1923,7 @@ return;
 const t = Math.min(1, (now - startTime) * Math.pow(durationMs, -1));
 const eased = 1 - Math.pow(1 - t, 2);
 const count = Math.max(1, Math.min(totalCells, Math.round(eased * totalCells)));
-const tip = renderScratchFrameTo(el.cardScratchCanvas, scratchCtx, loaderImg, plan, stepIdx, stepIdx, count);
+const tip = renderScratchCellsTo(el.cardScratchCanvas, scratchCtx, loaderImg, baseCells, newCells, count);
 if (tip && count > lastCount) {
 spawnFoilDust(tip.cx, tip.cy);
 lastCount = count;
@@ -1869,7 +1931,7 @@ lastCount = count;
 if (t < 1) {
 scratchAnimRafId = requestAnimationFrame(frame);
 } else {
-renderScratchFrameTo(el.cardScratchCanvas, scratchCtx, loaderImg, plan, stepIdx + 1, -1, 0);
+renderScratchCellsTo(el.cardScratchCanvas, scratchCtx, loaderImg, baseCells.concat(newCells), null, 0);
 scratchAnimRafId = null;
 resolve();
 }
@@ -1877,28 +1939,30 @@ resolve();
 scratchAnimRafId = requestAnimationFrame(frame);
 });
 }
-function spawnParticles(rarity, cx, cy) {
+function spawnParticles(rarity, cx, cy, burstMultiplier) {
+const mult = burstMultiplier || 1;
 const palettes = {
-R: ["#bae6fd", "#38bdf8"],
-SR: ["#a7f3d0", "#34d399", "#7fffd4"],
-SSR: ["#fef08a", "#ffd700", "#f59e0b"],
-UR: ["#ff7eb3", "#ffd86f", "#7afcff", "#b28dff"]
+R: ["#bae6fd", "#38bdf8", "#ffffff"],
+SR: ["#a7f3d0", "#34d399", "#7fffd4", "#ffffff"],
+SSR: ["#fef08a", "#ffd700", "#f59e0b", "#ffffff"],
+UR: ["#ff7eb3", "#ffd86f", "#7afcff", "#b28dff", "#34d399", "#ffffff"]
 };
-const counts = { R: 12, SR: 20, SSR: 32, UR: 48 };
+const counts = { R: 18, SR: 32, SSR: 60, UR: 96 };
 const colors = palettes[rarity];
 if (!colors) return;
-const total = counts[rarity] || 14;
+const total = Math.round((counts[rarity] || 16) * mult);
 for (let i = 0; i < total; i += 1) {
 const angle = Math.random() * Math.PI * 2;
-const speed = 2 + Math.random() * (rarity === "SSR" || rarity === "UR" ? 7.5 : 4.5);
+const maxSpd = rarity === "UR" ? 11 : rarity === "SSR" ? 9 : rarity === "SR" ? 6.5 : 5;
+const speed = 1.8 + Math.random() * maxSpd;
 particles.push({
 x: cx,
 y: cy,
 vx: Math.cos(angle) * speed,
-vy: Math.sin(angle) * speed - 0.8,
-size: 2.5 + Math.random() * 3.5,
+vy: Math.sin(angle) * speed - (rarity === "UR" || rarity === "SSR" ? 1.4 : 0.8),
+size: 2 + Math.random() * (rarity === "UR" ? 5 : rarity === "SSR" ? 4.4 : 3.4),
 life: 1,
-decay: 0.018 + Math.random() * 0.015,
+decay: 0.014 + Math.random() * 0.015,
 color: colors[Math.floor(Math.random() * colors.length)]
 });
 }
@@ -1913,7 +1977,7 @@ for (let i = 0; i < particles.length; i += 1) {
 const p = particles[i];
 p.x += p.vx;
 p.y += p.vy;
-p.vy += 0.1;
+p.vy += 0.095;
 p.vx *= 0.985;
 p.life -= p.decay;
 if (p.life > 0) {
@@ -1934,6 +1998,85 @@ ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
 animFrameId = null;
 }
 }
+function spawnExtraRing(color, endScale, durationMs, delayMs) {
+const ring = document.createElement("div");
+ring.className = "fx-extra-ring";
+ring.style.borderColor = color;
+ring.style.boxShadow = "0 0 18px " + color;
+document.body.appendChild(ring);
+const anim = ring.animate([
+{ transform: "scale(0.25)", opacity: 0.95, offset: 0 },
+{ transform: "scale(" + endScale + ")", opacity: 0, offset: 1 }
+], {
+duration: durationMs,
+delay: delayMs,
+easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+fill: "forwards"
+});
+anim.finished.then(() => ring.remove()).catch(() => ring.remove());
+}
+function triggerFlash(rarity) {
+if (rarity === "N") return;
+if (rarity === "R") {
+el.fxFlash.style.background = "radial-gradient(circle, rgba(125, 211, 252, 0.55), transparent)";
+el.fxFlash.animate([
+{ opacity: 0, offset: 0 },
+{ opacity: 0.75, offset: 0.3 },
+{ opacity: 0, offset: 1 }
+], { duration: 380, easing: "ease-out" });
+return;
+}
+if (rarity === "SR") {
+el.fxFlash.style.background = "radial-gradient(circle, rgba(110, 231, 183, 0.72), rgba(16, 185, 129, 0.16))";
+el.fxFlash.animate([
+{ opacity: 0, offset: 0 },
+{ opacity: 0.9, offset: 0.25 },
+{ opacity: 0.2, offset: 0.55 },
+{ opacity: 0.65, offset: 0.76 },
+{ opacity: 0, offset: 1 }
+], { duration: 560, easing: "ease-out" });
+return;
+}
+if (rarity === "SSR") {
+el.fxFlash.style.background = "radial-gradient(circle, rgba(254, 249, 195, 0.95), rgba(234, 179, 8, 0.55))";
+el.fxFlash.animate([
+{ opacity: 0, offset: 0 },
+{ opacity: 0.95, offset: 0.2 },
+{ opacity: 0.2, offset: 0.44 },
+{ opacity: 1, offset: 0.64 },
+{ opacity: 0, offset: 1 }
+], { duration: 760, easing: "ease-out" });
+return;
+}
+el.fxFlash.style.background = "radial-gradient(circle, #ffffff, rgba(244, 114, 182, 0.72), rgba(56, 189, 248, 0.62))";
+el.fxFlash.animate([
+{ opacity: 0, offset: 0 },
+{ opacity: 0.75, offset: 0.12 },
+{ opacity: 0.1, offset: 0.28 },
+{ opacity: 1, offset: 0.46 },
+{ opacity: 0.22, offset: 0.64 },
+{ opacity: 0.95, offset: 0.8 },
+{ opacity: 0, offset: 1 }
+], { duration: 980, easing: "ease-out" });
+}
+function triggerRays(rarity) {
+if (rarity !== "SSR" && rarity !== "UR") return;
+if (rarity === "SSR") {
+el.fxRays.style.background = "repeating-conic-gradient(from 0deg, rgba(250, 204, 21, 0.45) 0deg 10deg, transparent 10deg 26deg)";
+el.fxRays.animate([
+{ transform: "rotate(0deg) scale(0.35)", opacity: 0, offset: 0 },
+{ transform: "rotate(55deg) scale(1.05)", opacity: 0.92, offset: 0.35 },
+{ transform: "rotate(120deg) scale(1.4)", opacity: 0, offset: 1 }
+], { duration: 1180, easing: "ease-out" });
+return;
+}
+el.fxRays.style.background = "repeating-conic-gradient(from 0deg, rgba(244, 63, 94, 0.5) 0deg 8deg, rgba(56, 189, 248, 0.45) 8deg 16deg, rgba(250, 204, 21, 0.45) 16deg 24deg, rgba(52, 211, 153, 0.42) 24deg 32deg, transparent 32deg 40deg)";
+el.fxRays.animate([
+{ transform: "rotate(0deg) scale(0.25)", opacity: 0, offset: 0 },
+{ transform: "rotate(90deg) scale(1.2)", opacity: 1, offset: 0.4 },
+{ transform: "rotate(210deg) scale(1.75)", opacity: 0, offset: 1 }
+], { duration: 1580, easing: "ease-out" });
+}
 function applyAura(rarity) {
 el.auraRing.style.opacity = "0";
 el.auraRing.style.animation = "none";
@@ -1942,17 +2085,30 @@ const borders = {
 R: "3px solid lightblue",
 SR: "4px solid aquamarine",
 SSR: "5px solid gold",
-UR: "5px solid #ffffff"
+UR: "6px solid #ffffff"
 };
 const durations = {
 R: "0.75s",
 SR: "0.85s",
 SSR: "0.95s",
-UR: "1.05s"
+UR: "1.1s"
 };
 el.auraRing.style.border = borders[rarity];
 void el.auraRing.offsetWidth;
 el.auraRing.style.animation = "ringPulse " + durations[rarity] + " ease-out forwards";
+if (rarity === "SR") {
+spawnExtraRing("#34d399", 5.8, 720, 0);
+spawnExtraRing("#a7f3d0", 4.4, 660, 120);
+} else if (rarity === "SSR") {
+spawnExtraRing("#fde047", 7.2, 860, 0);
+spawnExtraRing("#f59e0b", 5.6, 800, 130);
+spawnExtraRing("#ffffff", 4.2, 740, 250);
+} else if (rarity === "UR") {
+spawnExtraRing("#f472b6", 8.8, 980, 0);
+spawnExtraRing("#38bdf8", 7.2, 940, 120);
+spawnExtraRing("#fde047", 5.6, 900, 240);
+spawnExtraRing("#ffffff", 4.4, 840, 360);
+}
 }
 function adjustCardScale() {
 if (!el.cardScene.classList.contains("active")) return;
@@ -2053,7 +2209,7 @@ p.classList.remove("is-hidden-meta");
 });
 } else {
 targets.name.classList.add("is-hidden-meta");
-targets.job.classList.add("is-hidden-meta");
+targets.job.classList.remove("is-hidden-meta");
 targets.day.classList.add("is-hidden-meta");
 targets.title.classList.add("is-hidden-meta");
 targets.tagsViewport.querySelectorAll(".card-tags-person").forEach((p) => {
@@ -2064,8 +2220,7 @@ p.classList.add("is-hidden-meta");
 function applyCardTextData(card, targets, showMeta) {
 const headerMeta = formatCardHeaderMeta(card);
 targets.cardEl.className = targets.baseClass + " theme-" + card.rarity;
-targets.rarity.className = "card-rarity theme-" + card.rarity;
-targets.rarity.textContent = card.rarity;
+targets.no.textContent = "No," + card.no;
 targets.name.textContent = headerMeta.nameText;
 if (headerMeta.jobText) {
 targets.job.textContent = headerMeta.jobText;
@@ -2108,7 +2263,7 @@ finish();
 }
 });
 }
-function renderGachaCard(card, prevCount, nextCount, needed) {
+function renderGachaCard(card, prevCount, nextCount, needed, baseCells) {
 renderSeqToken += 1;
 const token = renderSeqToken;
 activeScratch = null;
@@ -2116,7 +2271,7 @@ const wasUnlocked = prevCount >= needed;
 const gachaTargets = {
 cardEl: el.cardEl,
 baseClass: "card-face card",
-rarity: el.cardRarity,
+no: el.cardNo,
 name: el.cardName,
 job: el.cardJob,
 img: el.cardImg,
@@ -2145,7 +2300,6 @@ el.cardImg.hidden = true;
 el.cardScratchCanvas.width = 322;
 el.cardScratchCanvas.height = 240;
 el.cardScratchCanvas.hidden = false;
-const plan = getCardScratchPlan(card, needed);
 const loaderImg = new Image();
 loaderImg.decoding = "async";
 loaderImg.referrerPolicy = "no-referrer";
@@ -2154,7 +2308,6 @@ card,
 needed,
 prevCount,
 nextCount,
-plan,
 loaderImg,
 loaded: false,
 failed: false
@@ -2182,7 +2335,7 @@ const ch = Math.max(1, Math.round(cw * natH * Math.pow(natW, -1)));
 el.cardScratchCanvas.width = cw;
 el.cardScratchCanvas.height = ch;
 scratchObj.loaded = true;
-renderScratchFrameTo(el.cardScratchCanvas, scratchCtx, loaderImg, plan, prevCount, -1, 0);
+renderScratchCellsTo(el.cardScratchCanvas, scratchCtx, loaderImg, baseCells, null, 0);
 finish();
 };
 loaderImg.onerror = () => {
@@ -2253,7 +2406,7 @@ el.modalCardEl.style.transform = "scale(1)";
 const modalTargets = {
 cardEl: el.modalCardEl,
 baseClass: "card",
-rarity: el.modalRarity,
+no: el.modalNo,
 name: el.modalName,
 job: el.modalJob,
 img: el.modalImg,
@@ -2278,7 +2431,7 @@ el.modalImg.hidden = true;
 el.modalScratchCanvas.width = 322;
 el.modalScratchCanvas.height = 240;
 el.modalScratchCanvas.hidden = false;
-const plan = getCardScratchPlan(card, needed);
+const revealed = ensureRevealedCellsForCount(card.key, count, needed);
 const loaderImg = new Image();
 loaderImg.decoding = "async";
 loaderImg.referrerPolicy = "no-referrer";
@@ -2290,7 +2443,7 @@ const cw = Math.min(natW, 640);
 const ch = Math.max(1, Math.round(cw * natH * Math.pow(natW, -1)));
 el.modalScratchCanvas.width = cw;
 el.modalScratchCanvas.height = ch;
-renderScratchFrameTo(el.modalScratchCanvas, modalScratchCtx, loaderImg, plan, count, -1, 0);
+renderScratchCellsTo(el.modalScratchCanvas, modalScratchCtx, loaderImg, revealed, null, 0);
 adjustModalScale();
 };
 loaderImg.onerror = () => {
@@ -2317,49 +2470,54 @@ el.packTop.getAnimations().forEach((a) => a.cancel());
 el.packBottom.getAnimations().forEach((a) => a.cancel());
 el.tearBeam.getAnimations().forEach((a) => a.cancel());
 el.packSpill.getAnimations().forEach((a) => a.cancel());
+el.fxFlash.getAnimations().forEach((a) => a.cancel());
+el.fxRays.getAnimations().forEach((a) => a.cancel());
 }
 function collectAllTagsOrdered() {
-const countMap = new Map();
-const firstOrder = new Map();
-let orderSeq = 0;
+const result = [];
+const seen = new Set();
+state.tagOrder.forEach((t) => {
+if (!seen.has(t)) {
+seen.add(t);
+result.push(t);
+}
+});
 const ordered = state.uniqueCards.slice().sort((a, b) => a.sourceOrder - b.sourceOrder);
 ordered.forEach((card) => {
 card.allTags.forEach((t) => {
-countMap.set(t, (countMap.get(t) || 0) + 1);
-if (!firstOrder.has(t)) {
-firstOrder.set(t, orderSeq);
-orderSeq += 1;
+if (!seen.has(t)) {
+seen.add(t);
+result.push(t);
 }
 });
 });
-return Array.from(countMap.keys()).sort((a, b) => {
-const ca = countMap.get(a);
-const cb = countMap.get(b);
-if (ca !== cb) return cb - ca;
-return firstOrder.get(a) - firstOrder.get(b);
-});
+return result;
 }
 function collectOwnedNamesOrdered() {
-const countMap = new Map();
-const firstOrder = new Map();
-let orderSeq = 0;
+const ownedSet = new Set();
+state.uniqueCards.forEach((card) => {
+if (!isCardUnlocked(card)) return;
+card.names.forEach((n) => ownedSet.add(n));
+});
+const result = [];
+const seen = new Set();
+state.nameOrder.forEach((n) => {
+if (ownedSet.has(n) && !seen.has(n)) {
+seen.add(n);
+result.push(n);
+}
+});
 const ordered = state.uniqueCards.slice().sort((a, b) => a.sourceOrder - b.sourceOrder);
 ordered.forEach((card) => {
 if (!isCardUnlocked(card)) return;
 card.names.forEach((n) => {
-countMap.set(n, (countMap.get(n) || 0) + 1);
-if (!firstOrder.has(n)) {
-firstOrder.set(n, orderSeq);
-orderSeq += 1;
+if (!seen.has(n)) {
+seen.add(n);
+result.push(n);
 }
 });
 });
-return Array.from(countMap.keys()).sort((a, b) => {
-const ca = countMap.get(a);
-const cb = countMap.get(b);
-if (ca !== cb) return cb - ca;
-return firstOrder.get(a) - firstOrder.get(b);
-});
+return result;
 }
 function toggleDexTag(tag) {
 if (!tag) return;
@@ -2416,16 +2574,6 @@ updateDexUI();
 });
 ctrlFrag.appendChild(btn);
 });
-const ownedToggleBtn = document.createElement("button");
-ownedToggleBtn.type = "button";
-ownedToggleBtn.className = "dex-filter-btn" + (state.dexOnlyOwned ? " active" : "");
-ownedToggleBtn.textContent = state.dexOnlyOwned ? "獲得済みのみ" : "全表示";
-ownedToggleBtn.addEventListener("click", () => {
-state.dexOnlyOwned = !state.dexOnlyOwned;
-state.dexPage = 1;
-updateDexUI();
-});
-ctrlFrag.appendChild(ownedToggleBtn);
 el.dexControls.replaceChildren(ctrlFrag);
 const availTags = collectAllTagsOrdered();
 const availNames = collectOwnedNamesOrdered();
@@ -2439,7 +2587,7 @@ const activeFrag = document.createDocumentFragment();
 state.dexNames.forEach((n) => {
 const chip = document.createElement("button");
 chip.type = "button";
-chip.className = "dex-active-name";
+chip.className = "dex-active-tag";
 chip.textContent = n + " ×";
 chip.addEventListener("click", () => toggleDexName(n));
 activeFrag.appendChild(chip);
@@ -2468,10 +2616,8 @@ activeFrag.appendChild(clearBtn);
 el.dexActiveTags.replaceChildren(activeFrag);
 renderDexFilterLists(availTags, availNames);
 const filteredCards = state.uniqueCards.filter((card) => {
+if (!isCardUnlocked(card)) return false;
 if (state.dexFilter !== "ALL" && card.rarity !== state.dexFilter) return false;
-const unlocked = isCardUnlocked(card);
-if (state.dexOnlyOwned && !unlocked) return false;
-if (state.dexNames.length > 0 && !unlocked) return false;
 if (!matchesTagAndNameFilter(card, state.dexTags, state.dexNames)) return false;
 return true;
 });
@@ -2482,18 +2628,10 @@ const startIdx = (state.dexPage - 1) * DEX_PER_PAGE;
 const pageCards = filteredCards.slice(startIdx, startIdx + DEX_PER_PAGE);
 const galFrag = document.createDocumentFragment();
 pageCards.forEach((card) => {
-const count = getCardCount(card.key);
-const needed = getNeededCount(card.rarity);
-const unlocked = count >= needed;
 const item = document.createElement("div");
-if (unlocked) {
 item.className = "dex-card theme-" + card.rarity;
-} else {
-item.className = "dex-card in-progress theme-" + card.rarity;
-}
 const thumbWrap = document.createElement("div");
 thumbWrap.className = "dex-thumb-wrap";
-if (unlocked) {
 const img = document.createElement("img");
 img.className = "dex-thumb";
 img.loading = "lazy";
@@ -2509,22 +2647,6 @@ errBox.textContent = "画像読込エラー";
 thumbWrap.appendChild(errBox);
 };
 thumbWrap.appendChild(img);
-} else {
-const progBox = document.createElement("div");
-progBox.className = "dex-progress-box";
-const lockMark = document.createElement("div");
-lockMark.className = "dex-locked-mark";
-lockMark.textContent = "???";
-const progBar = document.createElement("div");
-progBar.className = "dex-progress-bar";
-const progFill = document.createElement("div");
-progFill.className = "dex-progress-fill";
-progFill.style.transform = "scaleX(" + Math.min(1, count * Math.pow(needed, -1)).toFixed(3) + ")";
-progBar.appendChild(progFill);
-progBox.appendChild(lockMark);
-progBox.appendChild(progBar);
-thumbWrap.appendChild(progBox);
-}
 item.addEventListener("click", () => openDexModal(card));
 const cap = document.createElement("div");
 cap.className = "dex-cap";
@@ -2533,7 +2655,7 @@ capMeta.className = "dex-cap-meta";
 capMeta.textContent = "No," + card.no;
 const capName = document.createElement("div");
 capName.className = "dex-cap-name";
-capName.textContent = unlocked ? card.displayName : "未解放";
+capName.textContent = card.displayName;
 cap.appendChild(capMeta);
 cap.appendChild(capName);
 item.appendChild(thumbWrap);
@@ -2548,7 +2670,7 @@ empty.textContent = "カードデータが読み込まれていません。";
 } else if (state.dexTags.length > 0 || state.dexNames.length > 0 || state.dexFilter !== "ALL") {
 empty.textContent = "選択中の条件に一致するカードがありません。";
 } else {
-empty.textContent = "表示できる解放済み画像がありません（右上のボタンで全表示にできます）。";
+empty.textContent = "表示できる獲得済み画像がありません。";
 }
 galFrag.appendChild(empty);
 }
@@ -2561,7 +2683,7 @@ availNames.forEach((n) => {
 const btn = document.createElement("button");
 btn.type = "button";
 const selected = state.dexNames.includes(n);
-btn.className = "dex-tag-opt name-opt" + (selected ? " selected" : "");
+btn.className = "dex-tag-opt" + (selected ? " selected" : "");
 btn.textContent = n;
 btn.addEventListener("click", () => toggleDexName(n));
 nameFrag.appendChild(btn);
@@ -2670,11 +2792,18 @@ const nextCount = prevCount + 1;
 const wasUnlocked = prevCount >= needed;
 const nowUnlocked = nextCount >= needed;
 const justUnlocked = !wasUnlocked && nowUnlocked;
+const baseCells = wasUnlocked ? [] : ensureRevealedCellsForCount(card.key, prevCount, needed).slice();
+let newCells = [];
+if (!wasUnlocked) {
+const existingSet = new Set(baseCells);
+const remainingDraws = Math.max(1, needed - prevCount);
+newCells = pickRandomScratchCells(existingSet, remainingDraws);
+}
 clearCardAnims();
 el.cardScene.classList.remove("active");
 el.cardBack.style.display = "flex";
 el.cardFlipper.style.transformStyle = "preserve-3d";
-const imgPromise = renderGachaCard(card, prevCount, nextCount, needed);
+const imgPromise = renderGachaCard(card, prevCount, nextCount, needed, baseCells);
 el.packWrap.classList.remove("hidden");
 el.auraRing.style.opacity = "0";
 el.packTop.style.transform = "";
@@ -2692,32 +2821,40 @@ SSR: "#ffd700",
 UR: "linear-gradient(90deg, #ff7eb3, #ffd86f, #7afcff, #b28dff)"
 };
 el.packSpill.style.background = spillColors[card.rarity];
+const shakeStrength = card.rarity === "UR" ? 13 : card.rarity === "SSR" ? 10 : card.rarity === "SR" ? 7 : card.rarity === "R" ? 5 : 3;
+const shakeDur = card.rarity === "UR" ? 960 : card.rarity === "SSR" ? 800 : card.rarity === "SR" ? 680 : 580;
+if (card.rarity === "SSR" || card.rarity === "UR") {
+triggerRays(card.rarity);
+}
 await el.packBody.animate([
 { transform: "translate(0px, 0px) rotate(0deg) scale(1)", offset: 0 },
-{ transform: "translate(-5px, 2px) rotate(-2deg) scale(1.02)", offset: 0.2 },
-{ transform: "translate(6px, -3px) rotate(2.5deg) scale(1.04)", offset: 0.4 },
-{ transform: "translate(-7px, 2px) rotate(-3deg) scale(1.05)", offset: 0.6 },
-{ transform: "translate(6px, -2px) rotate(2deg) scale(1.06)", offset: 0.8 },
-{ transform: "translate(0px, 0px) rotate(0deg) scale(1.07)", offset: 1 }
-], { duration: 620, easing: "ease-in-out" }).finished;
+{ transform: "translate(" + (-shakeStrength) + "px, 2px) rotate(-2deg) scale(1.02)", offset: 0.16 },
+{ transform: "translate(" + shakeStrength + "px, -3px) rotate(2.5deg) scale(1.04)", offset: 0.32 },
+{ transform: "translate(" + (-shakeStrength * 1.1) + "px, 3px) rotate(-3.2deg) scale(1.06)", offset: 0.5 },
+{ transform: "translate(" + (shakeStrength * 1.1) + "px, -3px) rotate(3deg) scale(1.08)", offset: 0.68 },
+{ transform: "translate(" + (-shakeStrength * 0.6) + "px, 1px) rotate(-1.5deg) scale(1.1)", offset: 0.84 },
+{ transform: "translate(0px, 0px) rotate(0deg) scale(1.11)", offset: 1 }
+], { duration: shakeDur, easing: "ease-in-out" }).finished;
+triggerFlash(card.rarity);
+el.tearBeam.style.height = card.rarity === "UR" ? "9px" : card.rarity === "SSR" ? "7px" : "5px";
 el.tearBeam.animate([
 { opacity: 1, transform: "scaleX(0)", offset: 0 },
 { opacity: 1, transform: "scaleX(1)", offset: 0.65 },
 { opacity: 0, transform: "scaleX(1)", offset: 1 }
-], { duration: 340, easing: "ease-out", fill: "forwards" });
+], { duration: card.rarity === "UR" ? 420 : 340, easing: "ease-out", fill: "forwards" });
 el.packSpill.animate([
 { opacity: 0, transform: "scaleY(0.5)", offset: 0 },
-{ opacity: 0.95, transform: "scaleY(1.4)", offset: 0.6 },
-{ opacity: 0, transform: "scaleY(1.8)", offset: 1 }
-], { duration: 480, easing: "ease-out" });
-await wait(190);
+{ opacity: 0.95, transform: "scaleY(1.6)", offset: 0.6 },
+{ opacity: 0, transform: "scaleY(2.1)", offset: 1 }
+], { duration: 540, easing: "ease-out" });
+await wait(card.rarity === "UR" ? 260 : 190);
 const topAnim = el.packTop.animate([
 { transform: "translateY(0px) rotate(0deg)", opacity: 1 },
-{ transform: "translateY(-120px) rotate(-16deg)", opacity: 0 }
+{ transform: "translateY(-140px) rotate(-18deg)", opacity: 0 }
 ], { duration: 360, easing: "ease-out", fill: "forwards" });
 const botAnim = el.packBottom.animate([
 { transform: "translateY(0px) scale(1)", opacity: 1 },
-{ transform: "translateY(70px) scale(0.92)", opacity: 0 }
+{ transform: "translateY(80px) scale(0.9)", opacity: 0 }
 ], { duration: 360, easing: "ease-in", fill: "forwards" });
 await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(2500)])]);
 lockedCardViewportW = window.innerWidth;
@@ -2739,12 +2876,13 @@ el.cardFlipper.style.opacity = "1";
 flipAnim.cancel();
 } else {
 applyAura(card.rarity);
-spawnParticles(card.rarity, cx, cy);
+spawnParticles(card.rarity, cx, cy, 1);
+const flipTurns = card.rarity === "UR" ? "rotateY(720deg)" : card.rarity === "SSR" ? "rotateY(540deg)" : "rotateY(360deg)";
 const flipAnim = el.cardFlipper.animate([
-{ transform: "rotateY(180deg) scale(" + (s * 0.75).toFixed(3) + ")", opacity: 0.4, offset: 0 },
-{ transform: "rotateY(360deg) scale(" + (s * 1.05).toFixed(3) + ")", opacity: 1, offset: 0.75 },
-{ transform: "rotateY(360deg) scale(" + s.toFixed(3) + ")", opacity: 1, offset: 1 }
-], { duration: card.rarity === "UR" ? 620 : 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+{ transform: "rotateY(180deg) scale(" + (s * 0.68).toFixed(3) + ")", opacity: 0.35, offset: 0 },
+{ transform: flipTurns + " scale(" + (s * 1.08).toFixed(3) + ")", opacity: 1, offset: 0.74 },
+{ transform: flipTurns + " scale(" + s.toFixed(3) + ")", opacity: 1, offset: 1 }
+], { duration: card.rarity === "UR" ? 900 : card.rarity === "SSR" ? 720 : 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
 await flipAnim.finished;
 el.cardFlipper.style.opacity = "1";
 flipAnim.cancel();
@@ -2753,13 +2891,22 @@ el.cardBack.style.display = "none";
 el.cardFlipper.style.transformStyle = "flat";
 adjustCardScale();
 state.counts.set(card.key, nextCount);
+if (!wasUnlocked) {
+if (nowUnlocked) {
+const full = [];
+for (let i = 0; i < SCRATCH_TOTAL; i += 1) full.push(i);
+state.revealedCells.set(card.key, full);
+} else {
+state.revealedCells.set(card.key, baseCells.concat(newCells));
+}
+}
 saveOwned();
 if (!wasUnlocked) {
 await imgPromise;
 adjustCardScale();
-await animateScratchStep(prevCount, 540);
+await animateRandomScratch(baseCells, newCells, 540);
 if (justUnlocked) {
-spawnParticles(card.rarity === "N" ? "SR" : card.rarity, cx, cy);
+spawnParticles(card.rarity === "N" ? "SR" : card.rarity, cx, cy, 1.15);
 await revealUnlockedCardImage(card);
 }
 }
@@ -2789,6 +2936,8 @@ el.cardImgFallback.hidden = true;
 el.packWrap.classList.remove("hidden");
 el.auraRing.style.opacity = "0";
 el.auraRing.style.animation = "none";
+el.fxFlash.style.opacity = "0";
+el.fxRays.style.opacity = "0";
 el.packTop.style.transform = "";
 el.packTop.style.opacity = "1";
 el.packBottom.style.transform = "";
@@ -2861,6 +3010,7 @@ el.resetBtn.addEventListener("click", () => {
 if (state.opening) return;
 if (window.confirm("獲得済みのデータをリセットしますか？")) {
 state.counts.clear();
+state.revealedCells.clear();
 saveOwned();
 state.dexTags = [];
 state.dexNames = [];
