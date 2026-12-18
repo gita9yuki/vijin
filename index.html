@@ -1214,7 +1214,7 @@ function computeCardMaxH() {
 const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 const topH = el.topbar ? el.topbar.offsetHeight : 34;
 const btnH = el.againBtn ? el.againBtn.offsetHeight : 44;
-return Math.max(240, Math.floor(vh - topH - btnH - 60));
+return Math.max(240, Math.floor(vh - topH - btnH - 70));
 }
 let lockedCardMaxH = computeCardMaxH();
 let lockedModalViewportW = window.innerWidth;
