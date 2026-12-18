@@ -27,7 +27,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 overflow-x: hidden;
-padding: 10px 10px 14px;
+padding: 10px 10px max(14px, env(safe-area-inset-bottom));
 }
 [hidden] {
 display: none !important;
@@ -124,7 +124,7 @@ padding: 6px 0 8px;
 display: flex;
 flex-direction: column;
 align-items: center;
-justify-content: center;
+justify-content: flex-start;
 z-index: 10;
 will-change: transform;
 }
@@ -147,6 +147,7 @@ flex-direction: column;
 align-items: center;
 justify-content: center;
 gap: 28px;
+margin: auto 0;
 z-index: 5;
 }
 .pack-wrap.hidden {
@@ -342,7 +343,7 @@ width: var(--card-w);
 flex: 0 0 auto;
 margin: 0 auto;
 will-change: transform, opacity;
-transform-origin: center center;
+transform-origin: top center;
 }
 .card {
 position: relative;
@@ -1131,6 +1132,7 @@ opening: false
 const el = {
 flash: document.getElementById("fx-flash"),
 canvas: document.getElementById("fx-canvas"),
+topbar: document.querySelector(".topbar"),
 navGacha: document.getElementById("nav-gacha"),
 navDex: document.getElementById("nav-dex"),
 dupBtn: document.getElementById("dup-btn"),
@@ -1208,7 +1210,13 @@ let modalSeqToken = 0;
 let activeScratch = null;
 let cardScaleRatio = 1;
 let lockedCardViewportW = window.innerWidth;
-let lockedCardMaxH = Math.max(240, window.innerHeight - 120);
+function computeCardMaxH() {
+const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+const topH = el.topbar ? el.topbar.offsetHeight : 34;
+const btnH = el.againBtn ? el.againBtn.offsetHeight : 44;
+return Math.max(240, Math.floor(vh - topH - btnH - 60));
+}
+let lockedCardMaxH = computeCardMaxH();
 let lockedModalViewportW = window.innerWidth;
 let lockedModalMaxH = Math.max(240, window.innerHeight - 70);
 function getNeededCount(rarity) {
@@ -1322,7 +1330,7 @@ window.addEventListener("resize", () => {
 resizeCanvas();
 if (Math.abs(window.innerWidth - lockedCardViewportW) > 2) {
 lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 120);
+lockedCardMaxH = computeCardMaxH();
 adjustCardScale();
 }
 if (Math.abs(window.innerWidth - lockedModalViewportW) > 2) {
@@ -2168,7 +2176,7 @@ const cardHeight = el.cardEl.offsetHeight;
 if (cardHeight <= 0) return;
 if (cardHeight > lockedCardMaxH) {
 cardScaleRatio = lockedCardMaxH * Math.pow(cardHeight, -1);
-el.cardScaler.style.height = (cardHeight * cardScaleRatio) + "px";
+el.cardScaler.style.height = Math.ceil(cardHeight * cardScaleRatio) + "px";
 el.cardHolder.style.transform = "scale(" + cardScaleRatio.toFixed(3) + ")";
 } else {
 cardScaleRatio = 1;
@@ -2948,7 +2956,7 @@ const botAnim = el.packBottom.animate([
 ], { duration: 340, easing: "ease-in", fill: "forwards" });
 await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(2500)])]);
 lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 120);
+lockedCardMaxH = computeCardMaxH();
 el.packWrap.classList.add("hidden");
 el.cardScene.classList.add("active");
 adjustCardScale();
