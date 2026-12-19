@@ -411,8 +411,10 @@ justify-content: center;
 .card-no {
 position: absolute;
 left: 0;
-top: 50%;
-transform: translateY(-50%);
+top: 0;
+bottom: 0;
+display: flex;
+align-items: center;
 font-size: 9px;
 font-weight: 600;
 line-height: 1.3;
@@ -471,8 +473,8 @@ user-select: none;
 -webkit-user-drag: none;
 }
 .card-media.is-aiming {
-cursor: crosshair;
-touch-action: manipulation;
+cursor: none;
+touch-action: none;
 }
 #stage .card-media br,
 #dex-modal .card-media br {
@@ -512,41 +514,6 @@ font-size: 11px;
 text-align: center;
 padding: 16px;
 line-height: 1.4;
-}
-.shot-hud {
-display: none;
-align-items: center;
-justify-content: center;
-gap: 10px;
-padding: 5px 14px;
-border-radius: 9999px;
-background: rgba(15, 23, 42, 0.88);
-border: 1px solid rgba(56, 189, 248, 0.45);
-font-size: 11px;
-font-weight: 800;
-color: #e0f2fe;
-letter-spacing: 0.04em;
-}
-.shot-hud.active {
-display: flex;
-}
-.shot-dots {
-display: flex;
-align-items: center;
-gap: 5px;
-}
-.shot-dot {
-width: 9px;
-height: 9px;
-border-radius: 9999px;
-background: #38bdf8;
-box-shadow: 0 0 6px #38bdf8;
-transition: opacity 0.15s ease, transform 0.15s ease;
-}
-.shot-dot.used {
-background: rgba(148, 163, 184, 0.3);
-box-shadow: none;
-transform: scale(0.75);
 }
 .card-tags-wrap {
 position: relative;
@@ -1132,11 +1099,7 @@ to { transform: scale(1.85); opacity: 0; }
 </article>
 </div>
 </div>
-<div class="shot-hud" id="shot-hud">
-<span id="shot-hud-label">タップして発射</span>
-<div class="shot-dots" id="shot-dots"></div>
-</div>
-<button type="button" class="open-btn" id="again-btn">もう一度開ける</button>
+<button type="button" class="open-btn" id="again-btn">閉じる</button>
 </section>
 </main>
 <section class="dex-view view-hidden" id="dex-view">
@@ -1194,8 +1157,7 @@ const UNLOCKED_KEY = "pack_dex_unlocked_v1";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
 const SHOTS_PER_OPEN = 5;
 const UNLOCK_COVERAGE = 0.82;
-const AIM_SPEED_BY_RARITY = { N: 0.24, R: 0.34, SR: 0.48, SSR: 0.65, UR: 0.86 };
-const SPLAT_SCALE_BY_RARITY = { N: 0.135, R: 0.125, SR: 0.115, SSR: 0.105, UR: 0.095 };
+const SPLAT_SCALE_BY_RARITY = { N: 0.305, R: 0.180, SR: 0.142, SSR: 0.123, UR: 0.110 };
 const DEX_PER_PAGE = 16;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
@@ -1259,9 +1221,6 @@ cardImgFallback: document.getElementById("card-img-fallback"),
 cardTagsViewport: document.getElementById("card-tags-viewport"),
 cardDay: document.getElementById("card-day"),
 cardTitle: document.getElementById("card-title"),
-shotHud: document.getElementById("shot-hud"),
-shotHudLabel: document.getElementById("shot-hud-label"),
-shotDots: document.getElementById("shot-dots"),
 againBtn: document.getElementById("again-btn"),
 dexView: document.getElementById("dex-view"),
 dexSummary: document.getElementById("dex-summary"),
@@ -1295,10 +1254,12 @@ const splatCtx = el.cardSplatCanvas.getContext("2d", { alpha: true });
 const modalSplatCtx = el.modalSplatCanvas.getContext("2d", { alpha: true });
 const maskCanvas = document.createElement("canvas");
 const maskCtx = maskCanvas.getContext("2d", { alpha: true });
+const glossCanvas = document.createElement("canvas");
+const glossCtx = glossCanvas.getContext("2d", { alpha: true });
 const coverCanvas = document.createElement("canvas");
 const coverCtx = coverCanvas.getContext("2d", { alpha: true, willReadFrequently: true });
-coverCanvas.width = 40;
-coverCanvas.height = 50;
+coverCanvas.width = 60;
+coverCanvas.height = 80;
 const foilCanvas = document.createElement("canvas");
 const foilCtx = foilCanvas.getContext("2d", { alpha: true });
 let particles = [];
@@ -1774,13 +1735,13 @@ foilCtx.fill();
 }
 }
 function createSplatData(nx, ny, rarity) {
-const baseScale = SPLAT_SCALE_BY_RARITY[rarity] || 0.115;
-const r = baseScale * (0.9 + Math.random() * 0.25);
+const baseScale = SPLAT_SCALE_BY_RARITY[rarity] || 0.142;
+const r = baseScale * (0.96 + Math.random() * 0.08);
 const seed = Math.floor(Math.random() * 999999) + 1;
 return { x: Number(nx.toFixed(4)), y: Number(ny.toFixed(4)), r: Number(r.toFixed(4)), s: seed };
 }
 function makeSplatRng(seed) {
-let s = seed || 1;
+let s = (seed >>> 0) || 1;
 return () => {
 s ^= s << 13;
 s ^= s >>> 17;
@@ -1788,63 +1749,122 @@ s ^= s << 5;
 return (s >>> 0) * Math.pow(4294967296, -1);
 };
 }
-function drawGooeySplatPath(c, splat, w, h, animScale) {
+function drawGooeySplatPath(c, splat, w, h, animScale, sheenOut) {
 const rng = makeSplatRng(splat.s);
 const cx = splat.x * w;
 const cy = splat.y * h;
-const baseR = splat.r * Math.min(w, h) * (animScale || 1);
-const lobeCount = 12;
+const baseR = splat.r * Math.sqrt(w * h) * (animScale || 1);
+const lobes = 16;
 const pts = [];
-for (let i = 0; i < lobeCount; i += 1) {
-const a = (i * Math.PI * 2) * Math.pow(lobeCount, -1);
-const rad = baseR * (0.68 + rng() * 0.62);
+for (let i = 0; i < lobes; i += 1) {
+const a = (i * Math.PI * 2) * Math.pow(lobes, -1);
+const rad = baseR * (0.66 + rng() * 0.56);
 pts.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad });
 }
 c.beginPath();
-const last = pts[lobeCount - 1];
+const last = pts[lobes - 1];
 const first = pts[0];
 c.moveTo((last.x + first.x) * 0.5, (last.y + first.y) * 0.5);
-for (let i = 0; i < lobeCount; i += 1) {
+for (let i = 0; i < lobes; i += 1) {
 const p = pts[i];
-const n = pts[(i + 1) * Math.pow(lobeCount, -1) >= 1 ? 0 : i + 1];
+const n = pts[i + 1 >= lobes ? 0 : i + 1];
 const mx = (p.x + n.x) * 0.5;
 const my = (p.y + n.y) * 0.5;
 c.quadraticCurveTo(p.x, p.y, mx, my);
 }
 c.closePath();
 c.fill();
-const dripCount = 3 + Math.floor(rng() * 3);
-for (let d = 0; d < dripCount; d += 1) {
-const dx = cx + (rng() - 0.5) * baseR * 1.15;
-const startY = cy + baseR * 0.3;
-const len = baseR * (0.65 + rng() * 1.35);
-const thickness = baseR * (0.14 + rng() * 0.14);
+const padCount = 4 + Math.floor(rng() * 3);
+for (let i = 0; i < padCount; i += 1) {
+const a = rng() * Math.PI * 2;
+const d = baseR * (0.18 + rng() * 0.32);
+const pr = baseR * (0.42 + rng() * 0.28);
+const px = cx + Math.cos(a) * d;
+const py = cy + Math.sin(a) * d;
 c.beginPath();
-c.moveTo(dx - thickness * 0.7, startY);
-c.lineTo(dx + thickness * 0.7, startY);
-c.lineTo(dx + thickness * 0.45, startY + len);
-c.lineTo(dx - thickness * 0.45, startY + len);
-c.closePath();
+c.arc(px, py, pr, 0, Math.PI * 2);
 c.fill();
+if (sheenOut) {
+sheenOut.push({ x: px - pr * 0.32, y: py - pr * 0.32, r: pr * 0.34, a: 0.26 });
+}
+}
+const armCount = 6 + Math.floor(rng() * 5);
+for (let i = 0; i < armCount; i += 1) {
+const a = (i * Math.PI * 2) * Math.pow(armCount, -1) + (rng() - 0.5) * 0.45;
+const armLen = baseR * (1.15 + rng() * 1.45);
+const curve = (rng() - 0.5) * 0.55;
+const w0 = baseR * (0.16 + rng() * 0.14);
+const w1 = baseR * (0.04 + rng() * 0.04);
+const tipR = baseR * (0.07 + rng() * 0.10);
+const steps = 10;
+for (let st = 0; st <= steps; st += 1) {
+const t = st * 0.1;
+const ca = a + curve * t * t;
+const dist = baseR * 0.45 + armLen * t;
+const px = cx + Math.cos(ca) * dist;
+const py = cy + Math.sin(ca) * dist;
+let wr = w0 * (1 - t) + w1 * t;
+if (t > 0.85) {
+const swell = tipR * ((t - 0.85) * Math.pow(0.15, -1));
+if (swell > wr) wr = swell;
+}
 c.beginPath();
-c.arc(dx, startY + len, thickness * 0.72, 0, Math.PI * 2);
+c.arc(px, py, wr, 0, Math.PI * 2);
 c.fill();
 }
-const dropCount = 7 + Math.floor(rng() * 6);
+const endA = a + curve;
+const endDist = baseR * 0.45 + armLen;
+const tx = cx + Math.cos(endA) * endDist;
+const ty = cy + Math.sin(endA) * endDist;
+c.beginPath();
+c.arc(tx, ty, tipR, 0, Math.PI * 2);
+c.fill();
+if (sheenOut) {
+sheenOut.push({ x: tx - tipR * 0.3, y: ty - tipR * 0.3, r: tipR * 0.36, a: 0.42 });
+}
+}
+const dripCount = 3 + Math.floor(rng() * 4);
+for (let i = 0; i < dripCount; i += 1) {
+const dx = cx + (rng() - 0.5) * baseR * 1.15;
+const startY = cy + baseR * 0.25;
+const dlen = baseR * (0.75 + rng() * 1.35);
+const wTop = baseR * (0.11 + rng() * 0.09);
+const wMid = wTop * (0.45 + rng() * 0.25);
+const bulb = wTop * (0.85 + rng() * 0.35);
+for (let st = 0; st <= 8; st += 1) {
+const t = st * 0.125;
+const yy = startY + dlen * t;
+const rr = wTop * (1 - t) + wMid * t;
+c.beginPath();
+c.arc(dx, yy, rr, 0, Math.PI * 2);
+c.fill();
+}
+const bulbY = startY + dlen;
+c.beginPath();
+c.arc(dx, bulbY, bulb, 0, Math.PI * 2);
+c.fill();
+if (sheenOut) {
+sheenOut.push({ x: dx - bulb * 0.3, y: bulbY - bulb * 0.3, r: bulb * 0.38, a: 0.48 });
+}
+}
+const dropCount = 8 + Math.floor(rng() * 7);
 for (let i = 0; i < dropCount; i += 1) {
 const a = rng() * Math.PI * 2;
-const dist = baseR * (1.05 + rng() * 0.92);
-const dr = baseR * (0.09 + rng() * 0.22);
+const dist = baseR * (0.95 + rng() * 1.35);
+const dr = baseR * (0.05 + rng() * 0.11);
 const px = cx + Math.cos(a) * dist;
 const py = cy + Math.sin(a) * dist;
 c.beginPath();
-c.ellipse(px, py, dr * 1.1, dr * 0.9, a, 0, Math.PI * 2);
+c.ellipse(px, py, dr * 1.08, dr * 0.92, a, 0, Math.PI * 2);
 c.fill();
+if (sheenOut && dr > baseR * 0.09) {
+sheenOut.push({ x: px - dr * 0.28, y: py - dr * 0.28, r: dr * 0.35, a: 0.38 });
+}
 }
 }
 function calcSplatCoverage(splats, aspectRatio) {
-const cw = 40;
-const ch = Math.max(20, Math.min(64, Math.round(cw * (aspectRatio || 1.25))));
+const cw = 60;
+const ch = Math.max(24, Math.min(96, Math.round(cw * (aspectRatio || 1.33))));
 if (coverCanvas.width !== cw || coverCanvas.height !== ch) {
 coverCanvas.width = cw;
 coverCanvas.height = ch;
@@ -1852,7 +1872,7 @@ coverCanvas.height = ch;
 coverCtx.clearRect(0, 0, cw, ch);
 coverCtx.fillStyle = "#000000";
 for (let i = 0; i < splats.length; i += 1) {
-drawGooeySplatPath(coverCtx, splats[i], cw, ch, 1);
+drawGooeySplatPath(coverCtx, splats[i], cw, ch, 1, null);
 }
 const data = coverCtx.getImageData(0, 0, cw, ch).data;
 let covered = 0;
@@ -1862,34 +1882,54 @@ if (data[i] > 120) covered += 1;
 }
 return covered * Math.pow(total, -1);
 }
-function drawReticle(c, rx, ry, w, h, timeSec, pulse) {
-const scale = Math.min(w, h);
-const outerR = Math.max(18, scale * 0.085) * (1 + (pulse || 0) * 0.14);
-const innerR = outerR * 0.52;
-const tick = outerR * 0.42;
+function drawReticle(c, rx, ry, w, timeSec) {
+const outerR = Math.max(18, Math.min(44, w * 0.075));
+const midR = outerR * 0.56;
+const innerR = outerR * 0.22;
+const armLen = outerR * 1.38;
 c.save();
 c.translate(rx, ry);
-c.shadowColor = "rgba(0, 0, 0, 0.75)";
-c.shadowBlur = 6;
-c.strokeStyle = "#38bdf8";
-c.lineWidth = Math.max(2, outerR * 0.09);
+c.lineCap = "round";
+c.strokeStyle = "rgba(255, 255, 255, 0.92)";
+c.lineWidth = Math.max(4.4, outerR * 0.16);
 c.beginPath();
 c.arc(0, 0, outerR, 0, Math.PI * 2);
 c.stroke();
-c.rotate(timeSec * 1.8);
-c.strokeStyle = "#ffffff";
-c.lineWidth = Math.max(1.8, outerR * 0.075);
+c.beginPath();
+c.arc(0, 0, midR, 0, Math.PI * 2);
+c.stroke();
+c.beginPath();
+c.arc(0, 0, innerR, 0, Math.PI * 2);
+c.stroke();
 for (let i = 0; i < 4; i += 1) {
 c.rotate(Math.PI * 0.5);
 c.beginPath();
 c.moveTo(innerR, 0);
-c.lineTo(outerR + tick, 0);
+c.lineTo(armLen, 0);
 c.stroke();
 }
-c.rotate(-timeSec * 1.8);
-c.fillStyle = "#ef4444";
+c.strokeStyle = "#090d16";
+c.lineWidth = Math.max(2.2, outerR * 0.085);
 c.beginPath();
-c.arc(0, 0, Math.max(3, outerR * 0.16), 0, Math.PI * 2);
+c.arc(0, 0, outerR, 0, Math.PI * 2);
+c.stroke();
+c.beginPath();
+c.arc(0, 0, midR, 0, Math.PI * 2);
+c.stroke();
+c.beginPath();
+c.arc(0, 0, innerR, 0, Math.PI * 2);
+c.stroke();
+for (let i = 0; i < 4; i += 1) {
+c.rotate(Math.PI * 0.5);
+c.beginPath();
+c.moveTo(innerR, 0);
+c.lineTo(armLen, 0);
+c.stroke();
+}
+const pulseR = innerR * (0.45 + 0.16 * Math.sin(timeSec * 6));
+c.fillStyle = "rgba(239, 68, 68, 0.85)";
+c.beginPath();
+c.arc(0, 0, pulseR, 0, Math.PI * 2);
 c.fill();
 c.restore();
 }
@@ -1900,36 +1940,71 @@ if (w <= 0 || h <= 0) return;
 if (maskCanvas.width !== w || maskCanvas.height !== h) {
 maskCanvas.width = w;
 maskCanvas.height = h;
+glossCanvas.width = w;
+glossCanvas.height = h;
 buildFoilTexture(w, h);
 }
+const sheens = [];
 maskCtx.clearRect(0, 0, w, h);
 maskCtx.fillStyle = "#000000";
 for (let i = 0; i < splats.length; i += 1) {
 const sc = i === latestIdx ? (latestScale || 1) : 1;
-drawGooeySplatPath(maskCtx, splats[i], w, h, sc);
+drawGooeySplatPath(maskCtx, splats[i], w, h, sc, sheens);
 }
 targetCtx.clearRect(0, 0, w, h);
 targetCtx.globalCompositeOperation = "source-over";
 targetCtx.drawImage(maskCanvas, 0, 0);
 targetCtx.globalCompositeOperation = "source-in";
 targetCtx.drawImage(loaderImg, 0, 0, w, h);
-targetCtx.globalCompositeOperation = "destination-over";
+if (splats.length > 0) {
+glossCtx.clearRect(0, 0, w, h);
+glossCtx.globalCompositeOperation = "source-over";
+glossCtx.drawImage(maskCanvas, 0, 0);
+glossCtx.globalCompositeOperation = "source-out";
+glossCtx.fillStyle = "rgba(255, 255, 255, 0.52)";
+glossCtx.fillRect(0, 0, w, h);
+glossCtx.globalCompositeOperation = "source-over";
+targetCtx.globalCompositeOperation = "source-atop";
 targetCtx.save();
-targetCtx.shadowColor = "rgba(2, 6, 23, 0.92)";
-targetCtx.shadowBlur = 9;
-targetCtx.drawImage(maskCanvas, 0, 0);
+targetCtx.shadowColor = "rgba(255, 255, 255, 0.5)";
+targetCtx.shadowBlur = 4;
+targetCtx.drawImage(glossCanvas, 2, 2);
 targetCtx.restore();
-targetCtx.drawImage(foilCanvas, 0, 0);
-targetCtx.globalCompositeOperation = "source-over";
+targetCtx.save();
+targetCtx.globalAlpha = 0.24;
+targetCtx.drawImage(glossCanvas, -2, -2);
+targetCtx.restore();
+for (let i = 0; i < sheens.length; i += 1) {
+const sh = sheens[i];
+if (sh.r < 1.2) continue;
+const g = targetCtx.createRadialGradient(sh.x, sh.y, 0.2, sh.x, sh.y, sh.r);
+g.addColorStop(0, "rgba(255, 255, 255, " + sh.a.toFixed(2) + ")");
+g.addColorStop(1, "rgba(255, 255, 255, 0)");
+targetCtx.fillStyle = g;
+targetCtx.beginPath();
+targetCtx.arc(sh.x, sh.y, sh.r, 0, Math.PI * 2);
+targetCtx.fill();
+}
+}
+targetCtx.globalCompositeOperation = "destination-over";
 if (splats.length > 0) {
 targetCtx.save();
-targetCtx.strokeStyle = "rgba(224, 242, 254, 0.25)";
-targetCtx.lineWidth = 2;
-targetCtx.globalCompositeOperation = "source-atop";
+targetCtx.shadowColor = "rgba(241, 245, 249, 0.62)";
+targetCtx.shadowBlur = 3;
+targetCtx.drawImage(maskCanvas, 0, 0);
+targetCtx.restore();
+targetCtx.save();
+targetCtx.shadowColor = "rgba(2, 6, 23, 0.96)";
+targetCtx.shadowBlur = 12;
+targetCtx.shadowOffsetX = 0;
+targetCtx.shadowOffsetY = 3;
+targetCtx.drawImage(maskCanvas, 0, 0);
 targetCtx.restore();
 }
+targetCtx.drawImage(foilCanvas, 0, 0);
+targetCtx.globalCompositeOperation = "source-over";
 if (reticle) {
-drawReticle(targetCtx, reticle.x * w, reticle.y * h, w, h, reticle.t, reticle.pulse);
+drawReticle(targetCtx, reticle.x * w, reticle.y * h, w, reticle.t);
 }
 }
 function spawnSplashParticles(nx, ny, rarity) {
@@ -1942,39 +2017,24 @@ const colors = rarity === "UR"
 : rarity === "SSR"
 ? ["#ffffff", "#fef08a", "#ffd700"]
 : ["#e0f2fe", "#7dd3fc", "#38bdf8", "#ffffff"];
-for (let i = 0; i < 16; i += 1) {
+for (let i = 0; i < 18; i += 1) {
 const angle = Math.random() * Math.PI * 2;
-const speed = 2.0 + Math.random() * 5.8;
+const speed = 1.8 + Math.random() * 5.8;
 particles.push({
-kind: i > 10 ? "diamond" : "dot",
+kind: i > 12 ? "diamond" : "dot",
 x: sx,
 y: sy,
 vx: Math.cos(angle) * speed,
-vy: Math.sin(angle) * speed - 1.2,
-size: 2.2 + Math.random() * 3.0,
+vy: Math.sin(angle) * speed - 1.4,
+size: 2.2 + Math.random() * 3.2,
 life: 0.95,
-decay: 0.028 + Math.random() * 0.02,
+decay: 0.026 + Math.random() * 0.018,
 color: colors[Math.floor(Math.random() * colors.length)]
 });
 }
 if (!animFrameId) {
 animFrameId = requestAnimationFrame(tickParticles);
 }
-}
-function updateShotHud(shotsLeft) {
-if (!state.aiming) {
-el.shotHud.classList.remove("active");
-return;
-}
-el.shotHud.classList.add("active");
-el.shotHudLabel.textContent = "タップで発射 (残 " + shotsLeft + ")";
-const frag = document.createDocumentFragment();
-for (let i = 0; i < SHOTS_PER_OPEN; i += 1) {
-const dot = document.createElement("span");
-dot.className = i < shotsLeft ? "shot-dot" : "shot-dot used";
-frag.appendChild(dot);
-}
-el.shotDots.replaceChildren(frag);
 }
 function stopAimLoop() {
 if (aimRafId) {
@@ -1983,29 +2043,32 @@ aimRafId = null;
 }
 state.aiming = false;
 el.cardMedia.classList.remove("is-aiming");
-el.shotHud.classList.remove("active");
+}
+function clampNorm(v) {
+if (v < 0.03) return 0.03;
+if (v > 0.97) return 0.97;
+return v;
 }
 function runAimSession(card, loaderImg, initialSplats) {
 return new Promise((resolve) => {
 stopAimLoop();
 const splats = initialSplats.slice();
-const speedBase = AIM_SPEED_BY_RARITY[card.rarity] || 0.3;
-let rx = 0.2 + Math.random() * 0.6;
-let ry = 0.2 + Math.random() * 0.6;
-let tx = 0.12 + Math.random() * 0.76;
-let ty = 0.12 + Math.random() * 0.76;
+let rx = 0.5;
+let ry = 0.5;
 let shotsLeft = SHOTS_PER_OPEN;
-let lastTime = performance.now();
 let latestIdx = -1;
 let latestAt = 0;
 let unlockedNow = false;
 let finishing = false;
+let isDown = false;
+let downPointerId = null;
 state.aiming = true;
 el.cardMedia.classList.add("is-aiming");
-updateShotHud(shotsLeft);
-function pickTarget() {
-tx = 0.1 + Math.random() * 0.8;
-ty = 0.1 + Math.random() * 0.8;
+function updateAimFromEvent(e) {
+const rect = el.cardSplatCanvas.getBoundingClientRect();
+if (rect.width <= 0 || rect.height <= 0) return;
+rx = clampNorm((e.clientX - rect.left) * Math.pow(rect.width, -1));
+ry = clampNorm((e.clientY - rect.top) * Math.pow(rect.height, -1));
 }
 function saveProgressAndCheck() {
 const aspect = el.cardSplatCanvas.height * Math.pow(Math.max(1, el.cardSplatCanvas.width), -1);
@@ -2014,24 +2077,27 @@ state.splatMap.set(card.key, { splats: splats.slice(), cov });
 saveSplats();
 return cov;
 }
+function cleanupListeners() {
+el.cardMedia.removeEventListener("pointermove", onMove);
+el.cardMedia.removeEventListener("pointerdown", onDown);
+window.removeEventListener("pointerup", onUp);
+window.removeEventListener("pointercancel", onCancel);
+}
 function finishSession() {
 if (finishing) return;
 finishing = true;
-el.cardMedia.removeEventListener("pointerdown", onFire);
+cleanupListeners();
 stopAimLoop();
 resolve({ splats, unlockedNow });
 }
-function onFire(e) {
+function fireAtCurrent() {
 if (!state.aiming || finishing || shotsLeft <= 0) return;
-e.preventDefault();
-e.stopPropagation();
 const splat = createSplatData(rx, ry, card.rarity);
 splats.push(splat);
 latestIdx = splats.length - 1;
 latestAt = performance.now();
 shotsLeft -= 1;
 spawnSplashParticles(rx, ry, card.rarity);
-updateShotHud(shotsLeft);
 const cov = saveProgressAndCheck();
 if (cov >= UNLOCK_COVERAGE) {
 unlockedNow = true;
@@ -2044,31 +2110,53 @@ if (shotsLeft <= 0) {
 setTimeout(finishSession, 280);
 }
 }
-el.cardMedia.addEventListener("pointerdown", onFire);
+function onMove(e) {
+if (!state.aiming || finishing) return;
+if (e.pointerType === "mouse" || (isDown && e.pointerId === downPointerId)) {
+updateAimFromEvent(e);
+}
+}
+function onDown(e) {
+if (!state.aiming || finishing || shotsLeft <= 0) return;
+if (e.pointerType === "mouse" && e.button !== 0) return;
+e.preventDefault();
+e.stopPropagation();
+updateAimFromEvent(e);
+isDown = true;
+downPointerId = e.pointerId;
+try {
+el.cardMedia.setPointerCapture(e.pointerId);
+} catch (err) {}
+}
+function onUp(e) {
+if (!isDown || e.pointerId !== downPointerId) return;
+isDown = false;
+downPointerId = null;
+if (!state.aiming || finishing || shotsLeft <= 0) return;
+updateAimFromEvent(e);
+fireAtCurrent();
+}
+function onCancel(e) {
+if (isDown && e.pointerId === downPointerId) {
+isDown = false;
+downPointerId = null;
+}
+}
+el.cardMedia.addEventListener("pointermove", onMove);
+el.cardMedia.addEventListener("pointerdown", onDown);
+window.addEventListener("pointerup", onUp);
+window.addEventListener("pointercancel", onCancel);
 activeAim = { cancel: finishSession };
 function loop(now) {
 if (!state.aiming) return;
-const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) * 0.001));
-lastTime = now;
-const dx = tx - rx;
-const dy = ty - ry;
-const dist = Math.hypot(dx, dy);
-if (dist < 0.05) {
-pickTarget();
-} else {
-const step = speedBase * dt;
-const ratio = Math.min(1, step * Math.pow(dist, -1));
-rx += dx * ratio;
-ry += dy * ratio;
-}
 let latestScale = 1;
 if (latestIdx >= 0) {
 const elap = (now - latestAt) * 0.001;
-if (elap < 0.18) {
-latestScale = 0.4 + 0.68 * Math.sin(Math.min(1, elap * 5.6) * Math.PI * 0.5);
+if (elap < 0.22) {
+latestScale = 0.35 + 0.72 * Math.sin(Math.min(1, elap * 4.6) * Math.PI * 0.5);
 }
 }
-const reticle = shotsLeft > 0 ? { x: rx, y: ry, t: now * 0.001, pulse: Math.sin(now * 0.01) } : null;
+const reticle = shotsLeft > 0 ? { x: rx, y: ry, t: now * 0.001 } : null;
 renderSplatFrameTo(el.cardSplatCanvas, splatCtx, loaderImg, splats, latestIdx, latestScale, reticle);
 aimRafId = requestAnimationFrame(loop);
 }
@@ -3201,7 +3289,6 @@ openPackSequence();
 });
 el.againBtn.addEventListener("click", () => {
 resetToPack();
-openPackSequence();
 });
 loadSaveData();
 updateDexUI();
