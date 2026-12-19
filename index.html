@@ -360,12 +360,14 @@ align-self: stretch;
 display: flex;
 justify-content: center;
 align-items: flex-start;
+will-change: height;
 }
 .card-holder {
 position: relative;
 width: var(--card-w);
 flex: 0 0 auto;
 margin: 0 auto;
+transform-origin: top center;
 }
 .card-reveal-veil {
 position: absolute;
@@ -454,10 +456,10 @@ word-break: break-word;
 position: relative;
 z-index: 3;
 width: var(--card-inner-w);
-aspect-ratio: 3 4;
+height: auto;
 border-radius: 12px;
 overflow: hidden;
-background: #0f172a;
+background: transparent !important;
 border: 2px solid rgba(15, 23, 42, 0.2);
 padding: 0 !important;
 line-height: 0 !important;
@@ -471,7 +473,7 @@ user-select: none;
 -webkit-user-drag: none;
 }
 .card-media.is-aiming {
-cursor: crosshair;
+cursor: none;
 touch-action: none;
 }
 #stage .card-media br,
@@ -483,15 +485,23 @@ display: none !important;
 #stage .card-media canvas:not([hidden]),
 #dex-modal .card-media canvas:not([hidden]) {
 display: block !important;
-width: 100% !important;
-height: 100% !important;
-object-fit: cover !important;
-object-position: top center !important;
+width: calc(var(--card-inner-w) - 4px) !important;
+max-width: none !important;
+min-width: 0 !important;
+height: auto !important;
+max-height: none !important;
+min-height: 0 !important;
 margin: 0 !important;
 padding: 0 !important;
 border: none !important;
 outline: none !important;
+vertical-align: top !important;
 box-shadow: none !important;
+}
+#stage .card-media.has-fixed-h img:not([hidden]),
+#stage .card-media.has-fixed-h canvas:not([hidden]) {
+height: 100% !important;
+object-fit: fill;
 }
 .splat-canvas {
 pointer-events: none;
@@ -499,8 +509,8 @@ pointer-events: none;
 #stage .card-media .card-img-fallback:not([hidden]),
 #dex-modal .card-media .card-img-fallback:not([hidden]) {
 display: flex !important;
-width: 100%;
-height: 100%;
+width: calc(var(--card-inner-w) - 4px);
+min-height: 180px;
 align-items: center;
 justify-content: center;
 background: #0f172a;
@@ -509,36 +519,6 @@ font-size: 11px;
 text-align: center;
 padding: 16px;
 line-height: 1.4;
-}
-.aim-hud {
-display: flex;
-align-items: center;
-gap: 10px;
-width: var(--card-w);
-padding: 8px 12px;
-border-radius: 14px;
-background: rgba(15, 23, 42, 0.9);
-border: 1px solid rgba(148, 163, 184, 0.35);
-font-size: 11px;
-font-weight: 800;
-color: #e2e8f0;
-}
-.aim-meter-track {
-position: relative;
-flex: 1 1 auto;
-height: 14px;
-border-radius: 9999px;
-background: rgba(30, 41, 59, 0.95);
-border: 1px solid rgba(148, 163, 184, 0.45);
-overflow: hidden;
-}
-.aim-meter-fill {
-position: absolute;
-left: 0;
-top: 0;
-bottom: 0;
-width: 0;
-background: linear-gradient(90deg, #38bdf8, #34d399, #facc15, #fb7185);
 }
 .card-tags-wrap {
 position: relative;
@@ -1031,10 +1011,12 @@ align-self: stretch;
 display: flex;
 justify-content: center;
 align-items: flex-start;
+will-change: height;
 }
 #modal-card-el {
 flex: 0 0 auto;
 margin: 0 auto;
+transform-origin: top center;
 }
 .dex-modal-close {
 appearance: none;
@@ -1122,11 +1104,6 @@ to { transform: scale(1.85); opacity: 0; }
 </article>
 </div>
 </div>
-<div class="aim-hud" id="aim-hud" hidden="">
-<span id="aim-status">長押しで範囲決定</span>
-<div class="aim-meter-track"><div class="aim-meter-fill" id="aim-meter-fill"></div></div>
-<span id="aim-shots">残5</span>
-</div>
 <button type="button" class="open-btn" id="again-btn">閉じる</button>
 </section>
 </main>
@@ -1186,9 +1163,14 @@ const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
 const SHOTS_PER_OPEN = 5;
 const UNLOCK_COVERAGE = 0.82;
 const SPLAT_SCALE_BY_RARITY = { N: 0.305, R: 0.180, SR: 0.142, SSR: 0.123, UR: 0.110 };
+const CHARGE_MIN = 0.45;
+const CHARGE_MAX = 1.35;
+const CHARGE_SPEED = 1.4;
 const DEX_PER_PAGE = 16;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
+const inv = (n) => Math.pow(n, -1);
+const mod = (a, b) => a - Math.floor(a * inv(b)) * b;
 const state = {
 tagMap: {},
 tagOrder: [],
@@ -1249,10 +1231,6 @@ cardImgFallback: document.getElementById("card-img-fallback"),
 cardTagsViewport: document.getElementById("card-tags-viewport"),
 cardDay: document.getElementById("card-day"),
 cardTitle: document.getElementById("card-title"),
-aimHud: document.getElementById("aim-hud"),
-aimStatus: document.getElementById("aim-status"),
-aimMeterFill: document.getElementById("aim-meter-fill"),
-aimShots: document.getElementById("aim-shots"),
 againBtn: document.getElementById("again-btn"),
 dexView: document.getElementById("dex-view"),
 dexSummary: document.getElementById("dex-summary"),
@@ -1290,12 +1268,20 @@ const coverCanvas = document.createElement("canvas");
 const coverCtx = coverCanvas.getContext("2d", { alpha: true, willReadFrequently: true });
 coverCanvas.width = 60;
 coverCanvas.height = 80;
+const foilCanvas = document.createElement("canvas");
+const foilCtx = foilCanvas.getContext("2d", { alpha: true });
 let particles = [];
 let animFrameId = null;
 let aimRafId = null;
 let renderSeqToken = 0;
 let modalSeqToken = 0;
 let activeAim = null;
+let cardScaleRatio = 1;
+let lockedCardAspect = 0;
+let lockedCardViewportW = window.innerWidth;
+let lockedCardMaxH = Math.max(240, window.innerHeight - 120);
+let lockedModalViewportW = window.innerWidth;
+let lockedModalMaxH = Math.max(240, window.innerHeight - 70);
 function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
 }
@@ -1359,8 +1345,32 @@ function resizeCanvas() {
 el.canvas.width = window.innerWidth;
 el.canvas.height = window.innerHeight;
 }
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => {
 resizeCanvas();
+if (Math.abs(window.innerWidth - lockedCardViewportW) > 2) {
+lockedCardViewportW = window.innerWidth;
+lockedCardMaxH = Math.max(240, window.innerHeight - 120);
+applyFixedCardMediaHeight(lockedCardAspect);
+adjustCardScale();
+}
+if (Math.abs(window.innerWidth - lockedModalViewportW) > 2) {
+lockedModalViewportW = window.innerWidth;
+lockedModalMaxH = Math.max(240, window.innerHeight - 70);
+adjustModalScale();
+}
+});
+resizeCanvas();
+function applyFixedCardMediaHeight(aspect) {
+if (!aspect || aspect <= 0) {
+el.cardMedia.style.height = "";
+el.cardMedia.classList.remove("has-fixed-h");
+return;
+}
+const mediaInnerW = Math.max(120, el.cardMedia.clientWidth || (el.cardEl.clientWidth - 32) || 318);
+const fixedH = Math.round(mediaInnerW * aspect);
+el.cardMedia.style.height = fixedH + "px";
+el.cardMedia.classList.add("has-fixed-h");
+}
 function wait(ms) {
 return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -1694,9 +1704,19 @@ el.openBtn.textContent = "読込失敗";
 showError(err && err.message ? err.message : "データの読み込みに失敗しました。");
 }
 }
+function abortActiveAim() {
+if (activeAim) {
+const toCancel = activeAim;
+activeAim = null;
+toCancel.cancel();
+}
+stopAimLoop();
+}
 function switchView(nextView) {
 if (state.opening) return;
-if (activeAim) activeAim.cancel();
+if (state.aiming || activeAim) {
+abortActiveAim();
+}
 state.view = nextView;
 if (nextView === "dex") {
 el.stage.classList.add("view-hidden");
@@ -1718,140 +1738,147 @@ const pool = state.allowDuplicate ? state.cards : state.cards.filter((c) => !isC
 if (pool.length === 0) return null;
 return pool[Math.floor(Math.random() * pool.length)];
 }
-function createSplatData(nx, ny, rarity, power) {
+function buildFoilTexture(w, h) {
+foilCanvas.width = w;
+foilCanvas.height = h;
+const grad = foilCtx.createLinearGradient(0, 0, w, h);
+grad.addColorStop(0, "#1e293b");
+grad.addColorStop(0.25, "#334155");
+grad.addColorStop(0.5, "#475569");
+grad.addColorStop(0.75, "#334155");
+grad.addColorStop(1, "#0f172a");
+foilCtx.fillStyle = grad;
+foilCtx.fillRect(0, 0, w, h);
+foilCtx.strokeStyle = "rgba(226, 232, 240, 0.14)";
+foilCtx.lineWidth = 2;
+for (let x = -h; x < w + h; x += 16) {
+foilCtx.beginPath();
+foilCtx.moveTo(x, 0);
+foilCtx.lineTo(x + h, h);
+foilCtx.stroke();
+}
+foilCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
+for (let y = 18; y < h; y += 36) {
+for (let x = 18; x < w; x += 36) {
+foilCtx.beginPath();
+foilCtx.arc(x, y, 1.5, 0, Math.PI * 2);
+foilCtx.fill();
+}
+}
+}
+function createSplatData(nx, ny, rarity, chargeFactor) {
 const baseScale = SPLAT_SCALE_BY_RARITY[rarity] || 0.142;
-const p = Math.max(0, Math.min(1, Number(power) || 0.5));
-const pf = 0.55 + 0.85 * p;
-const r = baseScale * pf * (0.94 + Math.random() * 0.12);
+const factor = typeof chargeFactor === "number" ? chargeFactor : 1;
+const r = baseScale * factor * (0.96 + Math.random() * 0.08);
 const seed = Math.floor(Math.random() * 999999) + 1;
-const angle = Math.random() * Math.PI * 2;
-return {
-x: Number(nx.toFixed(4)),
-y: Number(ny.toFixed(4)),
-r: Number(r.toFixed(4)),
-s: seed,
-p: Number(p.toFixed(3)),
-a: Number(angle.toFixed(3))
-};
+return { x: Number(nx.toFixed(4)), y: Number(ny.toFixed(4)), r: Number(r.toFixed(4)), s: seed };
 }
 function makeSplatRng(seed) {
-let s = (seed & 0xFFFFFFFF) || 1;
+let s = (seed >>> 0) || 1;
 return () => {
-s ^= (s << 13) & 0xFFFFFFFF;
-s ^= (s >>> 17) & 0xFFFFFFFF;
-s ^= (s << 5) & 0xFFFFFFFF;
-return (s >>> 0) * Math.pow(4294967296, -1);
+s ^= s << 13;
+s ^= s >>> 17;
+s ^= s << 5;
+return (s >>> 0) * inv(4294967296);
 };
 }
-function drawViscousSplatPath(c, splat, w, h, animScale) {
+function drawBulletHolePath(c, splat, w, h, animScale) {
 const rng = makeSplatRng(splat.s);
 const cx = splat.x * w;
 const cy = splat.y * h;
 const baseR = splat.r * Math.sqrt(w * h) * (animScale || 1);
-const p = splat.p === undefined ? 0.65 : splat.p;
-const mainAng = splat.a === undefined ? rng() * Math.PI * 2 : splat.a;
+c.save();
+c.fillStyle = "#000000";
+c.strokeStyle = "#000000";
+c.lineCap = "round";
+c.lineJoin = "miter";
+const verts = 32;
 c.beginPath();
-const bursts = 2 + Math.floor(rng() * 2);
-for (let b = 0; b < bursts; b += 1) {
-const ang = rng() * Math.PI * 2;
-const dist = b > 0 ? baseR * (0.08 + rng() * 0.24) : 0;
-const bx = cx + Math.cos(ang) * dist;
-const by = cy + Math.sin(ang) * dist;
-const br = baseR * (0.20 + rng() * 0.14) * (1 - b * 0.15);
-c.moveTo(bx + br, by);
-c.arc(bx, by, br, 0, Math.PI * 2);
+for (let i = 0; i < verts; i += 1) {
+const a = i * Math.PI * 2 * inv(verts);
+let spike = 0.72 + rng() * 0.42;
+if (mod(i, 3) === 0) {
+spike += rng() * 0.25;
 }
-const jetCount = 4 + Math.floor(rng() * 3);
-const jetSteps = 22;
-const invJetSteps = Math.pow(jetSteps, -1);
-for (let j = 0; j < jetCount; j += 1) {
-const ja = j < 2 ? mainAng + (rng() - 0.5) * 0.95 : rng() * Math.PI * 2;
-const jlen = baseR * (1.2 + rng() * (1.5 + 1.15 * p));
-const curve = (rng() - 0.5) * 0.45;
-const w0 = baseR * (0.11 + rng() * 0.08);
-const w1 = baseR * (0.018 + rng() * 0.022);
-for (let st = 0; st <= jetSteps; st += 1) {
-const t = st * invJetSteps;
-const ca = ja + curve * t * t;
-const wob = 0.68 + 0.52 * Math.abs(Math.sin(t * 10 + j * 1.9));
-const dist = baseR * 0.14 + jlen * t;
-const px = cx + Math.cos(ca) * dist;
-const py = cy + Math.sin(ca) * dist;
-let wr = (w0 * (1 - t) + w1 * t) * wob;
-if (t > 0.88) {
-const tip = baseR * (0.035 + rng() * 0.04);
-if (tip > wr) wr = tip;
-}
-c.moveTo(px + wr, py);
-c.arc(px, py, wr, 0, Math.PI * 2);
-}
-const beads = 7 + Math.floor(rng() * 7);
-for (let k = 0; k < beads; k += 1) {
-const t = 0.18 + rng() * 1.15;
-const tc = t > 1 ? 1 : t;
-const ca = ja + curve * tc * tc + (rng() - 0.5) * 0.24;
-const dist = baseR * 0.18 + jlen * t + (rng() - 0.5) * baseR * 0.28;
-const px = cx + Math.cos(ca) * dist;
-const py = cy + Math.sin(ca) * dist;
-const br = baseR * (0.014 + rng() * 0.042);
-c.moveTo(px + br, py);
-c.arc(px, py, br, 0, Math.PI * 2);
+const rad = baseR * spike;
+const px = cx + Math.cos(a) * rad;
+const py = cy + Math.sin(a) * rad;
+if (i === 0) {
+c.moveTo(px, py);
+} else {
+c.lineTo(px, py);
 }
 }
-const subClusters = 3 + Math.floor(rng() * 3);
-for (let sc = 0; sc < subClusters; sc += 1) {
-const sa = mainAng + (rng() - 0.5) * 2.1;
-const sd = baseR * (0.75 + rng() * 1.25);
-const sx = cx + Math.cos(sa) * sd;
-const sy = cy + Math.sin(sa) * sd;
-const sr = baseR * (0.07 + rng() * 0.09);
-c.moveTo(sx + sr, sy);
-c.arc(sx, sy, sr, 0, Math.PI * 2);
-for (let m = 0; m < 4; m += 1) {
-const da = rng() * Math.PI * 2;
-const dd = sr * (0.6 + rng() * 1.4);
-const mx = sx + Math.cos(da) * dd;
-const my = sy + Math.sin(da) * dd;
-const mr = sr * (0.18 + rng() * 0.28);
-c.moveTo(mx + mr, my);
-c.arc(mx, my, mr, 0, Math.PI * 2);
-}
-}
-const dropCount = 22 + Math.floor(rng() * 16);
-for (let d = 0; d < dropCount; d += 1) {
-const da = rng() * Math.PI * 2;
-const dd = baseR * (0.4 + rng() * 2.4);
-const px = cx + Math.cos(da) * dd;
-const py = cy + Math.sin(da) * dd;
-const dr = baseR * (0.012 + rng() * 0.034);
-c.moveTo(px + dr, py);
-c.arc(px, py, dr, 0, Math.PI * 2);
-}
-const dripCount = 4 + Math.floor(rng() * 4);
-const dripSteps = 16;
-const invDripSteps = 0.0625;
-for (let g = 0; g < dripCount; g += 1) {
-const dx = cx + (rng() - 0.5) * baseR * 1.25;
-const startY = cy + (rng() - 0.3) * baseR * 0.45;
-const dlen = baseR * (0.65 + rng() * 1.75);
-const wTop = baseR * (0.042 + rng() * 0.032);
-const wMid = baseR * (0.015 + rng() * 0.015);
-const sway = (rng() - 0.5) * baseR * 0.12;
-for (let st = 0; st <= dripSteps; st += 1) {
-const t = st * invDripSteps;
-const yy = startY + dlen * t;
-const xx = dx + Math.sin(t * Math.PI) * sway;
-const rr = wTop * (1 - t) + wMid * t;
-c.moveTo(xx + rr, yy);
-c.arc(xx, yy, rr, 0, Math.PI * 2);
-}
-const bulb = wTop * (0.85 + rng() * 0.35);
-const bx = dx + Math.sin(Math.PI) * sway;
-const by = startY + dlen;
-c.moveTo(bx + bulb, by);
-c.arc(bx, by, bulb, 0, Math.PI * 2);
-}
+c.closePath();
 c.fill();
+for (let k = 0; k < 8; k += 1) {
+const a = rng() * Math.PI * 2;
+const dist = baseR * (0.65 + rng() * 0.35);
+const sr = baseR * (0.14 + rng() * 0.22);
+const px = cx + Math.cos(a) * dist;
+const py = cy + Math.sin(a) * dist;
+const sv = 5 + Math.floor(rng() * 4);
+c.beginPath();
+for (let j = 0; j < sv; j += 1) {
+const sa = a + j * Math.PI * 2 * inv(sv);
+const srad = sr * (0.55 + rng() * 0.75);
+const vx = px + Math.cos(sa) * srad;
+const vy = py + Math.sin(sa) * srad;
+if (j === 0) {
+c.moveTo(vx, vy);
+} else {
+c.lineTo(vx, vy);
+}
+}
+c.closePath();
+c.fill();
+}
+const crackCount = 10 + Math.floor(rng() * 7);
+for (let i = 0; i < crackCount; i += 1) {
+const a = i * Math.PI * 2 * inv(crackCount) + (rng() - 0.5) * 0.35;
+const clen = baseR * (0.9 + rng() * 1.45);
+let x0 = cx + Math.cos(a) * (baseR * 0.55);
+let y0 = cy + Math.sin(a) * (baseR * 0.55);
+const steps = 8;
+let curA = a;
+for (let st = 1; st <= steps; st += 1) {
+const t = st * inv(steps);
+curA += (rng() - 0.5) * 0.24;
+const seg = clen * inv(steps);
+const x1 = x0 + Math.cos(curA) * seg;
+const y1 = y0 + Math.sin(curA) * seg;
+c.lineWidth = Math.max(1, baseR * (0.10 * (1 - t) + 0.02));
+c.beginPath();
+c.moveTo(x0, y0);
+c.lineTo(x1, y1);
+c.stroke();
+x0 = x1;
+y0 = y1;
+}
+}
+const fleckCount = 24 + Math.floor(rng() * 18);
+for (let f = 0; f < fleckCount; f += 1) {
+const a = rng() * Math.PI * 2;
+const dist = baseR * (0.85 + rng() * 1.55);
+const fr = Math.max(0.6, baseR * (0.025 + rng() * 0.065));
+const px = cx + Math.cos(a) * dist;
+const py = cy + Math.sin(a) * dist;
+const fv = 3 + Math.floor(rng() * 3);
+c.beginPath();
+for (let j = 0; j < fv; j += 1) {
+const fa = j * Math.PI * 2 * inv(fv) + rng() * 0.5;
+const vx = px + Math.cos(fa) * fr * (0.6 + rng() * 0.8);
+const vy = py + Math.sin(fa) * fr * (0.6 + rng() * 0.8);
+if (j === 0) {
+c.moveTo(vx, vy);
+} else {
+c.lineTo(vx, vy);
+}
+}
+c.closePath();
+c.fill();
+}
+c.restore();
 }
 function calcSplatCoverage(splats, aspectRatio) {
 const cw = 60;
@@ -1863,7 +1890,7 @@ coverCanvas.height = ch;
 coverCtx.clearRect(0, 0, cw, ch);
 coverCtx.fillStyle = "#000000";
 for (let i = 0; i < splats.length; i += 1) {
-drawViscousSplatPath(coverCtx, splats[i], cw, ch, 1);
+drawBulletHolePath(coverCtx, splats[i], cw, ch, 1);
 }
 const data = coverCtx.getImageData(0, 0, cw, ch).data;
 let covered = 0;
@@ -1871,19 +1898,38 @@ const total = cw * ch;
 for (let i = 3; i < data.length; i += 4) {
 if (data[i] > 120) covered += 1;
 }
-return covered * Math.pow(total, -1);
+return covered * inv(total);
 }
-function drawReticle(c, rx, ry, w, timeSec, meterValue, holding) {
-const outerR = Math.max(16, Math.min(44, w * (0.045 + 0.08 * meterValue)));
-const innerR = Math.max(4, outerR * 0.22);
-const armLen = outerR * 1.32;
+function drawReticle(c, rx, ry, w, h, timeSec, chargeInfo, rarity) {
+const outerR = Math.max(18, Math.min(44, w * 0.075));
+const midR = outerR * 0.56;
+const innerR = outerR * 0.22;
+const armLen = outerR * 1.38;
 c.save();
 c.translate(rx, ry);
+if (chargeInfo && chargeInfo.active) {
+const factor = CHARGE_MIN + chargeInfo.val * (CHARGE_MAX - CHARGE_MIN);
+const baseScale = SPLAT_SCALE_BY_RARITY[rarity] || 0.142;
+const previewR = baseScale * factor * Math.sqrt(w * h);
+c.strokeStyle = "rgba(239, 68, 68, 0.85)";
+c.lineWidth = Math.max(1.5, w * 0.004);
+c.setLineDash([6, 4]);
+c.beginPath();
+c.arc(0, 0, previewR, 0, Math.PI * 2);
+c.stroke();
+c.setLineDash([]);
+}
 c.lineCap = "round";
-c.strokeStyle = holding ? "rgba(250, 204, 21, 0.96)" : "rgba(255, 255, 255, 0.9)";
-c.lineWidth = Math.max(2.4, outerR * 0.1);
+c.strokeStyle = "rgba(255, 255, 255, 0.92)";
+c.lineWidth = Math.max(4.4, outerR * 0.16);
 c.beginPath();
 c.arc(0, 0, outerR, 0, Math.PI * 2);
+c.stroke();
+c.beginPath();
+c.arc(0, 0, midR, 0, Math.PI * 2);
+c.stroke();
+c.beginPath();
+c.arc(0, 0, innerR, 0, Math.PI * 2);
 c.stroke();
 for (let i = 0; i < 4; i += 1) {
 c.rotate(Math.PI * 0.5);
@@ -1892,12 +1938,56 @@ c.moveTo(innerR, 0);
 c.lineTo(armLen, 0);
 c.stroke();
 }
-const pulseR = innerR * (0.5 + 0.18 * Math.sin(timeSec * 6));
-c.fillStyle = holding ? "#fb7185" : "#ef4444";
+c.strokeStyle = "#090d16";
+c.lineWidth = Math.max(2.2, outerR * 0.085);
+c.beginPath();
+c.arc(0, 0, outerR, 0, Math.PI * 2);
+c.stroke();
+c.beginPath();
+c.arc(0, 0, midR, 0, Math.PI * 2);
+c.stroke();
+c.beginPath();
+c.arc(0, 0, innerR, 0, Math.PI * 2);
+c.stroke();
+for (let i = 0; i < 4; i += 1) {
+c.rotate(Math.PI * 0.5);
+c.beginPath();
+c.moveTo(innerR, 0);
+c.lineTo(armLen, 0);
+c.stroke();
+}
+const pulseR = innerR * (0.45 + 0.16 * Math.sin(timeSec * 6));
+c.fillStyle = "rgba(239, 68, 68, 0.9)";
 c.beginPath();
 c.arc(0, 0, pulseR, 0, Math.PI * 2);
 c.fill();
 c.restore();
+if (chargeInfo && chargeInfo.active) {
+const barW = Math.max(10, Math.round(w * 0.028));
+const barH = Math.max(56, Math.round(h * 0.24));
+const gap = Math.round(outerR + 12);
+let bx = rx + gap;
+if (bx + barW + 6 > w) {
+bx = rx - gap - barW;
+}
+let by = Math.round(ry - barH * 0.5);
+if (by < 6) by = 6;
+if (by + barH + 6 > h) by = h - barH - 6;
+c.save();
+c.fillStyle = "rgba(15, 23, 42, 0.85)";
+c.strokeStyle = "rgba(226, 232, 240, 0.85)";
+c.lineWidth = 2;
+c.fillRect(bx, by, barW, barH);
+const fillH = Math.round(barH * chargeInfo.val);
+const grad = c.createLinearGradient(0, by + barH, 0, by);
+grad.addColorStop(0, "#38bdf8");
+grad.addColorStop(0.5, "#facc15");
+grad.addColorStop(1, "#ef4444");
+c.fillStyle = grad;
+c.fillRect(bx + 1, by + barH - fillH, Math.max(1, barW - 2), fillH);
+c.strokeRect(bx, by, barW, barH);
+c.restore();
+}
 }
 function renderSplatFrameTo(targetCanvas, targetCtx, loaderImg, splats, latestIdx, latestScale, reticle) {
 const w = targetCanvas.width;
@@ -1906,24 +1996,28 @@ if (w <= 0 || h <= 0) return;
 if (maskCanvas.width !== w || maskCanvas.height !== h) {
 maskCanvas.width = w;
 maskCanvas.height = h;
+buildFoilTexture(w, h);
 }
 maskCtx.clearRect(0, 0, w, h);
 maskCtx.fillStyle = "#000000";
 for (let i = 0; i < splats.length; i += 1) {
 const sc = i === latestIdx ? (latestScale || 1) : 1;
-drawViscousSplatPath(maskCtx, splats[i], w, h, sc);
+drawBulletHolePath(maskCtx, splats[i], w, h, sc);
 }
 targetCtx.clearRect(0, 0, w, h);
 targetCtx.globalCompositeOperation = "source-over";
 targetCtx.drawImage(maskCanvas, 0, 0);
 targetCtx.globalCompositeOperation = "source-in";
 targetCtx.drawImage(loaderImg, 0, 0, w, h);
+targetCtx.globalCompositeOperation = "destination-over";
+targetCtx.drawImage(foilCanvas, 0, 0);
 targetCtx.globalCompositeOperation = "source-over";
 if (reticle) {
-drawReticle(targetCtx, reticle.x * w, reticle.y * h, w, reticle.t, reticle.meter, reticle.holding);
+drawReticle(targetCtx, reticle.x * w, reticle.y * h, w, h, reticle.t, reticle.charge, reticle.rarity);
 }
 }
 function spawnSplashParticles(nx, ny, rarity) {
+if (rarity === "N") return;
 const rect = el.cardSplatCanvas.getBoundingClientRect();
 if (rect.width <= 0 || rect.height <= 0) return;
 const sx = rect.left + nx * rect.width;
@@ -1935,7 +2029,7 @@ const colors = rarity === "UR"
 : ["#e0f2fe", "#7dd3fc", "#38bdf8", "#ffffff"];
 for (let i = 0; i < 16; i += 1) {
 const angle = Math.random() * Math.PI * 2;
-const speed = 1.6 + Math.random() * 5.2;
+const speed = 1.8 + Math.random() * 5.2;
 particles.push({
 kind: i > 11 ? "diamond" : "dot",
 x: sx,
@@ -1944,7 +2038,7 @@ vx: Math.cos(angle) * speed,
 vy: Math.sin(angle) * speed - 1.2,
 size: 2.0 + Math.random() * 2.8,
 life: 0.9,
-decay: 0.028 + Math.random() * 0.018,
+decay: 0.03 + Math.random() * 0.02,
 color: colors[Math.floor(Math.random() * colors.length)]
 });
 }
@@ -1959,8 +2053,6 @@ aimRafId = null;
 }
 state.aiming = false;
 el.cardMedia.classList.remove("is-aiming");
-el.aimHud.hidden = true;
-el.aimMeterFill.style.width = "0px";
 }
 function clampNorm(v) {
 if (v < 0.03) return 0.03;
@@ -1978,67 +2070,73 @@ let latestIdx = -1;
 let latestAt = 0;
 let unlockedNow = false;
 let finishing = false;
+let cancelled = false;
+let finishTimer = 0;
 let isDown = false;
 let downPointerId = null;
-let meterVal = 0;
-let meterDir = 1;
-let lastTs = 0;
-let finishTimer = 0;
+let chargePhase = 0;
+let chargeVal = 0;
+let lastLoopTime = 0;
 state.aiming = true;
 el.cardMedia.classList.add("is-aiming");
-el.aimHud.hidden = false;
-el.aimShots.textContent = "残" + shotsLeft;
-el.aimStatus.textContent = "長押しで範囲決定";
 function updateAimFromEvent(e) {
 const rect = el.cardSplatCanvas.getBoundingClientRect();
 if (rect.width <= 0 || rect.height <= 0) return;
-rx = clampNorm((e.clientX - rect.left) * Math.pow(rect.width, -1));
-ry = clampNorm((e.clientY - rect.top) * Math.pow(rect.height, -1));
+rx = clampNorm((e.clientX - rect.left) * inv(rect.width));
+ry = clampNorm((e.clientY - rect.top) * inv(rect.height));
 }
 function saveProgressAndCheck() {
-const aspect = el.cardSplatCanvas.height * Math.pow(Math.max(1, el.cardSplatCanvas.width), -1);
+const aspect = el.cardSplatCanvas.height * inv(Math.max(1, el.cardSplatCanvas.width));
 const cov = calcSplatCoverage(splats, aspect);
 state.splatMap.set(card.key, { splats: splats.slice(), cov });
 saveSplats();
 return cov;
 }
 function cleanupListeners() {
-if (finishTimer) {
-clearTimeout(finishTimer);
-finishTimer = 0;
-}
 el.cardMedia.removeEventListener("pointermove", onMove);
 el.cardMedia.removeEventListener("pointerdown", onDown);
 window.removeEventListener("pointerup", onUp);
 window.removeEventListener("pointercancel", onCancel);
 }
-function finishSession() {
+function clearFinishTimer() {
+if (finishTimer) {
+clearTimeout(finishTimer);
+finishTimer = 0;
+}
+}
+function finishSession(wasCancelled) {
 if (finishing) return;
 finishing = true;
+cancelled = Boolean(wasCancelled);
+clearFinishTimer();
 cleanupListeners();
 stopAimLoop();
+if (activeAim && activeAim.cancel === cancelSession) {
 activeAim = null;
-resolve({ splats, unlockedNow });
 }
-function fireAtCurrent() {
+resolve({ splats, unlockedNow, cancelled });
+}
+function cancelSession() {
+finishSession(true);
+}
+function fireAtCurrent(factor) {
 if (!state.aiming || finishing || shotsLeft <= 0) return;
-const splat = createSplatData(rx, ry, card.rarity, meterVal);
+const splat = createSplatData(rx, ry, card.rarity, factor);
 splats.push(splat);
 latestIdx = splats.length - 1;
 latestAt = performance.now();
 shotsLeft -= 1;
-el.aimShots.textContent = "残" + shotsLeft;
 spawnSplashParticles(rx, ry, card.rarity);
 const cov = saveProgressAndCheck();
 if (cov >= UNLOCK_COVERAGE) {
 unlockedNow = true;
 state.unlockedSet.add(card.key);
 saveUnlocked();
-finishTimer = setTimeout(finishSession, 240);
+finishTimer = setTimeout(() => finishSession(false), 240);
 return;
 }
 if (shotsLeft <= 0) {
-finishTimer = setTimeout(finishSession, 280);
+finishTimer = setTimeout(() => finishSession(false), 280);
 }
 }
 function onMove(e) {
@@ -2055,10 +2153,9 @@ e.stopPropagation();
 updateAimFromEvent(e);
 isDown = true;
 downPointerId = e.pointerId;
-meterVal = 0.05;
-meterDir = 1;
-lastTs = performance.now();
-el.aimStatus.textContent = "離して発射";
+chargePhase = 0;
+chargeVal = 0;
+lastLoopTime = performance.now();
 try {
 el.cardMedia.setPointerCapture(e.pointerId);
 } catch (err) {}
@@ -2067,42 +2164,38 @@ function onUp(e) {
 if (!isDown || e.pointerId !== downPointerId) return;
 isDown = false;
 downPointerId = null;
-el.aimStatus.textContent = "長押しで範囲決定";
 if (!state.aiming || finishing || shotsLeft <= 0) return;
 updateAimFromEvent(e);
-fireAtCurrent();
+const factor = CHARGE_MIN + chargeVal * (CHARGE_MAX - CHARGE_MIN);
+chargeVal = 0;
+chargePhase = 0;
+fireAtCurrent(factor);
 }
 function onCancel(e) {
 if (isDown && e.pointerId === downPointerId) {
 isDown = false;
 downPointerId = null;
-el.aimStatus.textContent = "長押しで範囲決定";
+chargeVal = 0;
+chargePhase = 0;
 }
 }
 el.cardMedia.addEventListener("pointermove", onMove);
 el.cardMedia.addEventListener("pointerdown", onDown);
 window.addEventListener("pointerup", onUp);
 window.addEventListener("pointercancel", onCancel);
-activeAim = { cancel: finishSession };
+activeAim = { cancel: cancelSession };
 function loop(now) {
 if (!state.aiming || finishing) return;
 if (isDown) {
-const dt = lastTs ? (now - lastTs) * 0.001 : 0;
-lastTs = now;
-meterVal += meterDir * 1.45 * dt;
-if (meterVal >= 1) {
-meterVal = 1;
-meterDir = -1;
-} else if (meterVal <= 0) {
-meterVal = 0;
-meterDir = 1;
-}
+if (!lastLoopTime) lastLoopTime = now;
+const dt = Math.min(0.1, (now - lastLoopTime) * 0.001);
+lastLoopTime = now;
+chargePhase += dt * CHARGE_SPEED;
+const cycle = mod(chargePhase, 2);
+chargeVal = cycle <= 1 ? cycle : 2 - cycle;
 } else {
-lastTs = now;
+lastLoopTime = now;
 }
-el.aimMeterFill.style.width = (meterVal * 100).toFixed(1) + "px";
-const trackW = el.aimMeterFill.parentElement ? el.aimMeterFill.parentElement.clientWidth : 100;
-el.aimMeterFill.style.width = (meterVal * trackW).toFixed(1) + "px";
 let latestScale = 1;
 if (latestIdx >= 0) {
 const elap = (now - latestAt) * 0.001;
@@ -2110,7 +2203,13 @@ if (elap < 0.22) {
 latestScale = 0.35 + 0.72 * Math.sin(Math.min(1, elap * 4.6) * Math.PI * 0.5);
 }
 }
-const reticle = shotsLeft > 0 ? { x: rx, y: ry, t: now * 0.001, meter: meterVal, holding: isDown } : null;
+const reticle = shotsLeft > 0 ? {
+x: rx,
+y: ry,
+t: now * 0.001,
+rarity: card.rarity,
+charge: { active: isDown, val: chargeVal }
+} : null;
 renderSplatFrameTo(el.cardSplatCanvas, splatCtx, loaderImg, splats, latestIdx, latestScale, reticle);
 aimRafId = requestAnimationFrame(loop);
 }
@@ -2362,6 +2461,33 @@ setTimeout(() => spawnParticles("UR", cx, cy, 0.55), 540);
 setTimeout(() => spawnParticles("UR", cx, cy, 0.4), 840);
 }
 }
+function adjustCardScale() {
+if (!el.cardScene.classList.contains("active")) return;
+const cardHeight = el.cardEl.offsetHeight;
+if (cardHeight <= 0) return;
+if (cardHeight > lockedCardMaxH) {
+cardScaleRatio = lockedCardMaxH * inv(cardHeight);
+el.cardScaler.style.height = (cardHeight * cardScaleRatio) + "px";
+el.cardHolder.style.transform = "scale(" + cardScaleRatio.toFixed(3) + ")";
+} else {
+cardScaleRatio = 1;
+el.cardScaler.style.height = "auto";
+el.cardHolder.style.transform = "scale(1)";
+}
+}
+function adjustModalScale() {
+if (!el.dexModal.classList.contains("open")) return;
+const cardHeight = el.modalCardEl.offsetHeight;
+if (cardHeight <= 0) return;
+if (cardHeight > lockedModalMaxH) {
+const ratio = lockedModalMaxH * inv(cardHeight);
+el.modalCardScaler.style.height = (cardHeight * ratio) + "px";
+el.modalCardEl.style.transform = "scale(" + ratio.toFixed(3) + ")";
+} else {
+el.modalCardScaler.style.height = "auto";
+el.modalCardEl.style.transform = "scale(1)";
+}
+}
 function setupTagCarouselDrag(viewport) {
 if (viewport.dataset.carouselBound === "1") return;
 viewport.dataset.carouselBound = "1";
@@ -2387,7 +2513,7 @@ viewport.style.scrollBehavior = "smooth";
 viewport.style.scrollSnapType = "x mandatory";
 const w = viewport.clientWidth;
 if (w > 0) {
-const targetIdx = Math.round(viewport.scrollLeft * Math.pow(w, -1));
+const targetIdx = Math.round(viewport.scrollLeft * inv(w));
 viewport.scrollTo({ left: targetIdx * w, behavior: "smooth" });
 }
 });
@@ -2472,6 +2598,11 @@ let settled = false;
 const finish = () => {
 if (settled) return;
 settled = true;
+if (targets.img.naturalWidth > 0 && targets.img.naturalHeight > 0 && targets.cardEl === el.cardEl) {
+lockedCardAspect = targets.img.naturalHeight * inv(targets.img.naturalWidth);
+applyFixedCardMediaHeight(lockedCardAspect);
+}
+if (targets.onImgReady) targets.onImgReady();
 resolve();
 };
 targets.img.onload = finish;
@@ -2489,6 +2620,8 @@ finish();
 function prepareLockedGachaCard(card, initialSplats) {
 renderSeqToken += 1;
 const token = renderSeqToken;
+lockedCardAspect = 0;
+applyFixedCardMediaHeight(0);
 const gachaTargets = {
 cardEl: el.cardEl,
 no: el.cardNo,
@@ -2507,8 +2640,8 @@ el.cardImg.onload = null;
 el.cardImg.onerror = null;
 el.cardImg.removeAttribute("src");
 el.cardImg.hidden = true;
-el.cardSplatCanvas.width = 480;
-el.cardSplatCanvas.height = 640;
+el.cardSplatCanvas.width = 322;
+el.cardSplatCanvas.height = 240;
 el.cardSplatCanvas.hidden = false;
 const loaderImg = new Image();
 loaderImg.decoding = "async";
@@ -2518,6 +2651,10 @@ let settled = false;
 const finish = (ok) => {
 if (settled) return;
 settled = true;
+if (token === renderSeqToken && el.cardScene.classList.contains("active")) {
+applyFixedCardMediaHeight(lockedCardAspect);
+adjustCardScale();
+}
 resolve(ok ? loaderImg : null);
 };
 loaderImg.onload = () => {
@@ -2525,6 +2662,14 @@ if (token !== renderSeqToken) {
 finish(false);
 return;
 }
+const natW = loaderImg.naturalWidth || 322;
+const natH = loaderImg.naturalHeight || 240;
+lockedCardAspect = natH * inv(natW);
+const cw = Math.min(natW, 640);
+const ch = Math.max(1, Math.round(cw * natH * inv(natW)));
+el.cardSplatCanvas.width = cw;
+el.cardSplatCanvas.height = ch;
+applyFixedCardMediaHeight(lockedCardAspect);
 renderSplatFrameTo(el.cardSplatCanvas, splatCtx, loaderImg, initialSplats, -1, 1, null);
 finish(true);
 };
@@ -2568,6 +2713,17 @@ settled = true;
 el.cardSplatCanvas.hidden = true;
 el.cardImg.hidden = !ok;
 el.cardImgFallback.hidden = ok;
+if (ok && el.cardImg.naturalWidth > 0 && el.cardImg.naturalHeight > 0) {
+lockedCardAspect = el.cardImg.naturalHeight * inv(el.cardImg.naturalWidth);
+}
+applyFixedCardMediaHeight(lockedCardAspect);
+if (el.cardScene.classList.contains("active")) {
+adjustCardScale();
+requestAnimationFrame(() => {
+applyFixedCardMediaHeight(lockedCardAspect);
+adjustCardScale();
+});
+}
 resolve();
 };
 el.cardImg.onload = () => finish(true);
@@ -2582,6 +2738,10 @@ function openDexModal(card) {
 const unlocked = isCardUnlocked(card);
 modalSeqToken += 1;
 const token = modalSeqToken;
+lockedModalViewportW = window.innerWidth;
+lockedModalMaxH = Math.max(240, window.innerHeight - 70);
+el.modalCardScaler.style.height = "auto";
+el.modalCardEl.style.transform = "scale(1)";
 const modalTargets = {
 cardEl: el.modalCardEl,
 no: el.modalNo,
@@ -2591,7 +2751,8 @@ img: el.modalImg,
 imgFallback: el.modalImgFallback,
 tagsViewport: el.modalTagsViewport,
 day: el.modalDay,
-title: el.modalTitle
+title: el.modalTitle,
+onImgReady: adjustModalScale
 };
 if (unlocked) {
 el.modalMedia.classList.remove("is-locked");
@@ -2606,20 +2767,28 @@ el.modalImg.onload = null;
 el.modalImg.onerror = null;
 el.modalImg.removeAttribute("src");
 el.modalImg.hidden = true;
-el.modalSplatCanvas.width = 480;
-el.modalSplatCanvas.height = 640;
+el.modalSplatCanvas.width = 322;
+el.modalSplatCanvas.height = 240;
 el.modalSplatCanvas.hidden = false;
 const loaderImg = new Image();
 loaderImg.decoding = "async";
 loaderImg.referrerPolicy = "no-referrer";
 loaderImg.onload = () => {
 if (token !== modalSeqToken) return;
+const natW = loaderImg.naturalWidth || 322;
+const natH = loaderImg.naturalHeight || 240;
+const cw = Math.min(natW, 640);
+const ch = Math.max(1, Math.round(cw * natH * inv(natW)));
+el.modalSplatCanvas.width = cw;
+el.modalSplatCanvas.height = ch;
 renderSplatFrameTo(el.modalSplatCanvas, modalSplatCtx, loaderImg, splats, -1, 1, null);
+adjustModalScale();
 };
 loaderImg.onerror = () => {
 if (token !== modalSeqToken) return;
 el.modalSplatCanvas.hidden = true;
 el.modalImgFallback.hidden = false;
+adjustModalScale();
 };
 loaderImg.src = card.imgSrc;
 if (loaderImg.complete && loaderImg.naturalWidth > 0) {
@@ -2627,13 +2796,10 @@ loaderImg.onload();
 }
 }
 el.dexModal.classList.add("open");
+setTimeout(adjustModalScale, 20);
 }
 function clearCardAnims() {
-stopAimLoop();
-if (activeAim) {
-activeAim.cancel();
-activeAim = null;
-}
+abortActiveAim();
 el.cardEl.getAnimations().forEach((a) => a.cancel());
 el.stage.getAnimations().forEach((a) => a.cancel());
 el.packBody.getAnimations().forEach((a) => a.cancel());
@@ -2797,7 +2963,7 @@ if (state.dexNames.length > 0 && !unlocked) return false;
 if (!matchesTagAndNameFilter(card, state.dexTags, state.dexNames)) return false;
 return true;
 });
-const totalPages = Math.max(1, Math.ceil(filteredCards.length * Math.pow(DEX_PER_PAGE, -1)));
+const totalPages = Math.max(1, Math.ceil(filteredCards.length * inv(DEX_PER_PAGE)));
 if (state.dexPage > totalPages) state.dexPage = totalPages;
 if (state.dexPage < 1) state.dexPage = 1;
 const startIdx = (state.dexPage - 1) * DEX_PER_PAGE;
@@ -2837,7 +3003,7 @@ const progBar = document.createElement("div");
 progBar.className = "dex-progress-bar";
 const progFill = document.createElement("div");
 progFill.className = "dex-progress-fill";
-progFill.style.transform = "scaleX(" + Math.min(1, cov * Math.pow(UNLOCK_COVERAGE, -1)).toFixed(3) + ")";
+progFill.style.transform = "scaleX(" + Math.min(1, cov * inv(UNLOCK_COVERAGE)).toFixed(3) + ")";
 progBar.appendChild(progFill);
 progBox.appendChild(progBar);
 thumbWrap.appendChild(progBox);
@@ -2970,8 +3136,7 @@ frag.appendChild(nextBtn);
 el.dexPager.replaceChildren(frag);
 }
 async function openPackSequence() {
-if (state.opening || state.cards.length === 0) return;
-if (activeAim) activeAim.cancel();
+if (state.opening || state.aiming || state.cards.length === 0) return;
 const card = pickRandomCard();
 if (!card) {
 alert("全て獲得しました。");
@@ -2979,6 +3144,7 @@ return;
 }
 state.opening = true;
 el.openBtn.disabled = true;
+el.againBtn.disabled = true;
 const wasUnlocked = isCardUnlocked(card);
 const initialSplats = wasUnlocked ? [] : getCardSplats(card.key);
 clearCardAnims();
@@ -2996,7 +3162,10 @@ img: el.cardImg,
 imgFallback: el.cardImgFallback,
 tagsViewport: el.cardTagsViewport,
 day: el.cardDay,
-title: el.cardTitle
+title: el.cardTitle,
+onImgReady: () => {
+if (el.cardScene.classList.contains("active")) adjustCardScale();
+}
 }, true);
 } else {
 imgPromise = prepareLockedGachaCard(card, initialSplats);
@@ -3009,23 +3178,7 @@ el.packBottom.style.opacity = "1";
 el.packSpill.style.opacity = "0";
 el.tearBeam.style.opacity = "0";
 el.tearBeam.style.transform = "scaleX(0)";
-const spillColors = {
-N: "#cbd5e1",
-R: "#7dd3fc",
-SR: "#34d399",
-SSR: "#ffd700",
-UR: "linear-gradient(90deg, #ff7eb3, #ffd86f, #7afcff, #b28dff)"
-};
-const beamGlows = {
-N: "0 0 10px rgba(226, 232, 240, 0.7)",
-R: "0 0 18px #fff, 0 0 38px #38bdf8",
-SR: "0 0 24px #fff, 0 0 48px #34d399",
-SSR: "0 0 28px #fff, 0 0 60px #ffd700",
-UR: "0 0 34px #fff, 0 0 70px #ff7eb3"
-};
-el.packSpill.style.background = spillColors[card.rarity] || "#cbd5e1";
-el.tearBeam.style.boxShadow = beamGlows[card.rarity] || "none";
-const shakeDur = card.rarity === "UR" ? 980 : card.rarity === "SSR" ? 840 : card.rarity === "SR" ? 700 : 520;
+const shakeDur = card.rarity === "UR" ? 980 : card.rarity === "SSR" ? 840 : card.rarity === "SR" ? 700 : card.rarity === "R" ? 520 : 520;
 await el.packBody.animate([
 { transform: "translate(0px, 0px)", offset: 0 },
 { transform: "translate(-5px, 2px)", offset: 0.18 },
@@ -3035,6 +3188,21 @@ await el.packBody.animate([
 { transform: "translate(-4px, 1px)", offset: 0.88 },
 { transform: "translate(0px, 0px)", offset: 1 }
 ], { duration: shakeDur, easing: "ease-in-out" }).finished;
+if (card.rarity !== "N") {
+const spillColors = {
+R: "#7dd3fc",
+SR: "#34d399",
+SSR: "#ffd700",
+UR: "linear-gradient(90deg, #ff7eb3, #ffd86f, #7afcff, #b28dff)"
+};
+const beamGlows = {
+R: "0 0 18px #fff, 0 0 38px #38bdf8",
+SR: "0 0 24px #fff, 0 0 48px #34d399",
+SSR: "0 0 28px #fff, 0 0 60px #ffd700",
+UR: "0 0 34px #fff, 0 0 70px #ff7eb3"
+};
+el.packSpill.style.background = spillColors[card.rarity];
+el.tearBeam.style.boxShadow = beamGlows[card.rarity];
 el.tearBeam.animate([
 { opacity: 1, transform: "scaleX(0)", offset: 0 },
 { opacity: 1, transform: "scaleX(1)", offset: 0.65 },
@@ -3046,6 +3214,9 @@ el.packSpill.animate([
 { opacity: 0, transform: "scaleY(2.1)", offset: 1 }
 ], { duration: 580, easing: "ease-out" });
 await wait(card.rarity === "UR" ? 360 : card.rarity === "SSR" ? 280 : card.rarity === "SR" ? 220 : 160);
+} else {
+await wait(160);
+}
 const topAnim = el.packTop.animate([
 { transform: "translateY(0px)", opacity: 1 },
 { transform: "translateY(-130px)", opacity: 0 }
@@ -3055,8 +3226,12 @@ const botAnim = el.packBottom.animate([
 { transform: "translateY(76px)", opacity: 0 }
 ], { duration: 360, easing: "ease-in", fill: "forwards" });
 await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(2500)])]);
+lockedCardViewportW = window.innerWidth;
+lockedCardMaxH = Math.max(240, window.innerHeight - 120);
 el.packWrap.classList.add("hidden");
 el.cardScene.classList.add("active");
+applyFixedCardMediaHeight(lockedCardAspect);
+adjustCardScale();
 const rect = el.stage.getBoundingClientRect();
 const cx = rect.left + rect.width * 0.5;
 const cy = rect.top + rect.height * 0.45;
@@ -3084,27 +3259,41 @@ fadeAnim.cancel();
 } else {
 el.cardEl.style.opacity = "1";
 }
+el.openBtn.disabled = false;
+el.againBtn.disabled = false;
 if (!wasUnlocked) {
 const loaderImg = await imgPromise;
+applyFixedCardMediaHeight(lockedCardAspect);
+adjustCardScale();
 state.opening = false;
-el.openBtn.disabled = false;
 if (loaderImg) {
 const result = await runAimSession(card, loaderImg, initialSplats);
-if (result && result.unlockedNow) {
-playRarityStageFx(card.rarity === "N" ? "SR" : card.rarity, cx, cy);
+if (result && !result.cancelled && result.unlockedNow) {
+if (card.rarity !== "N") {
+playRarityStageFx(card.rarity, cx, cy);
+}
 await revealUnlockedCardImage(card);
 }
 }
 } else {
 state.opening = false;
-el.openBtn.disabled = false;
 }
 updateDexUI();
+el.openBtn.disabled = false;
+el.againBtn.disabled = false;
 }
 function resetToPack() {
 if (state.opening) return;
+if (state.aiming || activeAim) {
+abortActiveAim();
+}
 renderSeqToken += 1;
 clearCardAnims();
+cardScaleRatio = 1;
+lockedCardAspect = 0;
+applyFixedCardMediaHeight(0);
+el.cardScaler.style.height = "auto";
+el.cardHolder.style.transform = "scale(1)";
 el.cardEl.style.opacity = "1";
 el.cardScene.classList.remove("active");
 el.cardMedia.classList.remove("is-locked");
@@ -3120,6 +3309,8 @@ el.packBottom.style.opacity = "1";
 el.packSpill.style.opacity = "0";
 el.tearBeam.style.opacity = "0";
 el.tearBeam.style.transform = "scaleX(0)";
+el.openBtn.disabled = state.cards.length === 0;
+el.againBtn.disabled = false;
 }
 el.cardMedia.addEventListener("contextmenu", (e) => {
 if (el.cardMedia.classList.contains("is-locked")) e.preventDefault();
@@ -3151,7 +3342,9 @@ el.dupBtn.classList.toggle("active", state.allowDuplicate);
 el.resetBtn.addEventListener("click", () => {
 if (state.opening) return;
 if (window.confirm("獲得済みのデータをリセットしますか？")) {
-if (activeAim) activeAim.cancel();
+if (state.aiming || activeAim) {
+abortActiveAim();
+}
 state.splatMap.clear();
 state.unlockedSet.clear();
 saveSplats();
