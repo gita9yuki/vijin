@@ -397,16 +397,28 @@ z-index: 3;
 display: flex;
 flex-direction: column;
 align-items: center;
-gap: 4px;
+gap: 2px;
 width: var(--card-inner-w);
 }
+.card-name-row {
+position: relative;
+width: var(--card-inner-w);
+min-height: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
 .card-no {
-align-self: flex-start;
+position: absolute;
+left: 0;
+top: 50%;
+transform: translateY(-50%);
 font-size: 9px;
 font-weight: 600;
 line-height: 1.3;
 color: #52525b;
 letter-spacing: 0.02em;
+white-space: nowrap;
 }
 .card-name-wrap {
 width: var(--card-inner-w);
@@ -426,6 +438,7 @@ line-height: 1.25;
 color: #0f172a;
 min-width: 0;
 word-break: break-word;
+padding: 0 42px;
 }
 .card-job {
 font-size: 10px;
@@ -457,6 +470,10 @@ font-size: 0 !important;
 user-select: none;
 -webkit-user-drag: none;
 }
+.card-media.is-aiming {
+cursor: crosshair;
+touch-action: manipulation;
+}
 #stage .card-media br,
 #dex-modal .card-media br {
 display: none !important;
@@ -479,7 +496,7 @@ outline: none !important;
 vertical-align: top !important;
 box-shadow: none !important;
 }
-.scratch-canvas {
+.splat-canvas {
 pointer-events: none;
 }
 #stage .card-media .card-img-fallback:not([hidden]),
@@ -495,6 +512,41 @@ font-size: 11px;
 text-align: center;
 padding: 16px;
 line-height: 1.4;
+}
+.shot-hud {
+display: none;
+align-items: center;
+justify-content: center;
+gap: 10px;
+padding: 5px 14px;
+border-radius: 9999px;
+background: rgba(15, 23, 42, 0.88);
+border: 1px solid rgba(56, 189, 248, 0.45);
+font-size: 11px;
+font-weight: 800;
+color: #e0f2fe;
+letter-spacing: 0.04em;
+}
+.shot-hud.active {
+display: flex;
+}
+.shot-dots {
+display: flex;
+align-items: center;
+gap: 5px;
+}
+.shot-dot {
+width: 9px;
+height: 9px;
+border-radius: 9999px;
+background: #38bdf8;
+box-shadow: 0 0 6px #38bdf8;
+transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.shot-dot.used {
+background: rgba(148, 163, 184, 0.3);
+box-shadow: none;
+transform: scale(0.75);
 }
 .card-tags-wrap {
 position: relative;
@@ -908,26 +960,21 @@ white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
 }
-.dex-locked-mark {
-font-size: 16px;
-font-weight: 900;
-letter-spacing: 0.15em;
-color: #475569;
-}
 .dex-progress-box {
 display: flex;
 flex-direction: column;
 align-items: center;
-gap: 6px;
+justify-content: center;
+width: calc(var(--dex-w) - 6px);
 padding: 8px;
 }
 .dex-progress-bar {
 position: relative;
 width: calc(var(--dex-w) - 34px);
 max-width: 90px;
-height: 6px;
+height: 7px;
 border-radius: 9999px;
-background: rgba(148, 163, 184, 0.24);
+background: rgba(148, 163, 184, 0.26);
 overflow: hidden;
 }
 .dex-progress-fill {
@@ -1016,7 +1063,7 @@ to { transform: translateX(620px) rotate(24deg); opacity: 0.8; }
 }
 @keyframes ringPulse {
 from { transform: scale(0.5); opacity: 0.9; }
-to { transform: scale(1.75); opacity: 0; }
+to { transform: scale(1.85); opacity: 0; }
 }
 </style>
 <canvas id="fx-canvas"></canvas>
@@ -1066,13 +1113,15 @@ to { transform: scale(1.75); opacity: 0; }
 <div class="card-reveal-veil" id="card-reveal-veil"></div>
 <article class="card theme-N" id="card-el">
 <header class="card-header">
+<div class="card-name-row">
 <span class="card-no" id="card-no">No,1</span>
-<div class="card-name-wrap">
 <h2 class="card-name" id="card-name">NAME</h2>
+</div>
+<div class="card-name-wrap">
 <div class="card-job" id="card-job" hidden=""></div>
 </div>
 </header>
-<div class="card-media" id="card-media"><canvas class="scratch-canvas" id="card-scratch-canvas" hidden=""></canvas><img id="card-img" alt="card image" hidden=""><div class="card-img-fallback" id="card-img-fallback" hidden="">画像を読み込めませんでした</div></div>
+<div class="card-media" id="card-media"><canvas class="splat-canvas" id="card-splat-canvas" hidden=""></canvas><img id="card-img" alt="card image" hidden=""><div class="card-img-fallback" id="card-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
 <div class="card-tags-viewport" id="card-tags-viewport"></div>
 </div>
@@ -1082,6 +1131,10 @@ to { transform: scale(1.75); opacity: 0; }
 </footer>
 </article>
 </div>
+</div>
+<div class="shot-hud" id="shot-hud">
+<span id="shot-hud-label">タップして発射</span>
+<div class="shot-dots" id="shot-dots"></div>
 </div>
 <button type="button" class="open-btn" id="again-btn">もう一度開ける</button>
 </section>
@@ -1113,13 +1166,15 @@ to { transform: scale(1.75); opacity: 0; }
 <div class="modal-card-scaler" id="modal-card-scaler">
 <article class="card theme-N" id="modal-card-el">
 <header class="card-header">
+<div class="card-name-row">
 <span class="card-no" id="modal-no">No,1</span>
-<div class="card-name-wrap">
 <h2 class="card-name" id="modal-name">NAME</h2>
+</div>
+<div class="card-name-wrap">
 <div class="card-job" id="modal-job" hidden=""></div>
 </div>
 </header>
-<div class="card-media" id="modal-media"><canvas class="scratch-canvas" id="modal-scratch-canvas" hidden=""></canvas><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
+<div class="card-media" id="modal-media"><canvas class="splat-canvas" id="modal-splat-canvas" hidden=""></canvas><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
 <div class="card-tags-viewport" id="modal-tags-viewport"></div>
 </div>
@@ -1134,12 +1189,13 @@ to { transform: scale(1.75); opacity: 0; }
 <script>
 (() => {
 const DATA_URL = "data.html";
-const DEX_KEY = "pack_dex_owned_v1";
-const SCRATCH_KEY = "pack_dex_scratch_v1";
+const SPLAT_KEY = "pack_dex_splat_v1";
+const UNLOCKED_KEY = "pack_dex_unlocked_v1";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
-const RARITY_NEEDED = { N: 1, R: 3, SR: 5, SSR: 7, UR: 10 };
-const SCRATCH_COLS = 28;
-const SCRATCH_ROWS = 30;
+const SHOTS_PER_OPEN = 5;
+const UNLOCK_COVERAGE = 0.82;
+const AIM_SPEED_BY_RARITY = { N: 0.24, R: 0.34, SR: 0.48, SSR: 0.65, UR: 0.86 };
+const SPLAT_SCALE_BY_RARITY = { N: 0.135, R: 0.125, SR: 0.115, SSR: 0.105, UR: 0.095 };
 const DEX_PER_PAGE = 16;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
@@ -1150,8 +1206,8 @@ nameMap: {},
 nameOrder: [],
 cards: [],
 uniqueCards: [],
-counts: new Map(),
-scratchOpened: new Map(),
+splatMap: new Map(),
+unlockedSet: new Set(),
 allowDuplicate: false,
 dexFilter: "ALL",
 dexTags: [],
@@ -1159,7 +1215,8 @@ dexNames: [],
 dexDrawer: "none",
 dexPage: 1,
 view: "gacha",
-opening: false
+opening: false,
+aiming: false
 };
 const el = {
 canvas: document.getElementById("fx-canvas"),
@@ -1196,12 +1253,15 @@ cardNo: document.getElementById("card-no"),
 cardName: document.getElementById("card-name"),
 cardJob: document.getElementById("card-job"),
 cardMedia: document.getElementById("card-media"),
-cardScratchCanvas: document.getElementById("card-scratch-canvas"),
+cardSplatCanvas: document.getElementById("card-splat-canvas"),
 cardImg: document.getElementById("card-img"),
 cardImgFallback: document.getElementById("card-img-fallback"),
 cardTagsViewport: document.getElementById("card-tags-viewport"),
 cardDay: document.getElementById("card-day"),
 cardTitle: document.getElementById("card-title"),
+shotHud: document.getElementById("shot-hud"),
+shotHudLabel: document.getElementById("shot-hud-label"),
+shotDots: document.getElementById("shot-dots"),
 againBtn: document.getElementById("again-btn"),
 dexView: document.getElementById("dex-view"),
 dexSummary: document.getElementById("dex-summary"),
@@ -1222,7 +1282,7 @@ modalNo: document.getElementById("modal-no"),
 modalName: document.getElementById("modal-name"),
 modalJob: document.getElementById("modal-job"),
 modalMedia: document.getElementById("modal-media"),
-modalScratchCanvas: document.getElementById("modal-scratch-canvas"),
+modalSplatCanvas: document.getElementById("modal-splat-canvas"),
 modalImg: document.getElementById("modal-img"),
 modalImgFallback: document.getElementById("modal-img-fallback"),
 modalTagsViewport: document.getElementById("modal-tags-viewport"),
@@ -1231,127 +1291,85 @@ modalTitle: document.getElementById("modal-title"),
 dexModalClose: document.getElementById("dex-modal-close")
 };
 const ctx = el.canvas.getContext("2d", { alpha: true });
-const scratchCtx = el.cardScratchCanvas.getContext("2d", { alpha: true });
-const modalScratchCtx = el.modalScratchCanvas.getContext("2d", { alpha: true });
+const splatCtx = el.cardSplatCanvas.getContext("2d", { alpha: true });
+const modalSplatCtx = el.modalSplatCanvas.getContext("2d", { alpha: true });
 const maskCanvas = document.createElement("canvas");
 const maskCtx = maskCanvas.getContext("2d", { alpha: true });
+const coverCanvas = document.createElement("canvas");
+const coverCtx = coverCanvas.getContext("2d", { alpha: true, willReadFrequently: true });
+coverCanvas.width = 40;
+coverCanvas.height = 50;
 const foilCanvas = document.createElement("canvas");
 const foilCtx = foilCanvas.getContext("2d", { alpha: true });
 let particles = [];
 let animFrameId = null;
-let scratchAnimRafId = null;
+let aimRafId = null;
 let renderSeqToken = 0;
 let modalSeqToken = 0;
-let activeScratch = null;
+let activeAim = null;
 let cardScaleRatio = 1;
 let lockedCardViewportW = window.innerWidth;
 let lockedCardMaxH = Math.max(240, window.innerHeight - 120);
 let lockedModalViewportW = window.innerWidth;
 let lockedModalMaxH = Math.max(240, window.innerHeight - 70);
-function getNeededCount(rarity) {
-return RARITY_NEEDED[rarity] || 3;
-}
-function getCardCount(key) {
-return state.counts.get(key) || 0;
-}
 function isCardUnlocked(card) {
-return getCardCount(card.key) >= getNeededCount(card.rarity);
+return state.unlockedSet.has(card.key);
 }
-function loadOwned() {
-state.counts.clear();
+function getCardSplats(key) {
+const entry = state.splatMap.get(key);
+if (!entry || !Array.isArray(entry.splats)) return [];
+return entry.splats;
+}
+function getCardCoverage(key) {
+const entry = state.splatMap.get(key);
+if (!entry) return 0;
+return Number(entry.cov) || 0;
+}
+function loadSaveData() {
+state.unlockedSet.clear();
 try {
-const raw = localStorage.getItem(DEX_KEY);
+const raw = localStorage.getItem(UNLOCKED_KEY);
 if (raw) {
-const parsed = JSON.parse(raw);
-if (Array.isArray(parsed)) {
-parsed.forEach((k) => {
-if (typeof k === "string" && k) {
-state.counts.set(k, 1);
-}
-});
-} else if (parsed && typeof parsed === "object") {
-Object.keys(parsed).forEach((k) => {
-const n = Math.floor(Number(parsed[k]) || 0);
-if (n > 0) state.counts.set(k, n);
+const arr = JSON.parse(raw);
+if (Array.isArray(arr)) {
+arr.forEach((k) => {
+if (typeof k === "string" && k) state.unlockedSet.add(k);
 });
 }
 }
 } catch (e) {}
-state.scratchOpened.clear();
+state.splatMap.clear();
 try {
-const sRaw = localStorage.getItem(SCRATCH_KEY);
-if (sRaw) {
-const sParsed = JSON.parse(sRaw);
-if (sParsed && typeof sParsed === "object") {
-Object.keys(sParsed).forEach((k) => {
-if (Array.isArray(sParsed[k])) {
-const cleaned = [];
-sParsed[k].forEach((idx) => {
-const n = Math.floor(Number(idx));
-if (Number.isInteger(n) && n >= 0 && !cleaned.includes(n)) {
-cleaned.push(n);
-}
+const raw = localStorage.getItem(SPLAT_KEY);
+if (raw) {
+const obj = JSON.parse(raw);
+if (obj && typeof obj === "object") {
+Object.keys(obj).forEach((k) => {
+const val = obj[k];
+if (val && Array.isArray(val.splats)) {
+state.splatMap.set(k, {
+splats: val.splats,
+cov: Math.max(0, Math.min(1, Number(val.cov) || 0))
 });
-if (cleaned.length > 0) state.scratchOpened.set(k, cleaned);
 }
 });
 }
 }
 } catch (e) {}
 }
-function saveOwned() {
+function saveUnlocked() {
+try {
+localStorage.setItem(UNLOCKED_KEY, JSON.stringify(Array.from(state.unlockedSet)));
+} catch (e) {}
+}
+function saveSplats() {
 try {
 const obj = {};
-state.counts.forEach((v, k) => {
-if (v > 0) obj[k] = v;
+state.splatMap.forEach((v, k) => {
+if (v && v.splats && v.splats.length > 0) obj[k] = v;
 });
-localStorage.setItem(DEX_KEY, JSON.stringify(obj));
+localStorage.setItem(SPLAT_KEY, JSON.stringify(obj));
 } catch (e) {}
-}
-function saveScratchOpened() {
-try {
-const obj = {};
-state.scratchOpened.forEach((arr, k) => {
-if (arr && arr.length > 0) obj[k] = arr;
-});
-localStorage.setItem(SCRATCH_KEY, JSON.stringify(obj));
-} catch (e) {}
-}
-function ensureOpenedSteps(key, needed, count) {
-const target = Math.min(Math.max(0, count), needed);
-const raw = state.scratchOpened.get(key) || [];
-const valid = [];
-raw.forEach((idx) => {
-if (Number.isInteger(idx) && idx >= 0 && idx < needed && !valid.includes(idx)) {
-valid.push(idx);
-}
-});
-let changed = valid.length !== raw.length;
-if (valid.length > target) {
-valid.length = target;
-changed = true;
-}
-while (valid.length < target) {
-const remaining = [];
-for (let i = 0; i < needed; i += 1) {
-if (!valid.includes(i)) remaining.push(i);
-}
-if (remaining.length === 0) break;
-const pick = remaining[Math.floor(Math.random() * remaining.length)];
-valid.push(pick);
-changed = true;
-}
-state.scratchOpened.set(key, valid);
-if (changed) saveScratchOpened();
-return valid.slice();
-}
-function pickRandomNextStep(needed, openedSteps) {
-const remaining = [];
-for (let i = 0; i < needed; i += 1) {
-if (!openedSteps.includes(i)) remaining.push(i);
-}
-if (remaining.length === 0) return -1;
-return remaining[Math.floor(Math.random() * remaining.length)];
 }
 function resizeCanvas() {
 el.canvas.width = window.innerWidth;
@@ -1705,7 +1723,7 @@ showError(err && err.message ? err.message : "データの読み込みに失敗�
 }
 }
 function switchView(nextView) {
-if (state.opening) return;
+if (state.opening || state.aiming) return;
 state.view = nextView;
 if (nextView === "dex") {
 el.stage.classList.add("view-hidden");
@@ -1727,16 +1745,42 @@ const pool = state.allowDuplicate ? state.cards : state.cards.filter((c) => !isC
 if (pool.length === 0) return null;
 return pool[Math.floor(Math.random() * pool.length)];
 }
-function hashSeed(str) {
-let h = 2166136261;
-for (let i = 0; i < str.length; i += 1) {
-h ^= str.charCodeAt(i);
-h = Math.imul(h, 16777619);
+function buildFoilTexture(w, h) {
+foilCanvas.width = w;
+foilCanvas.height = h;
+const grad = foilCtx.createLinearGradient(0, 0, w, h);
+grad.addColorStop(0, "#1e293b");
+grad.addColorStop(0.25, "#334155");
+grad.addColorStop(0.5, "#475569");
+grad.addColorStop(0.75, "#334155");
+grad.addColorStop(1, "#0f172a");
+foilCtx.fillStyle = grad;
+foilCtx.fillRect(0, 0, w, h);
+foilCtx.strokeStyle = "rgba(226, 232, 240, 0.14)";
+foilCtx.lineWidth = 2;
+for (let x = -h; x < w + h; x += 16) {
+foilCtx.beginPath();
+foilCtx.moveTo(x, 0);
+foilCtx.lineTo(x + h, h);
+foilCtx.stroke();
 }
-return h >>> 0;
+foilCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
+for (let y = 18; y < h; y += 36) {
+for (let x = 18; x < w; x += 36) {
+foilCtx.beginPath();
+foilCtx.arc(x, y, 1.5, 0, Math.PI * 2);
+foilCtx.fill();
 }
-function makeRng(seedStr) {
-let s = hashSeed(seedStr) || 1;
+}
+}
+function createSplatData(nx, ny, rarity) {
+const baseScale = SPLAT_SCALE_BY_RARITY[rarity] || 0.115;
+const r = baseScale * (0.9 + Math.random() * 0.25);
+const seed = Math.floor(Math.random() * 999999) + 1;
+return { x: Number(nx.toFixed(4)), y: Number(ny.toFixed(4)), r: Number(r.toFixed(4)), s: seed };
+}
+function makeSplatRng(seed) {
+let s = seed || 1;
 return () => {
 s ^= s << 13;
 s ^= s >>> 17;
@@ -1744,139 +1788,125 @@ s ^= s << 5;
 return (s >>> 0) * Math.pow(4294967296, -1);
 };
 }
-function buildScratchPlan(key, needed) {
-const rng = makeRng(key + "|" + String(needed));
-const theta = rng() * Math.PI * 2;
-const vx = Math.cos(theta);
-const vy = Math.sin(theta);
-const px = -vy;
-const py = vx;
-const waveFreq = 0.35 + rng() * 0.25;
-const waveAmp = 1.5 + rng() * 2.0;
-const bandCount = 3 + Math.floor(rng() * 3);
-const coords = [];
-let minP = 1000000000;
-let maxP = -1000000000;
-for (let r = 0; r < SCRATCH_ROWS; r += 1) {
-for (let c = 0; c < SCRATCH_COLS; c += 1) {
-const along = c * vx + r * vy;
-const perp = c * px + r * py;
-const wPerp = perp + Math.sin(along * waveFreq) * waveAmp;
-if (wPerp < minP) minP = wPerp;
-if (wPerp > maxP) maxP = wPerp;
-coords.push({
-r,
-c,
-along,
-wPerp,
-jx: (rng() - 0.5) * 0.32,
-jy: (rng() - 0.5) * 0.32,
-jr: 0.78 + rng() * 0.18,
-sortAlong: 0,
-band: 0
-});
+function drawGooeySplatPath(c, splat, w, h, animScale) {
+const rng = makeSplatRng(splat.s);
+const cx = splat.x * w;
+const cy = splat.y * h;
+const baseR = splat.r * Math.min(w, h) * (animScale || 1);
+const lobeCount = 12;
+const pts = [];
+for (let i = 0; i < lobeCount; i += 1) {
+const a = (i * Math.PI * 2) * Math.pow(lobeCount, -1);
+const rad = baseR * (0.68 + rng() * 0.62);
+pts.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad });
+}
+c.beginPath();
+const last = pts[lobeCount - 1];
+const first = pts[0];
+c.moveTo((last.x + first.x) * 0.5, (last.y + first.y) * 0.5);
+for (let i = 0; i < lobeCount; i += 1) {
+const p = pts[i];
+const n = pts[(i + 1) * Math.pow(lobeCount, -1) >= 1 ? 0 : i + 1];
+const mx = (p.x + n.x) * 0.5;
+const my = (p.y + n.y) * 0.5;
+c.quadraticCurveTo(p.x, p.y, mx, my);
+}
+c.closePath();
+c.fill();
+const dripCount = 3 + Math.floor(rng() * 3);
+for (let d = 0; d < dripCount; d += 1) {
+const dx = cx + (rng() - 0.5) * baseR * 1.15;
+const startY = cy + baseR * 0.3;
+const len = baseR * (0.65 + rng() * 1.35);
+const thickness = baseR * (0.14 + rng() * 0.14);
+c.beginPath();
+c.moveTo(dx - thickness * 0.7, startY);
+c.lineTo(dx + thickness * 0.7, startY);
+c.lineTo(dx + thickness * 0.45, startY + len);
+c.lineTo(dx - thickness * 0.45, startY + len);
+c.closePath();
+c.fill();
+c.beginPath();
+c.arc(dx, startY + len, thickness * 0.72, 0, Math.PI * 2);
+c.fill();
+}
+const dropCount = 7 + Math.floor(rng() * 6);
+for (let i = 0; i < dropCount; i += 1) {
+const a = rng() * Math.PI * 2;
+const dist = baseR * (1.05 + rng() * 0.92);
+const dr = baseR * (0.09 + rng() * 0.22);
+const px = cx + Math.cos(a) * dist;
+const py = cy + Math.sin(a) * dist;
+c.beginPath();
+c.ellipse(px, py, dr * 1.1, dr * 0.9, a, 0, Math.PI * 2);
+c.fill();
 }
 }
-const spanP = (maxP - minP) + 0.001;
-for (let i = 0; i < coords.length; i += 1) {
-const item = coords[i];
-const normP = (item.wPerp - minP) * Math.pow(spanP, -1);
-let band = Math.floor(normP * bandCount);
-if (band < 0) band = 0;
-if (band >= bandCount) band = bandCount - 1;
-const dirAlong = (band & 1) === 0 ? item.along : -item.along;
-item.band = band;
-item.sortAlong = dirAlong + (rng() - 0.5) * 1.1;
+function calcSplatCoverage(splats, aspectRatio) {
+const cw = 40;
+const ch = Math.max(20, Math.min(64, Math.round(cw * (aspectRatio || 1.25))));
+if (coverCanvas.width !== cw || coverCanvas.height !== ch) {
+coverCanvas.width = cw;
+coverCanvas.height = ch;
 }
-coords.sort((a, b) => {
-if (a.band !== b.band) return a.band - b.band;
-return a.sortAlong - b.sortAlong;
-});
-const total = SCRATCH_COLS * SCRATCH_ROWS;
-let rem = total;
-let offset = 0;
-const strokes = [];
-for (let s = 0; s < needed; s += 1) {
-const stepsLeft = needed - s;
-const take = Math.floor((rem + stepsLeft - 1) * Math.pow(stepsLeft, -1));
-strokes.push(coords.slice(offset, offset + take));
-offset += take;
-rem -= take;
+coverCtx.clearRect(0, 0, cw, ch);
+coverCtx.fillStyle = "#000000";
+for (let i = 0; i < splats.length; i += 1) {
+drawGooeySplatPath(coverCtx, splats[i], cw, ch, 1);
 }
-return strokes;
+const data = coverCtx.getImageData(0, 0, cw, ch).data;
+let covered = 0;
+const total = cw * ch;
+for (let i = 3; i < data.length; i += 4) {
+if (data[i] > 120) covered += 1;
 }
-function getCardScratchPlan(card, needed) {
-if (!card._scratchPlans) card._scratchPlans = {};
-if (!card._scratchPlans[needed]) {
-card._scratchPlans[needed] = buildScratchPlan(card.key, needed);
+return covered * Math.pow(total, -1);
 }
-return card._scratchPlans[needed];
+function drawReticle(c, rx, ry, w, h, timeSec, pulse) {
+const scale = Math.min(w, h);
+const outerR = Math.max(18, scale * 0.085) * (1 + (pulse || 0) * 0.14);
+const innerR = outerR * 0.52;
+const tick = outerR * 0.42;
+c.save();
+c.translate(rx, ry);
+c.shadowColor = "rgba(0, 0, 0, 0.75)";
+c.shadowBlur = 6;
+c.strokeStyle = "#38bdf8";
+c.lineWidth = Math.max(2, outerR * 0.09);
+c.beginPath();
+c.arc(0, 0, outerR, 0, Math.PI * 2);
+c.stroke();
+c.rotate(timeSec * 1.8);
+c.strokeStyle = "#ffffff";
+c.lineWidth = Math.max(1.8, outerR * 0.075);
+for (let i = 0; i < 4; i += 1) {
+c.rotate(Math.PI * 0.5);
+c.beginPath();
+c.moveTo(innerR, 0);
+c.lineTo(outerR + tick, 0);
+c.stroke();
 }
-function buildFoilTexture(w, h) {
-foilCanvas.width = w;
-foilCanvas.height = h;
-const grad = foilCtx.createLinearGradient(0, 0, w, h);
-grad.addColorStop(0, "#1e293b");
-grad.addColorStop(0.25, "#475569");
-grad.addColorStop(0.5, "#64748b");
-grad.addColorStop(0.75, "#334155");
-grad.addColorStop(1, "#0f172a");
-foilCtx.fillStyle = grad;
-foilCtx.fillRect(0, 0, w, h);
-foilCtx.strokeStyle = "rgba(226, 232, 240, 0.14)";
-foilCtx.lineWidth = 2;
-for (let x = -h; x < w + h; x += 14) {
-foilCtx.beginPath();
-foilCtx.moveTo(x, 0);
-foilCtx.lineTo(x + h, h);
-foilCtx.stroke();
+c.rotate(-timeSec * 1.8);
+c.fillStyle = "#ef4444";
+c.beginPath();
+c.arc(0, 0, Math.max(3, outerR * 0.16), 0, Math.PI * 2);
+c.fill();
+c.restore();
 }
-foilCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
-for (let y = 16; y < h; y += 36) {
-for (let x = 16; x < w; x += 36) {
-foilCtx.beginPath();
-foilCtx.arc(x, y, 1.4, 0, Math.PI * 2);
-foilCtx.fill();
-}
-}
-}
-function drawMaskCell(cell, cellW, cellH) {
-const cx = (cell.c + 0.5 + cell.jx) * cellW;
-const cy = (cell.r + 0.5 + cell.jy) * cellH;
-const rx = cellW * cell.jr;
-const ry = cellH * cell.jr;
-maskCtx.beginPath();
-maskCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-maskCtx.fill();
-return { cx, cy };
-}
-function renderScratchFrameTo(targetCanvas, targetCtx, loaderImg, plan, openedSteps, partialStepIdx, partialCount) {
+function renderSplatFrameTo(targetCanvas, targetCtx, loaderImg, splats, latestIdx, latestScale, reticle) {
 const w = targetCanvas.width;
 const h = targetCanvas.height;
-if (w <= 0 || h <= 0) return null;
+if (w <= 0 || h <= 0) return;
 if (maskCanvas.width !== w || maskCanvas.height !== h) {
 maskCanvas.width = w;
 maskCanvas.height = h;
 buildFoilTexture(w, h);
 }
-const cellW = w * Math.pow(SCRATCH_COLS, -1);
-const cellH = h * Math.pow(SCRATCH_ROWS, -1);
 maskCtx.clearRect(0, 0, w, h);
 maskCtx.fillStyle = "#000000";
-for (let k = 0; k < openedSteps.length; k += 1) {
-const st = plan[openedSteps[k]];
-if (!st) continue;
-for (let i = 0; i < st.length; i += 1) {
-drawMaskCell(st[i], cellW, cellH);
-}
-}
-let tip = null;
-if (partialStepIdx >= 0 && partialStepIdx < plan.length && partialCount > 0) {
-const st = plan[partialStepIdx];
-const limit = Math.min(partialCount, st.length);
-for (let i = 0; i < limit; i += 1) {
-tip = drawMaskCell(st[i], cellW, cellH);
-}
+for (let i = 0; i < splats.length; i += 1) {
+const sc = i === latestIdx ? (latestScale || 1) : 1;
+drawGooeySplatPath(maskCtx, splats[i], w, h, sc);
 }
 targetCtx.clearRect(0, 0, w, h);
 targetCtx.globalCompositeOperation = "source-over";
@@ -1885,44 +1915,45 @@ targetCtx.globalCompositeOperation = "source-in";
 targetCtx.drawImage(loaderImg, 0, 0, w, h);
 targetCtx.globalCompositeOperation = "destination-over";
 targetCtx.save();
-targetCtx.shadowColor = "rgba(2, 6, 23, 0.9)";
-targetCtx.shadowBlur = 7;
+targetCtx.shadowColor = "rgba(2, 6, 23, 0.92)";
+targetCtx.shadowBlur = 9;
 targetCtx.drawImage(maskCanvas, 0, 0);
 targetCtx.restore();
 targetCtx.drawImage(foilCanvas, 0, 0);
 targetCtx.globalCompositeOperation = "source-over";
-if (tip) {
+if (splats.length > 0) {
 targetCtx.save();
-const glow = targetCtx.createRadialGradient(tip.cx, tip.cy, 2, tip.cx, tip.cy, 18);
-glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-glow.addColorStop(0.5, "rgba(125, 211, 252, 0.5)");
-glow.addColorStop(1, "rgba(125, 211, 252, 0)");
-targetCtx.fillStyle = glow;
-targetCtx.beginPath();
-targetCtx.arc(tip.cx, tip.cy, 18, 0, Math.PI * 2);
-targetCtx.fill();
+targetCtx.strokeStyle = "rgba(224, 242, 254, 0.25)";
+targetCtx.lineWidth = 2;
+targetCtx.globalCompositeOperation = "source-atop";
 targetCtx.restore();
 }
-return tip;
+if (reticle) {
+drawReticle(targetCtx, reticle.x * w, reticle.y * h, w, h, reticle.t, reticle.pulse);
 }
-function spawnFoilDust(cxCanvas, cyCanvas) {
-const rect = el.cardScratchCanvas.getBoundingClientRect();
+}
+function spawnSplashParticles(nx, ny, rarity) {
+const rect = el.cardSplatCanvas.getBoundingClientRect();
 if (rect.width <= 0 || rect.height <= 0) return;
-const sx = rect.left + (cxCanvas * Math.pow(el.cardScratchCanvas.width, -1)) * rect.width;
-const sy = rect.top + (cyCanvas * Math.pow(el.cardScratchCanvas.height, -1)) * rect.height;
-const colors = ["#e2e8f0", "#cbd5e1", "#7dd3fc", "#fef08a"];
-for (let i = 0; i < 3; i += 1) {
+const sx = rect.left + nx * rect.width;
+const sy = rect.top + ny * rect.height;
+const colors = rarity === "UR"
+? ["#ffffff", "#ff7eb3", "#7afcff", "#ffd86f"]
+: rarity === "SSR"
+? ["#ffffff", "#fef08a", "#ffd700"]
+: ["#e0f2fe", "#7dd3fc", "#38bdf8", "#ffffff"];
+for (let i = 0; i < 16; i += 1) {
 const angle = Math.random() * Math.PI * 2;
-const speed = 1.2 + Math.random() * 3.2;
+const speed = 2.0 + Math.random() * 5.8;
 particles.push({
-kind: "dot",
+kind: i > 10 ? "diamond" : "dot",
 x: sx,
 y: sy,
 vx: Math.cos(angle) * speed,
-vy: Math.sin(angle) * speed - 0.6,
-size: 1.8 + Math.random() * 2.2,
-life: 0.9,
-decay: 0.032 + Math.random() * 0.02,
+vy: Math.sin(angle) * speed - 1.2,
+size: 2.2 + Math.random() * 3.0,
+life: 0.95,
+decay: 0.028 + Math.random() * 0.02,
 color: colors[Math.floor(Math.random() * colors.length)]
 });
 }
@@ -1930,45 +1961,118 @@ if (!animFrameId) {
 animFrameId = requestAnimationFrame(tickParticles);
 }
 }
-function animateScratchStep(prevOpened, stepIdx, durationMs) {
+function updateShotHud(shotsLeft) {
+if (!state.aiming) {
+el.shotHud.classList.remove("active");
+return;
+}
+el.shotHud.classList.add("active");
+el.shotHudLabel.textContent = "タップで発射 (残 " + shotsLeft + ")";
+const frag = document.createDocumentFragment();
+for (let i = 0; i < SHOTS_PER_OPEN; i += 1) {
+const dot = document.createElement("span");
+dot.className = i < shotsLeft ? "shot-dot" : "shot-dot used";
+frag.appendChild(dot);
+}
+el.shotDots.replaceChildren(frag);
+}
+function stopAimLoop() {
+if (aimRafId) {
+cancelAnimationFrame(aimRafId);
+aimRafId = null;
+}
+state.aiming = false;
+el.cardMedia.classList.remove("is-aiming");
+el.shotHud.classList.remove("active");
+}
+function runAimSession(card, loaderImg, initialSplats) {
 return new Promise((resolve) => {
-if (!activeScratch || !activeScratch.loaded || activeScratch.failed) {
-resolve();
+stopAimLoop();
+const splats = initialSplats.slice();
+const speedBase = AIM_SPEED_BY_RARITY[card.rarity] || 0.3;
+let rx = 0.2 + Math.random() * 0.6;
+let ry = 0.2 + Math.random() * 0.6;
+let tx = 0.12 + Math.random() * 0.76;
+let ty = 0.12 + Math.random() * 0.76;
+let shotsLeft = SHOTS_PER_OPEN;
+let lastTime = performance.now();
+let latestIdx = -1;
+let latestAt = 0;
+let unlockedNow = false;
+let finishing = false;
+state.aiming = true;
+el.cardMedia.classList.add("is-aiming");
+updateShotHud(shotsLeft);
+function pickTarget() {
+tx = 0.1 + Math.random() * 0.8;
+ty = 0.1 + Math.random() * 0.8;
+}
+function saveProgressAndCheck() {
+const aspect = el.cardSplatCanvas.height * Math.pow(Math.max(1, el.cardSplatCanvas.width), -1);
+const cov = calcSplatCoverage(splats, aspect);
+state.splatMap.set(card.key, { splats: splats.slice(), cov });
+saveSplats();
+return cov;
+}
+function finishSession() {
+if (finishing) return;
+finishing = true;
+el.cardMedia.removeEventListener("pointerdown", onFire);
+stopAimLoop();
+resolve({ splats, unlockedNow });
+}
+function onFire(e) {
+if (!state.aiming || finishing || shotsLeft <= 0) return;
+e.preventDefault();
+e.stopPropagation();
+const splat = createSplatData(rx, ry, card.rarity);
+splats.push(splat);
+latestIdx = splats.length - 1;
+latestAt = performance.now();
+shotsLeft -= 1;
+spawnSplashParticles(rx, ry, card.rarity);
+updateShotHud(shotsLeft);
+const cov = saveProgressAndCheck();
+if (cov >= UNLOCK_COVERAGE) {
+unlockedNow = true;
+state.unlockedSet.add(card.key);
+saveUnlocked();
+setTimeout(finishSession, 240);
 return;
 }
-const { loaderImg, plan } = activeScratch;
-if (stepIdx < 0 || stepIdx >= plan.length) {
-resolve();
-return;
+if (shotsLeft <= 0) {
+setTimeout(finishSession, 280);
 }
-const stroke = plan[stepIdx];
-const totalCells = stroke.length;
-const startTime = performance.now();
-let lastCount = 0;
-function frame(now) {
-if (!activeScratch) {
-scratchAnimRafId = null;
-resolve();
-return;
 }
-const t = Math.min(1, (now - startTime) * Math.pow(durationMs, -1));
-const eased = 1 - Math.pow(1 - t, 2);
-const count = Math.max(1, Math.min(totalCells, Math.round(eased * totalCells)));
-const tip = renderScratchFrameTo(el.cardScratchCanvas, scratchCtx, loaderImg, plan, prevOpened, stepIdx, count);
-if (tip && count > lastCount) {
-spawnFoilDust(tip.cx, tip.cy);
-lastCount = count;
-}
-if (t < 1) {
-scratchAnimRafId = requestAnimationFrame(frame);
+el.cardMedia.addEventListener("pointerdown", onFire);
+activeAim = { cancel: finishSession };
+function loop(now) {
+if (!state.aiming) return;
+const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) * 0.001));
+lastTime = now;
+const dx = tx - rx;
+const dy = ty - ry;
+const dist = Math.hypot(dx, dy);
+if (dist < 0.05) {
+pickTarget();
 } else {
-const nextOpened = prevOpened.concat([stepIdx]);
-renderScratchFrameTo(el.cardScratchCanvas, scratchCtx, loaderImg, plan, nextOpened, -1, 0);
-scratchAnimRafId = null;
-resolve();
+const step = speedBase * dt;
+const ratio = Math.min(1, step * Math.pow(dist, -1));
+rx += dx * ratio;
+ry += dy * ratio;
+}
+let latestScale = 1;
+if (latestIdx >= 0) {
+const elap = (now - latestAt) * 0.001;
+if (elap < 0.18) {
+latestScale = 0.4 + 0.68 * Math.sin(Math.min(1, elap * 5.6) * Math.PI * 0.5);
 }
 }
-scratchAnimRafId = requestAnimationFrame(frame);
+const reticle = shotsLeft > 0 ? { x: rx, y: ry, t: now * 0.001, pulse: Math.sin(now * 0.01) } : null;
+renderSplatFrameTo(el.cardSplatCanvas, splatCtx, loaderImg, splats, latestIdx, latestScale, reticle);
+aimRafId = requestAnimationFrame(loop);
+}
+aimRafId = requestAnimationFrame(loop);
 });
 }
 function drawStar(c, x, y, r) {
@@ -2000,21 +2104,21 @@ SR: ["#d1fae5", "#6ee7b7", "#34d399", "#7fffd4"],
 SSR: ["#ffffff", "#fef08a", "#ffd700", "#f59e0b"],
 UR: ["#ffffff", "#ff7eb3", "#ffd86f", "#7afcff", "#b28dff", "#93c5fd"]
 };
-const counts = { R: 18, SR: 34, SSR: 58, UR: 88 };
+const counts = { R: 24, SR: 46, SSR: 78, UR: 120 };
 const colors = palettes[rarity];
 if (!colors) return;
-const total = Math.round((counts[rarity] || 18) * (waveBoost || 1));
+const total = Math.round((counts[rarity] || 20) * (waveBoost || 1));
 for (let i = 0; i < total; i += 1) {
 const angle = Math.random() * Math.PI * 2;
-const maxSpd = rarity === "UR" ? 11.5 : rarity === "SSR" ? 9.5 : rarity === "SR" ? 7.2 : 5.2;
-const speed = 2 + Math.random() * maxSpd;
+const maxSpd = rarity === "UR" ? 13.0 : rarity === "SSR" ? 10.5 : rarity === "SR" ? 8.2 : 5.6;
+const speed = 2.2 + Math.random() * maxSpd;
 let kind = "dot";
 if (rarity === "R") {
-kind = i > total * 0.55 ? "diamond" : "dot";
+kind = i > total * 0.5 ? "diamond" : "dot";
 } else if (rarity === "SR") {
-kind = i > total * 0.45 ? "star" : "diamond";
+kind = i > total * 0.4 ? "star" : "diamond";
 } else if (rarity === "SSR") {
-kind = i > total * 0.3 ? "star" : "streak";
+kind = i > total * 0.25 ? "star" : "streak";
 } else if (rarity === "UR") {
 const pick = Math.random();
 kind = pick < 0.45 ? "star" : pick < 0.78 ? "streak" : "diamond";
@@ -2024,10 +2128,10 @@ kind,
 x: cx,
 y: cy,
 vx: Math.cos(angle) * speed,
-vy: Math.sin(angle) * speed - (rarity === "SSR" || rarity === "UR" ? 1.4 : 0.7),
-size: (rarity === "UR" ? 3.2 : rarity === "SSR" ? 3.0 : 2.6) + Math.random() * 3.4,
+vy: Math.sin(angle) * speed - (rarity === "SSR" || rarity === "UR" ? 1.6 : 0.8),
+size: (rarity === "UR" ? 3.5 : rarity === "SSR" ? 3.2 : 2.6) + Math.random() * 3.6,
 life: 1,
-decay: (rarity === "UR" ? 0.011 : rarity === "SSR" ? 0.013 : 0.017) + Math.random() * 0.012,
+decay: (rarity === "UR" ? 0.008 : rarity === "SSR" ? 0.01 : rarity === "SR" ? 0.014 : 0.018) + Math.random() * 0.009,
 color: colors[Math.floor(Math.random() * colors.length)]
 });
 }
@@ -2042,8 +2146,8 @@ for (let i = 0; i < particles.length; i += 1) {
 const p = particles[i];
 p.x += p.vx;
 p.y += p.vy;
-p.vy += p.kind === "streak" ? 0.08 : 0.11;
-p.vx *= 0.982;
+p.vy += p.kind === "streak" ? 0.07 : 0.11;
+p.vx *= 0.984;
 p.life -= p.decay;
 if (p.life > 0) {
 next.push(p);
@@ -2055,10 +2159,10 @@ drawStar(ctx, p.x, p.y, p.size);
 } else if (p.kind === "diamond") {
 drawDiamond(ctx, p.x, p.y, p.size);
 } else if (p.kind === "streak") {
-ctx.lineWidth = Math.max(1.5, p.size * 0.55);
+ctx.lineWidth = Math.max(1.6, p.size * 0.55);
 ctx.beginPath();
 ctx.moveTo(p.x, p.y);
-ctx.lineTo(p.x - p.vx * 3.4, p.y - p.vy * 3.4);
+ctx.lineTo(p.x - p.vx * 3.6, p.y - p.vy * 3.6);
 ctx.stroke();
 } else {
 ctx.beginPath();
@@ -2096,12 +2200,12 @@ if (rarity === "N") return;
 if (rarity === "R") {
 el.auraRings[0].style.border = "3px solid #7dd3fc";
 void el.auraRings[0].offsetWidth;
-el.auraRings[0].style.animation = "ringPulse 0.72s ease-out forwards";
-el.fxFlash.style.background = "radial-gradient(circle, rgba(186, 230, 253, 0.55), transparent 680px)";
+el.auraRings[0].style.animation = "ringPulse 0.85s ease-out forwards";
+el.fxFlash.style.background = "radial-gradient(circle, rgba(186, 230, 253, 0.58), transparent 680px)";
 el.fxFlash.animate([
-{ opacity: 0.7, offset: 0 },
+{ opacity: 0.72, offset: 0 },
 { opacity: 0, offset: 1 }
-], { duration: 360, easing: "ease-out" });
+], { duration: 480, easing: "ease-out" });
 spawnParticles("R", cx, cy, 1);
 return;
 }
@@ -2109,22 +2213,23 @@ if (rarity === "SR") {
 el.auraRings[0].style.border = "4px solid #34d399";
 el.auraRings[1].style.border = "3px solid #a7f3d0";
 void el.auraRings[0].offsetWidth;
-el.auraRings[0].style.animation = "ringPulse 0.78s ease-out forwards";
+el.auraRings[0].style.animation = "ringPulse 0.9s ease-out forwards";
 setTimeout(() => {
-el.auraRings[1].style.animation = "ringPulse 0.88s ease-out forwards";
-}, 140);
-el.fxPillar.style.background = "linear-gradient(180deg, rgba(167, 243, 208, 0.1), rgba(52, 211, 153, 0.45), rgba(167, 243, 208, 0.08))";
+el.auraRings[1].style.animation = "ringPulse 1.05s ease-out forwards";
+}, 160);
+el.fxPillar.style.background = "linear-gradient(180deg, rgba(167, 243, 208, 0.12), rgba(52, 211, 153, 0.52), rgba(167, 243, 208, 0.1))";
 el.fxPillar.animate([
 { opacity: 0, offset: 0 },
-{ opacity: 0.85, offset: 0.25 },
+{ opacity: 0.9, offset: 0.25 },
 { opacity: 0, offset: 1 }
-], { duration: 680, easing: "ease-out" });
-el.fxFlash.style.background = "radial-gradient(circle, rgba(167, 243, 208, 0.65), rgba(52, 211, 153, 0.2) 480px, transparent 860px)";
+], { duration: 920, easing: "ease-out" });
+el.fxFlash.style.background = "radial-gradient(circle, rgba(167, 243, 208, 0.7), rgba(52, 211, 153, 0.24) 480px, transparent 860px)";
 el.fxFlash.animate([
-{ opacity: 0.82, offset: 0 },
+{ opacity: 0.88, offset: 0 },
 { opacity: 0, offset: 1 }
-], { duration: 480, easing: "ease-out" });
+], { duration: 640, easing: "ease-out" });
 spawnParticles("SR", cx, cy, 1);
+setTimeout(() => spawnParticles("SR", cx, cy, 0.45), 220);
 return;
 }
 if (rarity === "SSR") {
@@ -2133,30 +2238,39 @@ ssrBorders.forEach((b, idx) => {
 el.auraRings[idx].style.border = b;
 void el.auraRings[idx].offsetWidth;
 setTimeout(() => {
-el.auraRings[idx].style.animation = "ringPulse 0.92s ease-out forwards";
-}, idx * 130);
+el.auraRings[idx].style.animation = "ringPulse 1.15s ease-out forwards";
+}, idx * 150);
 });
-el.fxRays.style.background = "repeating-conic-gradient(from 0deg, rgba(254, 240, 138, 0.38) 0deg 10deg, transparent 10deg 26deg)";
+el.fxRays.style.background = "repeating-conic-gradient(from 0deg, rgba(254, 240, 138, 0.44) 0deg 10deg, transparent 10deg 26deg)";
 el.fxRays.animate([
 { opacity: 0, offset: 0 },
-{ opacity: 0.9, offset: 0.18 },
-{ opacity: 0.55, offset: 0.6 },
+{ opacity: 0.95, offset: 0.16 },
+{ opacity: 0.6, offset: 0.62 },
 { opacity: 0, offset: 1 }
-], { duration: 1200, easing: "ease-out" });
-el.fxPillar.style.background = "linear-gradient(180deg, rgba(254, 240, 138, 0.16), rgba(255, 215, 0, 0.6), rgba(245, 158, 11, 0.12))";
+], { duration: 1550, easing: "ease-out" });
+el.fxPillar.style.background = "linear-gradient(180deg, rgba(254, 240, 138, 0.18), rgba(255, 215, 0, 0.66), rgba(245, 158, 11, 0.14))";
 el.fxPillar.animate([
 { opacity: 0, offset: 0 },
-{ opacity: 0.95, offset: 0.2 },
+{ opacity: 1, offset: 0.2 },
+{ opacity: 0, offset: 1 }
+], { duration: 1280, easing: "ease-out" });
+el.fxFlash.style.background = "radial-gradient(circle, rgba(255, 255, 255, 0.94), rgba(254, 240, 138, 0.62) 440px, transparent 940px)";
+el.fxFlash.animate([
+{ opacity: 0.95, offset: 0 },
+{ opacity: 0.28, offset: 0.32 },
+{ opacity: 0.52, offset: 0.48 },
 { opacity: 0, offset: 1 }
 ], { duration: 920, easing: "ease-out" });
-el.fxFlash.style.background = "radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(254, 240, 138, 0.55) 420px, transparent 920px)";
-el.fxFlash.animate([
-{ opacity: 0.92, offset: 0 },
-{ opacity: 0.25, offset: 0.35 },
-{ opacity: 0, offset: 1 }
-], { duration: 640, easing: "ease-out" });
+el.stage.animate([
+{ transform: "translate(0px, 0px)", offset: 0 },
+{ transform: "translate(-4px, 2px)", offset: 0.2 },
+{ transform: "translate(4px, -2px)", offset: 0.4 },
+{ transform: "translate(-2px, 1px)", offset: 0.7 },
+{ transform: "translate(0px, 0px)", offset: 1 }
+], { duration: 360, easing: "ease-out" });
 spawnParticles("SSR", cx, cy, 1);
-setTimeout(() => spawnParticles("SSR", cx, cy, 0.55), 240);
+setTimeout(() => spawnParticles("SSR", cx, cy, 0.6), 280);
+setTimeout(() => spawnParticles("SSR", cx, cy, 0.4), 560);
 return;
 }
 if (rarity === "UR") {
@@ -2165,40 +2279,45 @@ urBorders.forEach((b, idx) => {
 el.auraRings[idx].style.border = b;
 void el.auraRings[idx].offsetWidth;
 setTimeout(() => {
-el.auraRings[idx].style.animation = "ringPulse 1.05s ease-out forwards";
-}, idx * 120);
+el.auraRings[idx].style.animation = "ringPulse 1.35s ease-out forwards";
+}, idx * 140);
 });
-el.fxRays.style.background = "repeating-conic-gradient(from 0deg, rgba(255, 126, 179, 0.36) 0deg 8deg, transparent 8deg 18deg, rgba(122, 252, 255, 0.36) 18deg 26deg, transparent 26deg 36deg, rgba(255, 216, 111, 0.38) 36deg 44deg, transparent 44deg 54deg)";
+el.fxRays.style.background = "repeating-conic-gradient(from 0deg, rgba(255, 126, 179, 0.4) 0deg 8deg, transparent 8deg 18deg, rgba(122, 252, 255, 0.4) 18deg 26deg, transparent 26deg 36deg, rgba(255, 216, 111, 0.42) 36deg 44deg, transparent 44deg 54deg)";
 el.fxRays.animate([
 { opacity: 0, offset: 0 },
 { opacity: 1, offset: 0.14 },
-{ opacity: 0.72, offset: 0.65 },
+{ opacity: 0.82, offset: 0.68 },
 { opacity: 0, offset: 1 }
-], { duration: 1550, easing: "ease-out" });
-el.fxPillar.style.background = "linear-gradient(180deg, rgba(255, 126, 179, 0.2), rgba(122, 252, 255, 0.55), rgba(255, 216, 111, 0.45), rgba(178, 141, 255, 0.2))";
+], { duration: 2100, easing: "ease-out" });
+el.fxPillar.style.background = "linear-gradient(180deg, rgba(255, 126, 179, 0.24), rgba(122, 252, 255, 0.62), rgba(255, 216, 111, 0.52), rgba(178, 141, 255, 0.24))";
 el.fxPillar.animate([
 { opacity: 0, offset: 0 },
 { opacity: 1, offset: 0.18 },
+{ opacity: 0.72, offset: 0.6 },
 { opacity: 0, offset: 1 }
-], { duration: 1180, easing: "ease-out" });
-el.fxFlash.style.background = "radial-gradient(circle, rgba(255, 255, 255, 0.96), rgba(255, 126, 179, 0.45) 360px, rgba(122, 252, 255, 0.35) 680px, transparent 1020px)";
+], { duration: 1650, easing: "ease-out" });
+el.fxFlash.style.background = "radial-gradient(circle, rgba(255, 255, 255, 0.98), rgba(255, 126, 179, 0.5) 380px, rgba(122, 252, 255, 0.42) 700px, transparent 1060px)";
 el.fxFlash.animate([
 { opacity: 1, offset: 0 },
-{ opacity: 0.4, offset: 0.28 },
-{ opacity: 0.7, offset: 0.44 },
+{ opacity: 0.36, offset: 0.26 },
+{ opacity: 0.78, offset: 0.44 },
+{ opacity: 0.25, offset: 0.62 },
+{ opacity: 0.55, offset: 0.74 },
 { opacity: 0, offset: 1 }
-], { duration: 860, easing: "ease-out" });
+], { duration: 1250, easing: "ease-out" });
 el.stage.animate([
 { transform: "translate(0px, 0px)", offset: 0 },
-{ transform: "translate(-5px, 3px)", offset: 0.18 },
-{ transform: "translate(5px, -3px)", offset: 0.36 },
-{ transform: "translate(-3px, 2px)", offset: 0.56 },
-{ transform: "translate(3px, -1px)", offset: 0.76 },
+{ transform: "translate(-6px, 3px)", offset: 0.15 },
+{ transform: "translate(6px, -4px)", offset: 0.32 },
+{ transform: "translate(-5px, 3px)", offset: 0.48 },
+{ transform: "translate(4px, -2px)", offset: 0.66 },
+{ transform: "translate(-2px, 1px)", offset: 0.84 },
 { transform: "translate(0px, 0px)", offset: 1 }
-], { duration: 380, easing: "ease-out" });
+], { duration: 520, easing: "ease-out" });
 spawnParticles("UR", cx, cy, 1);
-setTimeout(() => spawnParticles("UR", cx, cy, 0.65), 220);
-setTimeout(() => spawnParticles("UR", cx, cy, 0.45), 480);
+setTimeout(() => spawnParticles("UR", cx, cy, 0.7), 260);
+setTimeout(() => spawnParticles("UR", cx, cy, 0.55), 540);
+setTimeout(() => spawnParticles("UR", cx, cy, 0.4), 840);
 }
 }
 function adjustCardScale() {
@@ -2353,11 +2472,9 @@ finish();
 }
 });
 }
-function renderGachaCard(card, prevCount, nextCount, needed, prevOpened) {
+function prepareLockedGachaCard(card, initialSplats) {
 renderSeqToken += 1;
 const token = renderSeqToken;
-activeScratch = null;
-const wasUnlocked = prevCount >= needed;
 const gachaTargets = {
 cardEl: el.cardEl,
 no: el.cardNo,
@@ -2367,18 +2484,8 @@ img: el.cardImg,
 imgFallback: el.cardImgFallback,
 tagsViewport: el.cardTagsViewport,
 day: el.cardDay,
-title: el.cardTitle,
-onImgReady: () => {
-if (el.cardScene.classList.contains("active")) {
-adjustCardScale();
-}
-}
+title: el.cardTitle
 };
-if (wasUnlocked) {
-el.cardMedia.classList.remove("is-locked");
-el.cardScratchCanvas.hidden = true;
-return fillCardView(card, gachaTargets, true);
-}
 applyCardTextData(card, gachaTargets, false);
 el.cardMedia.classList.add("is-locked");
 el.cardImgFallback.hidden = true;
@@ -2386,58 +2493,44 @@ el.cardImg.onload = null;
 el.cardImg.onerror = null;
 el.cardImg.removeAttribute("src");
 el.cardImg.hidden = true;
-el.cardScratchCanvas.width = 322;
-el.cardScratchCanvas.height = 240;
-el.cardScratchCanvas.hidden = false;
-const plan = getCardScratchPlan(card, needed);
+el.cardSplatCanvas.width = 322;
+el.cardSplatCanvas.height = 240;
+el.cardSplatCanvas.hidden = false;
 const loaderImg = new Image();
 loaderImg.decoding = "async";
 loaderImg.referrerPolicy = "no-referrer";
-const scratchObj = {
-card,
-needed,
-prevCount,
-nextCount,
-plan,
-loaderImg,
-loaded: false,
-failed: false
-};
-activeScratch = scratchObj;
 return new Promise((resolve) => {
 let settled = false;
-const finish = () => {
+const finish = (ok) => {
 if (settled) return;
 settled = true;
 if (token === renderSeqToken && el.cardScene.classList.contains("active")) {
 adjustCardScale();
 }
-resolve();
+resolve(ok ? loaderImg : null);
 };
 loaderImg.onload = () => {
 if (token !== renderSeqToken) {
-finish();
+finish(false);
 return;
 }
 const natW = loaderImg.naturalWidth || 322;
 const natH = loaderImg.naturalHeight || 240;
 const cw = Math.min(natW, 640);
 const ch = Math.max(1, Math.round(cw * natH * Math.pow(natW, -1)));
-el.cardScratchCanvas.width = cw;
-el.cardScratchCanvas.height = ch;
-scratchObj.loaded = true;
-renderScratchFrameTo(el.cardScratchCanvas, scratchCtx, loaderImg, plan, prevOpened, -1, 0);
-finish();
+el.cardSplatCanvas.width = cw;
+el.cardSplatCanvas.height = ch;
+renderSplatFrameTo(el.cardSplatCanvas, splatCtx, loaderImg, initialSplats, -1, 1, null);
+finish(true);
 };
 loaderImg.onerror = () => {
 if (token !== renderSeqToken) {
-finish();
+finish(false);
 return;
 }
-scratchObj.failed = true;
-el.cardScratchCanvas.hidden = true;
+el.cardSplatCanvas.hidden = true;
 el.cardImgFallback.hidden = false;
-finish();
+finish(false);
 };
 loaderImg.src = card.imgSrc;
 if (loaderImg.complete && loaderImg.naturalWidth > 0) {
@@ -2467,7 +2560,7 @@ let settled = false;
 const finish = (ok) => {
 if (settled) return;
 settled = true;
-el.cardScratchCanvas.hidden = true;
+el.cardSplatCanvas.hidden = true;
 el.cardImg.hidden = !ok;
 el.cardImgFallback.hidden = ok;
 if (el.cardScene.classList.contains("active")) {
@@ -2485,9 +2578,7 @@ finish(true);
 });
 }
 function openDexModal(card) {
-const count = getCardCount(card.key);
-const needed = getNeededCount(card.rarity);
-const unlocked = count >= needed;
+const unlocked = isCardUnlocked(card);
 modalSeqToken += 1;
 const token = modalSeqToken;
 lockedModalViewportW = window.innerWidth;
@@ -2508,10 +2599,10 @@ onImgReady: adjustModalScale
 };
 if (unlocked) {
 el.modalMedia.classList.remove("is-locked");
-el.modalScratchCanvas.hidden = true;
+el.modalSplatCanvas.hidden = true;
 fillCardView(card, modalTargets, true);
 } else {
-const openedSteps = ensureOpenedSteps(card.key, needed, count);
+const splats = getCardSplats(card.key);
 applyCardTextData(card, modalTargets, false);
 el.modalMedia.classList.add("is-locked");
 el.modalImgFallback.hidden = true;
@@ -2519,10 +2610,9 @@ el.modalImg.onload = null;
 el.modalImg.onerror = null;
 el.modalImg.removeAttribute("src");
 el.modalImg.hidden = true;
-el.modalScratchCanvas.width = 322;
-el.modalScratchCanvas.height = 240;
-el.modalScratchCanvas.hidden = false;
-const plan = getCardScratchPlan(card, needed);
+el.modalSplatCanvas.width = 322;
+el.modalSplatCanvas.height = 240;
+el.modalSplatCanvas.hidden = false;
 const loaderImg = new Image();
 loaderImg.decoding = "async";
 loaderImg.referrerPolicy = "no-referrer";
@@ -2532,14 +2622,14 @@ const natW = loaderImg.naturalWidth || 322;
 const natH = loaderImg.naturalHeight || 240;
 const cw = Math.min(natW, 640);
 const ch = Math.max(1, Math.round(cw * natH * Math.pow(natW, -1)));
-el.modalScratchCanvas.width = cw;
-el.modalScratchCanvas.height = ch;
-renderScratchFrameTo(el.modalScratchCanvas, modalScratchCtx, loaderImg, plan, openedSteps, -1, 0);
+el.modalSplatCanvas.width = cw;
+el.modalSplatCanvas.height = ch;
+renderSplatFrameTo(el.modalSplatCanvas, modalSplatCtx, loaderImg, splats, -1, 1, null);
 adjustModalScale();
 };
 loaderImg.onerror = () => {
 if (token !== modalSeqToken) return;
-el.modalScratchCanvas.hidden = true;
+el.modalSplatCanvas.hidden = true;
 el.modalImgFallback.hidden = false;
 adjustModalScale();
 };
@@ -2552,9 +2642,9 @@ el.dexModal.classList.add("open");
 setTimeout(adjustModalScale, 20);
 }
 function clearCardAnims() {
-if (scratchAnimRafId) {
-cancelAnimationFrame(scratchAnimRafId);
-scratchAnimRafId = null;
+stopAimLoop();
+if (activeAim) {
+activeAim = null;
 }
 el.cardEl.getAnimations().forEach((a) => a.cancel());
 el.stage.getAnimations().forEach((a) => a.cancel());
@@ -2726,9 +2816,8 @@ const startIdx = (state.dexPage - 1) * DEX_PER_PAGE;
 const pageCards = filteredCards.slice(startIdx, startIdx + DEX_PER_PAGE);
 const galFrag = document.createDocumentFragment();
 pageCards.forEach((card) => {
-const count = getCardCount(card.key);
-const needed = getNeededCount(card.rarity);
-const unlocked = count >= needed;
+const unlocked = isCardUnlocked(card);
+const cov = getCardCoverage(card.key);
 const item = document.createElement("div");
 if (unlocked) {
 item.className = "dex-card theme-" + card.rarity;
@@ -2756,16 +2845,12 @@ thumbWrap.appendChild(img);
 } else {
 const progBox = document.createElement("div");
 progBox.className = "dex-progress-box";
-const lockMark = document.createElement("div");
-lockMark.className = "dex-locked-mark";
-lockMark.textContent = "???";
 const progBar = document.createElement("div");
 progBar.className = "dex-progress-bar";
 const progFill = document.createElement("div");
 progFill.className = "dex-progress-fill";
-progFill.style.transform = "scaleX(" + Math.min(1, count * Math.pow(needed, -1)).toFixed(3) + ")";
+progFill.style.transform = "scaleX(" + Math.min(1, cov * Math.pow(UNLOCK_COVERAGE, -1)).toFixed(3) + ")";
 progBar.appendChild(progFill);
-progBox.appendChild(lockMark);
 progBox.appendChild(progBar);
 thumbWrap.appendChild(progBox);
 }
@@ -2777,7 +2862,7 @@ capMeta.className = "dex-cap-meta";
 capMeta.textContent = "No," + card.no;
 const capName = document.createElement("div");
 capName.className = "dex-cap-name";
-capName.textContent = unlocked ? card.displayName : "未解放";
+capName.textContent = unlocked ? card.displayName : "???";
 cap.appendChild(capMeta);
 cap.appendChild(capName);
 item.appendChild(thumbWrap);
@@ -2897,7 +2982,7 @@ frag.appendChild(nextBtn);
 el.dexPager.replaceChildren(frag);
 }
 async function openPackSequence() {
-if (state.opening || state.cards.length === 0) return;
+if (state.opening || state.aiming || state.cards.length === 0) return;
 const card = pickRandomCard();
 if (!card) {
 alert("全て獲得しました。");
@@ -2906,17 +2991,31 @@ return;
 state.opening = true;
 el.openBtn.disabled = true;
 el.againBtn.disabled = true;
-const prevCount = getCardCount(card.key);
-const needed = getNeededCount(card.rarity);
-const nextCount = prevCount + 1;
-const wasUnlocked = prevCount >= needed;
-const nowUnlocked = nextCount >= needed;
-const justUnlocked = !wasUnlocked && nowUnlocked;
-const prevOpened = wasUnlocked ? [] : ensureOpenedSteps(card.key, needed, prevCount);
-const nextStepIdx = wasUnlocked ? -1 : pickRandomNextStep(needed, prevOpened);
+const wasUnlocked = isCardUnlocked(card);
+const initialSplats = wasUnlocked ? [] : getCardSplats(card.key);
 clearCardAnims();
 el.cardScene.classList.remove("active");
-const imgPromise = renderGachaCard(card, prevCount, nextCount, needed, prevOpened);
+let imgPromise;
+if (wasUnlocked) {
+el.cardMedia.classList.remove("is-locked");
+el.cardSplatCanvas.hidden = true;
+imgPromise = fillCardView(card, {
+cardEl: el.cardEl,
+no: el.cardNo,
+name: el.cardName,
+job: el.cardJob,
+img: el.cardImg,
+imgFallback: el.cardImgFallback,
+tagsViewport: el.cardTagsViewport,
+day: el.cardDay,
+title: el.cardTitle,
+onImgReady: () => {
+if (el.cardScene.classList.contains("active")) adjustCardScale();
+}
+}, true);
+} else {
+imgPromise = prepareLockedGachaCard(card, initialSplats);
+}
 el.packWrap.classList.remove("hidden");
 el.packTop.style.transform = "";
 el.packTop.style.opacity = "1";
@@ -2925,23 +3024,22 @@ el.packBottom.style.opacity = "1";
 el.packSpill.style.opacity = "0";
 el.tearBeam.style.opacity = "0";
 el.tearBeam.style.transform = "scaleX(0)";
+if (card.rarity !== "N") {
 const spillColors = {
-N: "#e2e8f0",
 R: "#7dd3fc",
 SR: "#34d399",
 SSR: "#ffd700",
 UR: "linear-gradient(90deg, #ff7eb3, #ffd86f, #7afcff, #b28dff)"
 };
 const beamGlows = {
-N: "0 0 14px #fff, 0 0 28px #cbd5e1",
 R: "0 0 18px #fff, 0 0 38px #38bdf8",
-SR: "0 0 22px #fff, 0 0 46px #34d399",
-SSR: "0 0 26px #fff, 0 0 58px #ffd700",
-UR: "0 0 30px #fff, 0 0 64px #ff7eb3"
+SR: "0 0 24px #fff, 0 0 48px #34d399",
+SSR: "0 0 28px #fff, 0 0 60px #ffd700",
+UR: "0 0 34px #fff, 0 0 70px #ff7eb3"
 };
 el.packSpill.style.background = spillColors[card.rarity];
 el.tearBeam.style.boxShadow = beamGlows[card.rarity];
-const shakeDur = card.rarity === "UR" ? 820 : card.rarity === "SSR" ? 740 : card.rarity === "SR" ? 660 : 580;
+const shakeDur = card.rarity === "UR" ? 980 : card.rarity === "SSR" ? 840 : card.rarity === "SR" ? 700 : 520;
 await el.packBody.animate([
 { transform: "translate(0px, 0px)", offset: 0 },
 { transform: "translate(-5px, 2px)", offset: 0.18 },
@@ -2955,21 +3053,22 @@ el.tearBeam.animate([
 { opacity: 1, transform: "scaleX(0)", offset: 0 },
 { opacity: 1, transform: "scaleX(1)", offset: 0.65 },
 { opacity: 0, transform: "scaleX(1)", offset: 1 }
-], { duration: 360, easing: "ease-out", fill: "forwards" });
+], { duration: 400, easing: "ease-out", fill: "forwards" });
 el.packSpill.animate([
 { opacity: 0, transform: "scaleY(0.5)", offset: 0 },
 { opacity: 0.95, transform: "scaleY(1.6)", offset: 0.58 },
 { opacity: 0, transform: "scaleY(2.1)", offset: 1 }
-], { duration: 520, easing: "ease-out" });
-await wait(card.rarity === "UR" ? 260 : card.rarity === "SSR" ? 220 : 180);
+], { duration: 580, easing: "ease-out" });
+await wait(card.rarity === "UR" ? 360 : card.rarity === "SSR" ? 280 : card.rarity === "SR" ? 220 : 160);
+}
 const topAnim = el.packTop.animate([
 { transform: "translateY(0px)", opacity: 1 },
 { transform: "translateY(-130px)", opacity: 0 }
-], { duration: 340, easing: "ease-out", fill: "forwards" });
+], { duration: card.rarity === "N" ? 220 : 360, easing: "ease-out", fill: "forwards" });
 const botAnim = el.packBottom.animate([
 { transform: "translateY(0px)", opacity: 1 },
 { transform: "translateY(76px)", opacity: 0 }
-], { duration: 340, easing: "ease-in", fill: "forwards" });
+], { duration: card.rarity === "N" ? 220 : 360, easing: "ease-in", fill: "forwards" });
 await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(2500)])]);
 lockedCardViewportW = window.innerWidth;
 lockedCardMaxH = Math.max(240, window.innerHeight - 120);
@@ -2979,51 +3078,51 @@ adjustCardScale();
 const rect = el.stage.getBoundingClientRect();
 const cx = rect.left + rect.width * 0.5;
 const cy = rect.top + rect.height * 0.45;
+if (card.rarity !== "N") {
 playRarityStageFx(card.rarity, cx, cy);
 const veilColors = {
-N: "rgba(255, 255, 255, 0.55)",
 R: "rgba(186, 230, 253, 0.85)",
-SR: "rgba(167, 243, 208, 0.9)",
+SR: "rgba(167, 243, 208, 0.92)",
 SSR: "rgba(254, 240, 138, 0.95)",
-UR: "linear-gradient(135deg, rgba(255, 126, 179, 0.92), rgba(255, 216, 111, 0.92), rgba(122, 252, 255, 0.92), rgba(178, 141, 255, 0.92))"
+UR: "linear-gradient(135deg, rgba(255, 126, 179, 0.94), rgba(255, 216, 111, 0.94), rgba(122, 252, 255, 0.94), rgba(178, 141, 255, 0.94))"
 };
 el.cardRevealVeil.style.background = veilColors[card.rarity];
+const veilDur = card.rarity === "UR" ? 1150 : card.rarity === "SSR" ? 860 : card.rarity === "SR" ? 640 : 480;
 el.cardRevealVeil.animate([
-{ opacity: card.rarity === "N" ? 0.5 : 0.95, offset: 0 },
+{ opacity: 0.95, offset: 0 },
 { opacity: 0, offset: 1 }
-], { duration: card.rarity === "UR" ? 760 : card.rarity === "SSR" ? 640 : 480, easing: "ease-out" });
+], { duration: veilDur, easing: "ease-out" });
 const fadeAnim = el.cardEl.animate([
 { opacity: 0.08 },
 { opacity: 1 }
-], { duration: card.rarity === "N" ? 260 : 380, easing: "ease-out", fill: "forwards" });
+], { duration: card.rarity === "UR" ? 560 : 400, easing: "ease-out", fill: "forwards" });
 await fadeAnim.finished;
 el.cardEl.style.opacity = "1";
 fadeAnim.cancel();
-state.counts.set(card.key, nextCount);
-saveOwned();
-if (!wasUnlocked) {
-const nextOpened = nextStepIdx >= 0 ? prevOpened.concat([nextStepIdx]) : prevOpened;
-state.scratchOpened.set(card.key, nextOpened);
-saveScratchOpened();
-await imgPromise;
-adjustCardScale();
-if (nextStepIdx >= 0) {
-await animateScratchStep(prevOpened, nextStepIdx, 540);
+} else {
+el.cardEl.style.opacity = "1";
 }
-if (justUnlocked) {
+if (!wasUnlocked) {
+const loaderImg = await imgPromise;
+adjustCardScale();
+state.opening = false;
+if (loaderImg) {
+const result = await runAimSession(card, loaderImg, initialSplats);
+if (result && result.unlockedNow) {
 playRarityStageFx(card.rarity === "N" ? "SR" : card.rarity, cx, cy);
 await revealUnlockedCardImage(card);
 }
 }
-updateDexUI();
+} else {
 state.opening = false;
+}
+updateDexUI();
 el.openBtn.disabled = false;
 el.againBtn.disabled = false;
 }
 function resetToPack() {
-if (state.opening) return;
+if (state.opening || state.aiming) return;
 renderSeqToken += 1;
-activeScratch = null;
 clearCardAnims();
 cardScaleRatio = 1;
 el.cardScaler.style.height = "auto";
@@ -3031,7 +3130,7 @@ el.cardHolder.style.transform = "scale(1)";
 el.cardEl.style.opacity = "1";
 el.cardScene.classList.remove("active");
 el.cardMedia.classList.remove("is-locked");
-el.cardScratchCanvas.hidden = true;
+el.cardSplatCanvas.hidden = true;
 el.cardImg.removeAttribute("src");
 el.cardImg.hidden = true;
 el.cardImgFallback.hidden = true;
@@ -3045,24 +3144,16 @@ el.tearBeam.style.opacity = "0";
 el.tearBeam.style.transform = "scaleX(0)";
 }
 el.cardMedia.addEventListener("contextmenu", (e) => {
-if (el.cardMedia.classList.contains("is-locked")) {
-e.preventDefault();
-}
+if (el.cardMedia.classList.contains("is-locked")) e.preventDefault();
 });
 el.cardMedia.addEventListener("dragstart", (e) => {
-if (el.cardMedia.classList.contains("is-locked")) {
-e.preventDefault();
-}
+if (el.cardMedia.classList.contains("is-locked")) e.preventDefault();
 });
 el.modalMedia.addEventListener("contextmenu", (e) => {
-if (el.modalMedia.classList.contains("is-locked")) {
-e.preventDefault();
-}
+if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
 el.modalMedia.addEventListener("dragstart", (e) => {
-if (el.modalMedia.classList.contains("is-locked")) {
-e.preventDefault();
-}
+if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
 el.dexNameDrawerBtn.addEventListener("click", () => {
 state.dexDrawer = state.dexDrawer === "name" ? "none" : "name";
@@ -3080,12 +3171,12 @@ el.dupBtn.textContent = state.allowDuplicate ? "重複: ON" : "重複: OFF";
 el.dupBtn.classList.toggle("active", state.allowDuplicate);
 });
 el.resetBtn.addEventListener("click", () => {
-if (state.opening) return;
+if (state.opening || state.aiming) return;
 if (window.confirm("獲得済みのデータをリセットしますか？")) {
-state.counts.clear();
-state.scratchOpened.clear();
-saveOwned();
-saveScratchOpened();
+state.splatMap.clear();
+state.unlockedSet.clear();
+saveSplats();
+saveUnlocked();
 state.dexTags = [];
 state.dexNames = [];
 state.dexPage = 1;
@@ -3112,7 +3203,7 @@ el.againBtn.addEventListener("click", () => {
 resetToPack();
 openPackSequence();
 });
-loadOwned();
+loadSaveData();
 updateDexUI();
 loadAllData();
 })();
