@@ -1,6 +1,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Card Pack Gacha</title>
+<title>VIJIN Puzzle</title>
 <style>
 :root {
 --card-w: min(350px, 88vw);
@@ -25,7 +25,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 overflow-x: hidden;
-padding: 10px 10px 12px;
+padding: 12px 10px 18px;
 }
 [hidden] {
 display: none !important;
@@ -34,14 +34,14 @@ display: none !important;
 position: fixed;
 inset: 0;
 pointer-events: none;
-z-index: 45;
+z-index: 85;
 }
 .fx-flash {
 position: fixed;
 inset: 0;
 pointer-events: none;
 opacity: 0;
-z-index: 42;
+z-index: 80;
 will-change: opacity;
 }
 .fx-rays {
@@ -52,7 +52,7 @@ width: 1100px;
 height: 1100px;
 pointer-events: none;
 opacity: 0;
-z-index: 3;
+z-index: 62;
 will-change: opacity;
 -webkit-mask-image: radial-gradient(circle, #000 40px, rgba(0, 0, 0, 0.55) 260px, transparent 540px);
 mask-image: radial-gradient(circle, #000 40px, rgba(0, 0, 0, 0.55) 260px, transparent 540px);
@@ -68,43 +68,20 @@ width: min(360px, 86vw);
 pointer-events: none;
 opacity: 0;
 filter: blur(22px);
-z-index: 4;
+z-index: 63;
 will-change: opacity;
 }
-.topbar {
-width: min(920px, 94vw);
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 8px;
-margin-bottom: 6px;
-z-index: 20;
-}
-.nav-group {
-display: flex;
-align-items: center;
-gap: 6px;
-flex-wrap: wrap;
-}
-.nav-btn {
-appearance: none;
-border: 1px solid rgba(148, 163, 184, 0.35);
-background: rgba(15, 23, 42, 0.85);
-color: #e2e8f0;
-font-size: 11px;
-font-weight: 800;
-padding: 7px 14px;
+.aura-ring {
+position: fixed;
+inset: 0;
+margin: auto;
+width: min(360px, 88vw);
+height: min(360px, 88vw);
 border-radius: 9999px;
-cursor: pointer;
-transition: transform 0.15s ease, background 0.15s ease;
-}
-.nav-btn:hover {
-transform: translateY(-1px);
-}
-.nav-btn.active {
-background: linear-gradient(135deg, #e0f2fe, #38bdf8);
-border-color: #38bdf8;
-color: #090d16;
+pointer-events: none;
+opacity: 0;
+will-change: transform, opacity;
+z-index: 65;
 }
 .status-banner {
 display: none;
@@ -136,238 +113,6 @@ font-weight: 800;
 background: #f87171;
 color: #090d16;
 cursor: pointer;
-}
-.view-hidden {
-display: none !important;
-}
-.stage {
-position: relative;
-width: min(460px, 94vw);
-min-height: calc(100vh - 68px);
-min-height: calc(100svh - 68px);
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-z-index: 10;
-}
-.aura-ring {
-position: absolute;
-inset: 0;
-margin: auto;
-width: min(360px, 88vw);
-height: min(360px, 88vw);
-border-radius: 9999px;
-pointer-events: none;
-opacity: 0;
-will-change: transform, opacity;
-z-index: 1;
-}
-.pack-wrap {
-position: relative;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 24px;
-width: 100vw;
-max-width: min(440px, 94vw);
-padding: 6px 0 8px;
-z-index: 5;
-}
-.pack-wrap.hidden {
-display: none;
-}
-.pack-body {
-position: relative;
-width: min(320px, 84vw);
-height: clamp(410px, 68svh, 580px);
-cursor: pointer;
-will-change: transform;
-transition: transform 0.2s ease;
-filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
-user-select: none;
-z-index: 5;
-}
-.pack-body:hover {
-transform: translateY(-4px);
-}
-.pack-top,
-.pack-bottom {
-position: absolute;
-left: 0;
-right: 0;
-overflow: hidden;
-background: linear-gradient(135deg, #1e293b 0px, #334155 110px, #0f172a 230px, #475569 340px);
-border: 1px solid rgba(255, 255, 255, 0.24);
-border-radius: 2px;
-will-change: transform, opacity;
-}
-.pack-top {
-top: 0;
-height: 70px;
-border-top: none;
-border-bottom: 2px dashed rgba(255, 255, 255, 0.45);
-z-index: 3;
--webkit-mask-image: conic-gradient(from 135deg at 7.5px 0px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
--webkit-mask-position: 0px 0px, 0px 7px;
--webkit-mask-size: 15px 8px, 460px 70px;
--webkit-mask-repeat: repeat-x, no-repeat;
-mask-image: conic-gradient(from 135deg at 7.5px 0px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
-mask-position: 0px 0px, 0px 7px;
-mask-size: 15px 8px, 460px 70px;
-mask-repeat: repeat-x, no-repeat;
-}
-.pack-bottom {
-top: 70px;
-bottom: 0;
-border-top: none;
-border-bottom: none;
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-padding: 20px;
-z-index: 2;
--webkit-mask-image: conic-gradient(from 315deg at 7.5px 8px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
--webkit-mask-position: 0px bottom, 0px 0px;
--webkit-mask-size: 15px 8px, 460px 510px;
--webkit-mask-repeat: repeat-x, no-repeat;
-mask-image: conic-gradient(from 315deg at 7.5px 8px, #000 0deg 90deg, transparent 90deg), linear-gradient(#000, #000);
-mask-position: 0px bottom, 0px 0px;
-mask-size: 15px 8px, 460px 510px;
-mask-repeat: repeat-x, no-repeat;
-}
-.pack-crimp-top,
-.pack-crimp-bot {
-position: absolute;
-left: 0;
-right: 0;
-height: 18px;
-background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.2) 0px, rgba(255, 255, 255, 0.2) 4px, rgba(0, 0, 0, 0.35) 4px, rgba(0, 0, 0, 0.35) 8px);
-}
-.pack-crimp-top {
-top: 0;
-}
-.pack-crimp-bot {
-bottom: 0;
-}
-.pack-foil {
-position: absolute;
-inset: 0;
-background: linear-gradient(115deg, transparent 20px, rgba(56, 189, 248, 0.14) 115px, rgba(255, 255, 255, 0.26) 165px, rgba(168, 85, 247, 0.16) 220px, transparent 300px);
-pointer-events: none;
-}
-.pack-spill {
-position: absolute;
-top: -20px;
-left: 10px;
-right: 10px;
-height: 90px;
-border-radius: 9999px;
-opacity: 0;
-filter: blur(16px);
-will-change: transform, opacity;
-pointer-events: none;
-z-index: 4;
-}
-.pack-emblem {
-position: relative;
-width: 164px;
-height: 164px;
-border-radius: 9999px;
-border: 2px solid rgba(226, 232, 240, 0.5);
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0px, rgba(15, 23, 42, 0.92) 84px);
-box-shadow: 0 0 24px rgba(56, 189, 248, 0.32), inset 0 0 18px rgba(255, 255, 255, 0.16);
-text-align: center;
-z-index: 2;
-}
-.pack-emblem-title {
-font-size: 18px;
-font-weight: 900;
-letter-spacing: 0.14em;
-color: #f8fafc;
-}
-.pack-emblem-sub {
-margin-top: 6px;
-font-size: 9px;
-letter-spacing: 0.22em;
-color: #7dd3fc;
-}
-.pack-label {
-margin-top: 24px;
-font-size: 10px;
-letter-spacing: 0.18em;
-color: #cbd5e1;
-opacity: 0.85;
-}
-.tear-beam {
-position: absolute;
-top: 68px;
-left: -20px;
-right: -20px;
-height: 6px;
-border-radius: 9999px;
-background: #ffffff;
-box-shadow: 0 0 18px #fff, 0 0 36px #38bdf8;
-transform: scaleX(0);
-transform-origin: left center;
-opacity: 0;
-will-change: transform, opacity;
-z-index: 8;
-pointer-events: none;
-}
-.open-btn {
-position: relative;
-z-index: 12;
-appearance: none;
-border: 1px solid rgba(255, 255, 255, 0.55);
-padding: 12px 32px;
-border-radius: 9999px;
-font-size: 14px;
-font-weight: 800;
-letter-spacing: 0.12em;
-color: #090d16;
-background: linear-gradient(135deg, #e0f2fe, #38bdf8, #818cf8);
-box-shadow: 0 4px 16px rgba(56, 189, 248, 0.42);
-cursor: pointer;
-transition: transform 0.15s ease, opacity 0.2s ease;
-}
-.open-btn:hover:not(:disabled) {
-transform: translateY(-2px);
-}
-.open-btn:disabled {
-opacity: 0.55;
-cursor: not-allowed;
-}
-.card-scene {
-display: none;
-align-self: stretch;
-flex-direction: column;
-align-items: center;
-gap: 10px;
-z-index: 6;
-}
-.card-scene.active {
-display: flex;
-}
-.card-scaler {
-align-self: stretch;
-display: flex;
-justify-content: center;
-align-items: flex-start;
-will-change: height;
-}
-.card-holder {
-position: relative;
-width: var(--card-w);
-flex: 0 0 auto;
-margin: 0 auto;
-transform-origin: top center;
 }
 .card-reveal-veil {
 position: absolute;
@@ -451,7 +196,6 @@ color: #334155;
 min-width: 0;
 word-break: break-word;
 }
-#stage .card-media,
 #dex-modal .card-media {
 position: relative;
 z-index: 3;
@@ -472,17 +216,15 @@ font-size: 0 !important;
 user-select: none;
 -webkit-user-drag: none;
 }
-.card-media.is-aiming {
-cursor: none;
-touch-action: none;
+.card-media.is-puzzle {
+cursor: pointer;
+touch-action: manipulation;
+background: #0f172a !important;
 }
-#stage .card-media br,
 #dex-modal .card-media br {
 display: none !important;
 }
-#stage .card-media img:not([hidden]),
 #dex-modal .card-media img:not([hidden]),
-#stage .card-media canvas:not([hidden]),
 #dex-modal .card-media canvas:not([hidden]) {
 display: block !important;
 width: calc(var(--card-inner-w) - 4px) !important;
@@ -498,15 +240,6 @@ outline: none !important;
 vertical-align: top !important;
 box-shadow: none !important;
 }
-#stage .card-media.has-fixed-h img:not([hidden]),
-#stage .card-media.has-fixed-h canvas:not([hidden]) {
-height: 100% !important;
-object-fit: fill;
-}
-.splat-canvas {
-pointer-events: none;
-}
-#stage .card-media .card-img-fallback:not([hidden]),
 #dex-modal .card-media .card-img-fallback:not([hidden]) {
 display: flex !important;
 width: calc(var(--card-inner-w) - 4px);
@@ -792,6 +525,23 @@ padding: 3px 9px;
 border-radius: 9999px;
 cursor: pointer;
 }
+.dex-reset-btn {
+appearance: none;
+margin-left: auto;
+border: 1px solid rgba(248, 113, 113, 0.48);
+background: rgba(127, 29, 29, 0.38);
+color: #fecaca;
+font-size: 10px;
+font-weight: 800;
+padding: 4px 11px;
+border-radius: 9999px;
+cursor: pointer;
+transition: background 0.15s ease, transform 0.15s ease;
+}
+.dex-reset-btn:hover {
+background: rgba(220, 38, 38, 0.55);
+transform: translateY(-1px);
+}
 .dex-tag-drawer {
 display: none;
 flex-direction: column;
@@ -937,6 +687,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
+gap: 6px;
 width: calc(var(--dex-w) - 6px);
 padding: 8px;
 }
@@ -954,6 +705,12 @@ position: absolute;
 inset: 0;
 background: linear-gradient(90deg, #38bdf8, #818cf8);
 transform-origin: left center;
+}
+.dex-progress-label {
+font-size: 9px;
+font-weight: 800;
+color: #94a3b8;
+letter-spacing: 0.04em;
 }
 .dex-pager {
 display: flex;
@@ -1012,11 +769,37 @@ display: flex;
 justify-content: center;
 align-items: flex-start;
 will-change: height;
+z-index: 70;
 }
-#modal-card-el {
+.modal-card-holder {
+position: relative;
+width: var(--card-w);
 flex: 0 0 auto;
 margin: 0 auto;
 transform-origin: top center;
+}
+.modal-puzzle-bar {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+flex-wrap: wrap;
+z-index: 72;
+}
+.puzzle-status-pill {
+font-size: 11px;
+font-weight: 800;
+color: #e0f2fe;
+background: rgba(15, 23, 42, 0.92);
+border: 1px solid rgba(56, 189, 248, 0.45);
+padding: 6px 14px;
+border-radius: 9999px;
+letter-spacing: 0.03em;
+}
+.puzzle-status-pill.is-done {
+color: #090d16;
+background: linear-gradient(135deg, #fde68a, #38bdf8);
+border-color: #ffffff;
 }
 .dex-modal-close {
 appearance: none;
@@ -1042,76 +825,19 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="fx-flash" id="fx-flash"></div>
 <div class="fx-rays" id="fx-rays"></div>
 <div class="fx-pillar" id="fx-pillar"></div>
-<header class="topbar">
-<div class="nav-group">
-<button type="button" class="nav-btn active" id="nav-gacha">パック開封</button>
-<button type="button" class="nav-btn" id="nav-dex">図鑑</button>
-<button type="button" class="nav-btn" id="dup-btn">重複: OFF</button>
-<button type="button" class="nav-btn" id="reset-btn">リセット</button>
-</div>
-</header>
-<div class="status-banner" id="status-banner">
-<div id="status-text"></div>
-<button type="button" class="retry-btn" id="retry-btn">再読込する</button>
-</div>
-<main class="stage" id="stage">
 <div class="aura-ring" id="aura-ring-1"></div>
 <div class="aura-ring" id="aura-ring-2"></div>
 <div class="aura-ring" id="aura-ring-3"></div>
 <div class="aura-ring" id="aura-ring-4"></div>
-<section class="pack-wrap" id="pack-wrap">
-<div class="pack-body" id="pack-body" role="button" tabindex="0" aria-label="パック開封">
-<div class="pack-top" id="pack-top">
-<div class="pack-crimp-top"></div>
-<div class="pack-foil"></div>
+<div class="status-banner" id="status-banner">
+<div id="status-text"></div>
+<button type="button" class="retry-btn" id="retry-btn">再読込する</button>
 </div>
-<div class="pack-bottom" id="pack-bottom">
-<div class="pack-spill" id="pack-spill"></div>
-<div class="pack-foil"></div>
-<div class="pack-emblem">
-<div class="pack-emblem-title">VIJIN</div>
-<div class="pack-emblem-sub">SPECIAL EDITION</div>
-</div>
-<div class="pack-label">TOUCH TO OPEN</div>
-<div class="pack-crimp-bot"></div>
-</div>
-<div class="tear-beam" id="tear-beam"></div>
-</div>
-<button type="button" class="open-btn" id="open-btn" disabled="">読込中...</button>
-</section>
-<section class="card-scene" id="card-scene">
-<div class="card-scaler" id="card-scaler">
-<div class="card-holder" id="card-holder">
-<div class="card-reveal-veil" id="card-reveal-veil"></div>
-<article class="card theme-N" id="card-el">
-<header class="card-header">
-<div class="card-name-row">
-<span class="card-no" id="card-no">No,1</span>
-<h2 class="card-name" id="card-name">NAME</h2>
-</div>
-<div class="card-name-wrap">
-<div class="card-job" id="card-job" hidden=""></div>
-</div>
-</header>
-<div class="card-media" id="card-media"><canvas class="splat-canvas" id="card-splat-canvas" hidden=""></canvas><img id="card-img" alt="card image" hidden=""><div class="card-img-fallback" id="card-img-fallback" hidden="">画像を読み込めませんでした</div></div>
-<div class="card-tags-wrap">
-<div class="card-tags-viewport" id="card-tags-viewport"></div>
-</div>
-<footer class="card-footer">
-<a class="meta-link meta-day" id="card-day" target="_blank" rel="noopener noreferrer">2026-01-01</a>
-<a class="meta-link meta-title" id="card-title" target="_blank" rel="noopener noreferrer">TITLE</a>
-</footer>
-</article>
-</div>
-</div>
-<button type="button" class="open-btn" id="again-btn">閉じる</button>
-</section>
-</main>
-<section class="dex-view view-hidden" id="dex-view">
+<section class="dex-view" id="dex-view">
 <div class="dex-bar">
 <div class="dex-head">
 <div class="dex-title-wrap">
-<span class="dex-summary" id="dex-summary">図鑑一覧</span>
+<span class="dex-summary" id="dex-summary">一覧と</span>
 </div>
 <div class="dex-controls" id="dex-controls"></div>
 </div>
@@ -1119,6 +845,7 @@ to { transform: scale(1.85); opacity: 0; }
 <button type="button" class="dex-filter-btn" id="dex-name-drawer-btn">名前一覧</button>
 <button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグ一覧</button>
 <div class="dex-active-tags" id="dex-active-tags"></div>
+<button type="button" class="dex-reset-btn" id="reset-btn">リセット</button>
 </div>
 <div class="dex-tag-drawer" id="dex-name-drawer">
 <div class="dex-tag-list" id="dex-name-list"></div>
@@ -1132,6 +859,8 @@ to { transform: scale(1.85); opacity: 0; }
 </section>
 <div class="dex-modal" id="dex-modal">
 <div class="modal-card-scaler" id="modal-card-scaler">
+<div class="modal-card-holder" id="modal-card-holder">
+<div class="card-reveal-veil" id="card-reveal-veil"></div>
 <article class="card theme-N" id="modal-card-el">
 <header class="card-header">
 <div class="card-name-row">
@@ -1142,7 +871,7 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="card-job" id="modal-job" hidden=""></div>
 </div>
 </header>
-<div class="card-media" id="modal-media"><canvas class="splat-canvas" id="modal-splat-canvas" hidden=""></canvas><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
+<div class="card-media" id="modal-media"><canvas id="modal-puzzle-canvas" hidden=""></canvas><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
 <div class="card-tags-viewport" id="modal-tags-viewport"></div>
 </div>
@@ -1152,20 +881,25 @@ to { transform: scale(1.85); opacity: 0; }
 </footer>
 </article>
 </div>
+</div>
+<div class="modal-puzzle-bar">
+<span class="puzzle-status-pill" id="modal-puzzle-status" hidden="">0 / 4</span>
 <button type="button" class="dex-modal-close" id="dex-modal-close">一覧に戻る</button>
+</div>
 </div>
 <script>
 (() => {
 const DATA_URL = "data.html";
-const SPLAT_KEY = "pack_dex_splat_v1";
-const UNLOCKED_KEY = "pack_dex_unlocked_v1";
+const PROGRESS_KEY = "puzzle_dex_progress_v1";
+const UNLOCKED_KEY = "puzzle_dex_unlocked_v1";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
-const SHOTS_PER_OPEN = 5;
-const UNLOCK_COVERAGE = 0.82;
-const SPLAT_SCALE_BY_RARITY = { N: 0.305, R: 0.180, SR: 0.142, SSR: 0.123, UR: 0.110 };
-const CHARGE_MIN = 0.45;
-const CHARGE_MAX = 1.35;
-const CHARGE_SPEED = 1.4;
+const PUZZLE_GRID_BY_RARITY = {
+N: { cols: 2, rows: 2 },
+R: { cols: 2, rows: 3 },
+SR: { cols: 3, rows: 3 },
+SSR: { cols: 3, rows: 4 },
+UR: { cols: 4, rows: 4 }
+};
 const DEX_PER_PAGE = 16;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
@@ -1178,66 +912,35 @@ nameMap: {},
 nameOrder: [],
 cards: [],
 uniqueCards: [],
-splatMap: new Map(),
+progressMap: new Map(),
 unlockedSet: new Set(),
-allowDuplicate: false,
 dexFilter: "ALL",
 dexTags: [],
 dexNames: [],
 dexDrawer: "none",
-dexPage: 1,
-view: "gacha",
-opening: false,
-aiming: false
+dexPage: 1
 };
 const el = {
 canvas: document.getElementById("fx-canvas"),
 fxFlash: document.getElementById("fx-flash"),
 fxRays: document.getElementById("fx-rays"),
 fxPillar: document.getElementById("fx-pillar"),
-navGacha: document.getElementById("nav-gacha"),
-navDex: document.getElementById("nav-dex"),
-dupBtn: document.getElementById("dup-btn"),
-resetBtn: document.getElementById("reset-btn"),
-statusBanner: document.getElementById("status-banner"),
-statusText: document.getElementById("status-text"),
-retryBtn: document.getElementById("retry-btn"),
-stage: document.getElementById("stage"),
 auraRings: [
 document.getElementById("aura-ring-1"),
 document.getElementById("aura-ring-2"),
 document.getElementById("aura-ring-3"),
 document.getElementById("aura-ring-4")
 ],
-packWrap: document.getElementById("pack-wrap"),
-packBody: document.getElementById("pack-body"),
-packTop: document.getElementById("pack-top"),
-packBottom: document.getElementById("pack-bottom"),
-packSpill: document.getElementById("pack-spill"),
-tearBeam: document.getElementById("tear-beam"),
-openBtn: document.getElementById("open-btn"),
-cardScene: document.getElementById("card-scene"),
-cardScaler: document.getElementById("card-scaler"),
-cardHolder: document.getElementById("card-holder"),
-cardRevealVeil: document.getElementById("card-reveal-veil"),
-cardEl: document.getElementById("card-el"),
-cardNo: document.getElementById("card-no"),
-cardName: document.getElementById("card-name"),
-cardJob: document.getElementById("card-job"),
-cardMedia: document.getElementById("card-media"),
-cardSplatCanvas: document.getElementById("card-splat-canvas"),
-cardImg: document.getElementById("card-img"),
-cardImgFallback: document.getElementById("card-img-fallback"),
-cardTagsViewport: document.getElementById("card-tags-viewport"),
-cardDay: document.getElementById("card-day"),
-cardTitle: document.getElementById("card-title"),
-againBtn: document.getElementById("again-btn"),
+statusBanner: document.getElementById("status-banner"),
+statusText: document.getElementById("status-text"),
+retryBtn: document.getElementById("retry-btn"),
 dexView: document.getElementById("dex-view"),
 dexSummary: document.getElementById("dex-summary"),
 dexControls: document.getElementById("dex-controls"),
 dexNameDrawerBtn: document.getElementById("dex-name-drawer-btn"),
 dexTagDrawerBtn: document.getElementById("dex-tag-drawer-btn"),
 dexActiveTags: document.getElementById("dex-active-tags"),
+resetBtn: document.getElementById("reset-btn"),
 dexNameDrawer: document.getElementById("dex-name-drawer"),
 dexTagDrawer: document.getElementById("dex-tag-drawer"),
 dexNameList: document.getElementById("dex-name-list"),
@@ -1246,54 +949,85 @@ dexGallery: document.getElementById("dex-gallery"),
 dexPager: document.getElementById("dex-pager"),
 dexModal: document.getElementById("dex-modal"),
 modalCardScaler: document.getElementById("modal-card-scaler"),
+modalCardHolder: document.getElementById("modal-card-holder"),
+cardRevealVeil: document.getElementById("card-reveal-veil"),
 modalCardEl: document.getElementById("modal-card-el"),
 modalNo: document.getElementById("modal-no"),
 modalName: document.getElementById("modal-name"),
 modalJob: document.getElementById("modal-job"),
 modalMedia: document.getElementById("modal-media"),
-modalSplatCanvas: document.getElementById("modal-splat-canvas"),
+modalPuzzleCanvas: document.getElementById("modal-puzzle-canvas"),
 modalImg: document.getElementById("modal-img"),
 modalImgFallback: document.getElementById("modal-img-fallback"),
 modalTagsViewport: document.getElementById("modal-tags-viewport"),
 modalDay: document.getElementById("modal-day"),
 modalTitle: document.getElementById("modal-title"),
+modalPuzzleStatus: document.getElementById("modal-puzzle-status"),
 dexModalClose: document.getElementById("dex-modal-close")
 };
 const ctx = el.canvas.getContext("2d", { alpha: true });
-const splatCtx = el.cardSplatCanvas.getContext("2d", { alpha: true });
-const modalSplatCtx = el.modalSplatCanvas.getContext("2d", { alpha: true });
-const maskCanvas = document.createElement("canvas");
-const maskCtx = maskCanvas.getContext("2d", { alpha: true });
-const coverCanvas = document.createElement("canvas");
-const coverCtx = coverCanvas.getContext("2d", { alpha: true, willReadFrequently: true });
-coverCanvas.width = 60;
-coverCanvas.height = 80;
-const foilCanvas = document.createElement("canvas");
-const foilCtx = foilCanvas.getContext("2d", { alpha: true });
+const puzzleCtx = el.modalPuzzleCanvas.getContext("2d", { alpha: true });
 let particles = [];
 let animFrameId = null;
-let aimRafId = null;
-let renderSeqToken = 0;
 let modalSeqToken = 0;
-let activeAim = null;
-let cardScaleRatio = 1;
-let lockedCardAspect = 0;
-let lockedCardViewportW = window.innerWidth;
-let lockedCardMaxH = Math.max(240, window.innerHeight - 120);
+let activePuzzle = null;
 let lockedModalViewportW = window.innerWidth;
-let lockedModalMaxH = Math.max(240, window.innerHeight - 70);
+let lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
 }
-function getCardSplats(key) {
-const entry = state.splatMap.get(key);
-if (!entry || !Array.isArray(entry.splats)) return [];
-return entry.splats;
+function getPuzzleGrid(rarity, natW, natH) {
+const base = PUZZLE_GRID_BY_RARITY[rarity] || { cols: 2, rows: 2 };
+if (natW > natH && base.rows > base.cols) {
+return { cols: base.rows, rows: base.cols };
 }
-function getCardCoverage(key) {
-const entry = state.splatMap.get(key);
-if (!entry) return 0;
-return Number(entry.cov) || 0;
+return { cols: base.cols, rows: base.rows };
+}
+function countCorrectPieces(order) {
+let ok = 0;
+for (let i = 0; i < order.length; i += 1) {
+if (order[i] === i) ok += 1;
+}
+return ok;
+}
+function isValidOrder(order, total) {
+if (!Array.isArray(order) || order.length !== total) return false;
+const seen = new Set();
+for (let i = 0; i < total; i += 1) {
+const v = order[i];
+if (!Number.isInteger(v) || v < 0 || v >= total || seen.has(v)) return false;
+seen.add(v);
+}
+return true;
+}
+function makeShuffledOrder(total) {
+const arr = [];
+for (let i = 0; i < total; i += 1) arr.push(i);
+for (let attempt = 0; attempt < 24; attempt += 1) {
+for (let i = total - 1; i > 0; i -= 1) {
+const j = Math.floor(Math.random() * (i + 1));
+const tmp = arr[i];
+arr[i] = arr[j];
+arr[j] = tmp;
+}
+if (countCorrectPieces(arr) === 0) return arr;
+}
+if (countCorrectPieces(arr) === total && total >= 2) {
+const tmp = arr[0];
+arr[0] = arr[1];
+arr[1] = tmp;
+}
+return arr;
+}
+function getCardProgress(card) {
+const entry = state.progressMap.get(card.key);
+if (!entry) {
+const g = PUZZLE_GRID_BY_RARITY[card.rarity] || { cols: 2, rows: 2 };
+return { correct: 0, total: g.cols * g.rows, ratio: 0 };
+}
+const total = Math.max(1, Number(entry.total) || 1);
+const correct = Math.max(0, Math.min(total, Number(entry.correct) || 0));
+return { correct, total, ratio: correct * inv(total) };
 }
 function loadSaveData() {
 state.unlockedSet.clear();
@@ -1308,19 +1042,25 @@ if (typeof k === "string" && k) state.unlockedSet.add(k);
 }
 }
 } catch (e) {}
-state.splatMap.clear();
+state.progressMap.clear();
 try {
-const raw = localStorage.getItem(SPLAT_KEY);
+const raw = localStorage.getItem(PROGRESS_KEY);
 if (raw) {
 const obj = JSON.parse(raw);
 if (obj && typeof obj === "object") {
 Object.keys(obj).forEach((k) => {
 const val = obj[k];
-if (val && Array.isArray(val.splats)) {
-state.splatMap.set(k, {
-splats: val.splats,
-cov: Math.max(0, Math.min(1, Number(val.cov) || 0))
+if (val && Array.isArray(val.order) && val.cols > 0 && val.rows > 0) {
+const total = val.cols * val.rows;
+if (isValidOrder(val.order, total)) {
+state.progressMap.set(k, {
+cols: val.cols,
+rows: val.rows,
+order: val.order,
+correct: countCorrectPieces(val.order),
+total
 });
+}
 }
 });
 }
@@ -1332,13 +1072,15 @@ try {
 localStorage.setItem(UNLOCKED_KEY, JSON.stringify(Array.from(state.unlockedSet)));
 } catch (e) {}
 }
-function saveSplats() {
+function saveProgress() {
 try {
 const obj = {};
-state.splatMap.forEach((v, k) => {
-if (v && v.splats && v.splats.length > 0) obj[k] = v;
+state.progressMap.forEach((v, k) => {
+if (v && Array.isArray(v.order) && v.order.length > 0) {
+obj[k] = v;
+}
 });
-localStorage.setItem(SPLAT_KEY, JSON.stringify(obj));
+localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj));
 } catch (e) {}
 }
 function resizeCanvas() {
@@ -1347,33 +1089,13 @@ el.canvas.height = window.innerHeight;
 }
 window.addEventListener("resize", () => {
 resizeCanvas();
-if (Math.abs(window.innerWidth - lockedCardViewportW) > 2) {
-lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 120);
-applyFixedCardMediaHeight(lockedCardAspect);
-adjustCardScale();
-}
 if (Math.abs(window.innerWidth - lockedModalViewportW) > 2) {
 lockedModalViewportW = window.innerWidth;
-lockedModalMaxH = Math.max(240, window.innerHeight - 70);
+lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 adjustModalScale();
 }
 });
 resizeCanvas();
-function applyFixedCardMediaHeight(aspect) {
-if (!aspect || aspect <= 0) {
-el.cardMedia.style.height = "";
-el.cardMedia.classList.remove("has-fixed-h");
-return;
-}
-const mediaInnerW = Math.max(120, el.cardMedia.clientWidth || (el.cardEl.clientWidth - 32) || 318);
-const fixedH = Math.round(mediaInnerW * aspect);
-el.cardMedia.style.height = fixedH + "px";
-el.cardMedia.classList.add("has-fixed-h");
-}
-function wait(ms) {
-return new Promise((resolve) => setTimeout(resolve, ms));
-}
 function safeUrl(raw, baseUrl) {
 if (!raw) return "#";
 try {
@@ -1655,8 +1377,6 @@ el.statusBanner.classList.remove("show");
 }
 async function loadAllData() {
 clearError();
-el.openBtn.disabled = true;
-el.openBtn.textContent = "読込中...";
 try {
 const dataUrl = new URL(DATA_URL, location.href).href;
 const res = await fetch(dataUrl, { cache: "no-store" });
@@ -1689,8 +1409,6 @@ state.nameOrder = parsed.nameOrder;
 state.cards = allCards;
 buildUniqueCards();
 updateDexUI();
-el.openBtn.disabled = false;
-el.openBtn.textContent = "パックを開ける";
 } catch (err) {
 state.tagMap = {};
 state.tagOrder = [];
@@ -1699,522 +1417,8 @@ state.nameOrder = [];
 state.cards = [];
 state.uniqueCards = [];
 updateDexUI();
-el.openBtn.disabled = true;
-el.openBtn.textContent = "読込失敗";
 showError(err && err.message ? err.message : "データの読み込みに失敗しました。");
 }
-}
-function abortActiveAim() {
-if (activeAim) {
-const toCancel = activeAim;
-activeAim = null;
-toCancel.cancel();
-}
-stopAimLoop();
-}
-function switchView(nextView) {
-if (state.opening) return;
-if (state.aiming || activeAim) {
-abortActiveAim();
-}
-state.view = nextView;
-if (nextView === "dex") {
-el.stage.classList.add("view-hidden");
-el.dexView.classList.remove("view-hidden");
-el.navGacha.classList.remove("active");
-el.navDex.classList.add("active");
-updateDexUI();
-} else {
-el.dexModal.classList.remove("open");
-el.dexView.classList.add("view-hidden");
-el.stage.classList.remove("view-hidden");
-el.navDex.classList.remove("active");
-el.navGacha.classList.add("active");
-}
-window.scrollTo({ top: 0, behavior: "smooth" });
-}
-function pickRandomCard() {
-const pool = state.allowDuplicate ? state.cards : state.cards.filter((c) => !isCardUnlocked(c));
-if (pool.length === 0) return null;
-return pool[Math.floor(Math.random() * pool.length)];
-}
-function buildFoilTexture(w, h) {
-foilCanvas.width = w;
-foilCanvas.height = h;
-const grad = foilCtx.createLinearGradient(0, 0, w, h);
-grad.addColorStop(0, "#1e293b");
-grad.addColorStop(0.25, "#334155");
-grad.addColorStop(0.5, "#475569");
-grad.addColorStop(0.75, "#334155");
-grad.addColorStop(1, "#0f172a");
-foilCtx.fillStyle = grad;
-foilCtx.fillRect(0, 0, w, h);
-foilCtx.strokeStyle = "rgba(226, 232, 240, 0.14)";
-foilCtx.lineWidth = 2;
-for (let x = -h; x < w + h; x += 16) {
-foilCtx.beginPath();
-foilCtx.moveTo(x, 0);
-foilCtx.lineTo(x + h, h);
-foilCtx.stroke();
-}
-foilCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
-for (let y = 18; y < h; y += 36) {
-for (let x = 18; x < w; x += 36) {
-foilCtx.beginPath();
-foilCtx.arc(x, y, 1.5, 0, Math.PI * 2);
-foilCtx.fill();
-}
-}
-}
-function createSplatData(nx, ny, rarity, chargeFactor) {
-const baseScale = SPLAT_SCALE_BY_RARITY[rarity] || 0.142;
-const factor = typeof chargeFactor === "number" ? chargeFactor : 1;
-const r = baseScale * factor * (0.96 + Math.random() * 0.08);
-const seed = Math.floor(Math.random() * 999999) + 1;
-return { x: Number(nx.toFixed(4)), y: Number(ny.toFixed(4)), r: Number(r.toFixed(4)), s: seed };
-}
-function makeSplatRng(seed) {
-let s = (seed >>> 0) || 1;
-return () => {
-s ^= s << 13;
-s ^= s >>> 17;
-s ^= s << 5;
-return (s >>> 0) * inv(4294967296);
-};
-}
-function drawBulletHolePath(c, splat, w, h, animScale) {
-const rng = makeSplatRng(splat.s);
-const cx = splat.x * w;
-const cy = splat.y * h;
-const baseR = splat.r * Math.sqrt(w * h) * (animScale || 1);
-c.save();
-c.fillStyle = "#000000";
-c.strokeStyle = "#000000";
-c.lineCap = "round";
-c.lineJoin = "miter";
-const verts = 32;
-c.beginPath();
-for (let i = 0; i < verts; i += 1) {
-const a = i * Math.PI * 2 * inv(verts);
-let spike = 0.72 + rng() * 0.42;
-if (mod(i, 3) === 0) {
-spike += rng() * 0.25;
-}
-const rad = baseR * spike;
-const px = cx + Math.cos(a) * rad;
-const py = cy + Math.sin(a) * rad;
-if (i === 0) {
-c.moveTo(px, py);
-} else {
-c.lineTo(px, py);
-}
-}
-c.closePath();
-c.fill();
-for (let k = 0; k < 8; k += 1) {
-const a = rng() * Math.PI * 2;
-const dist = baseR * (0.65 + rng() * 0.35);
-const sr = baseR * (0.14 + rng() * 0.22);
-const px = cx + Math.cos(a) * dist;
-const py = cy + Math.sin(a) * dist;
-const sv = 5 + Math.floor(rng() * 4);
-c.beginPath();
-for (let j = 0; j < sv; j += 1) {
-const sa = a + j * Math.PI * 2 * inv(sv);
-const srad = sr * (0.55 + rng() * 0.75);
-const vx = px + Math.cos(sa) * srad;
-const vy = py + Math.sin(sa) * srad;
-if (j === 0) {
-c.moveTo(vx, vy);
-} else {
-c.lineTo(vx, vy);
-}
-}
-c.closePath();
-c.fill();
-}
-const crackCount = 10 + Math.floor(rng() * 7);
-for (let i = 0; i < crackCount; i += 1) {
-const a = i * Math.PI * 2 * inv(crackCount) + (rng() - 0.5) * 0.35;
-const clen = baseR * (0.9 + rng() * 1.45);
-let x0 = cx + Math.cos(a) * (baseR * 0.55);
-let y0 = cy + Math.sin(a) * (baseR * 0.55);
-const steps = 8;
-let curA = a;
-for (let st = 1; st <= steps; st += 1) {
-const t = st * inv(steps);
-curA += (rng() - 0.5) * 0.24;
-const seg = clen * inv(steps);
-const x1 = x0 + Math.cos(curA) * seg;
-const y1 = y0 + Math.sin(curA) * seg;
-c.lineWidth = Math.max(1, baseR * (0.10 * (1 - t) + 0.02));
-c.beginPath();
-c.moveTo(x0, y0);
-c.lineTo(x1, y1);
-c.stroke();
-x0 = x1;
-y0 = y1;
-}
-}
-const fleckCount = 24 + Math.floor(rng() * 18);
-for (let f = 0; f < fleckCount; f += 1) {
-const a = rng() * Math.PI * 2;
-const dist = baseR * (0.85 + rng() * 1.55);
-const fr = Math.max(0.6, baseR * (0.025 + rng() * 0.065));
-const px = cx + Math.cos(a) * dist;
-const py = cy + Math.sin(a) * dist;
-const fv = 3 + Math.floor(rng() * 3);
-c.beginPath();
-for (let j = 0; j < fv; j += 1) {
-const fa = j * Math.PI * 2 * inv(fv) + rng() * 0.5;
-const vx = px + Math.cos(fa) * fr * (0.6 + rng() * 0.8);
-const vy = py + Math.sin(fa) * fr * (0.6 + rng() * 0.8);
-if (j === 0) {
-c.moveTo(vx, vy);
-} else {
-c.lineTo(vx, vy);
-}
-}
-c.closePath();
-c.fill();
-}
-c.restore();
-}
-function calcSplatCoverage(splats, aspectRatio) {
-const cw = 60;
-const ch = Math.max(24, Math.min(96, Math.round(cw * (aspectRatio || 1.33))));
-if (coverCanvas.width !== cw || coverCanvas.height !== ch) {
-coverCanvas.width = cw;
-coverCanvas.height = ch;
-}
-coverCtx.clearRect(0, 0, cw, ch);
-coverCtx.fillStyle = "#000000";
-for (let i = 0; i < splats.length; i += 1) {
-drawBulletHolePath(coverCtx, splats[i], cw, ch, 1);
-}
-const data = coverCtx.getImageData(0, 0, cw, ch).data;
-let covered = 0;
-const total = cw * ch;
-for (let i = 3; i < data.length; i += 4) {
-if (data[i] > 120) covered += 1;
-}
-return covered * inv(total);
-}
-function drawReticle(c, rx, ry, w, h, timeSec, chargeInfo, rarity) {
-const outerR = Math.max(18, Math.min(44, w * 0.075));
-const midR = outerR * 0.56;
-const innerR = outerR * 0.22;
-const armLen = outerR * 1.38;
-c.save();
-c.translate(rx, ry);
-if (chargeInfo && chargeInfo.active) {
-const factor = CHARGE_MIN + chargeInfo.val * (CHARGE_MAX - CHARGE_MIN);
-const baseScale = SPLAT_SCALE_BY_RARITY[rarity] || 0.142;
-const previewR = baseScale * factor * Math.sqrt(w * h);
-c.strokeStyle = "rgba(239, 68, 68, 0.85)";
-c.lineWidth = Math.max(1.5, w * 0.004);
-c.setLineDash([6, 4]);
-c.beginPath();
-c.arc(0, 0, previewR, 0, Math.PI * 2);
-c.stroke();
-c.setLineDash([]);
-}
-c.lineCap = "round";
-c.strokeStyle = "rgba(255, 255, 255, 0.92)";
-c.lineWidth = Math.max(4.4, outerR * 0.16);
-c.beginPath();
-c.arc(0, 0, outerR, 0, Math.PI * 2);
-c.stroke();
-c.beginPath();
-c.arc(0, 0, midR, 0, Math.PI * 2);
-c.stroke();
-c.beginPath();
-c.arc(0, 0, innerR, 0, Math.PI * 2);
-c.stroke();
-for (let i = 0; i < 4; i += 1) {
-c.rotate(Math.PI * 0.5);
-c.beginPath();
-c.moveTo(innerR, 0);
-c.lineTo(armLen, 0);
-c.stroke();
-}
-c.strokeStyle = "#090d16";
-c.lineWidth = Math.max(2.2, outerR * 0.085);
-c.beginPath();
-c.arc(0, 0, outerR, 0, Math.PI * 2);
-c.stroke();
-c.beginPath();
-c.arc(0, 0, midR, 0, Math.PI * 2);
-c.stroke();
-c.beginPath();
-c.arc(0, 0, innerR, 0, Math.PI * 2);
-c.stroke();
-for (let i = 0; i < 4; i += 1) {
-c.rotate(Math.PI * 0.5);
-c.beginPath();
-c.moveTo(innerR, 0);
-c.lineTo(armLen, 0);
-c.stroke();
-}
-const pulseR = innerR * (0.45 + 0.16 * Math.sin(timeSec * 6));
-c.fillStyle = "rgba(239, 68, 68, 0.9)";
-c.beginPath();
-c.arc(0, 0, pulseR, 0, Math.PI * 2);
-c.fill();
-c.restore();
-if (chargeInfo && chargeInfo.active) {
-const barW = Math.max(10, Math.round(w * 0.028));
-const barH = Math.max(56, Math.round(h * 0.24));
-const gap = Math.round(outerR + 12);
-let bx = rx + gap;
-if (bx + barW + 6 > w) {
-bx = rx - gap - barW;
-}
-let by = Math.round(ry - barH * 0.5);
-if (by < 6) by = 6;
-if (by + barH + 6 > h) by = h - barH - 6;
-c.save();
-c.fillStyle = "rgba(15, 23, 42, 0.85)";
-c.strokeStyle = "rgba(226, 232, 240, 0.85)";
-c.lineWidth = 2;
-c.fillRect(bx, by, barW, barH);
-const fillH = Math.round(barH * chargeInfo.val);
-const grad = c.createLinearGradient(0, by + barH, 0, by);
-grad.addColorStop(0, "#38bdf8");
-grad.addColorStop(0.5, "#facc15");
-grad.addColorStop(1, "#ef4444");
-c.fillStyle = grad;
-c.fillRect(bx + 1, by + barH - fillH, Math.max(1, barW - 2), fillH);
-c.strokeRect(bx, by, barW, barH);
-c.restore();
-}
-}
-function renderSplatFrameTo(targetCanvas, targetCtx, loaderImg, splats, latestIdx, latestScale, reticle) {
-const w = targetCanvas.width;
-const h = targetCanvas.height;
-if (w <= 0 || h <= 0) return;
-if (maskCanvas.width !== w || maskCanvas.height !== h) {
-maskCanvas.width = w;
-maskCanvas.height = h;
-buildFoilTexture(w, h);
-}
-maskCtx.clearRect(0, 0, w, h);
-maskCtx.fillStyle = "#000000";
-for (let i = 0; i < splats.length; i += 1) {
-const sc = i === latestIdx ? (latestScale || 1) : 1;
-drawBulletHolePath(maskCtx, splats[i], w, h, sc);
-}
-targetCtx.clearRect(0, 0, w, h);
-targetCtx.globalCompositeOperation = "source-over";
-targetCtx.drawImage(maskCanvas, 0, 0);
-targetCtx.globalCompositeOperation = "source-in";
-targetCtx.drawImage(loaderImg, 0, 0, w, h);
-targetCtx.globalCompositeOperation = "destination-over";
-targetCtx.drawImage(foilCanvas, 0, 0);
-targetCtx.globalCompositeOperation = "source-over";
-if (reticle) {
-drawReticle(targetCtx, reticle.x * w, reticle.y * h, w, h, reticle.t, reticle.charge, reticle.rarity);
-}
-}
-function spawnSplashParticles(nx, ny, rarity) {
-if (rarity === "N") return;
-const rect = el.cardSplatCanvas.getBoundingClientRect();
-if (rect.width <= 0 || rect.height <= 0) return;
-const sx = rect.left + nx * rect.width;
-const sy = rect.top + ny * rect.height;
-const colors = rarity === "UR"
-? ["#ffffff", "#ff7eb3", "#7afcff", "#ffd86f"]
-: rarity === "SSR"
-? ["#ffffff", "#fef08a", "#ffd700"]
-: ["#e0f2fe", "#7dd3fc", "#38bdf8", "#ffffff"];
-for (let i = 0; i < 16; i += 1) {
-const angle = Math.random() * Math.PI * 2;
-const speed = 1.8 + Math.random() * 5.2;
-particles.push({
-kind: i > 11 ? "diamond" : "dot",
-x: sx,
-y: sy,
-vx: Math.cos(angle) * speed,
-vy: Math.sin(angle) * speed - 1.2,
-size: 2.0 + Math.random() * 2.8,
-life: 0.9,
-decay: 0.03 + Math.random() * 0.02,
-color: colors[Math.floor(Math.random() * colors.length)]
-});
-}
-if (!animFrameId) {
-animFrameId = requestAnimationFrame(tickParticles);
-}
-}
-function stopAimLoop() {
-if (aimRafId) {
-cancelAnimationFrame(aimRafId);
-aimRafId = null;
-}
-state.aiming = false;
-el.cardMedia.classList.remove("is-aiming");
-}
-function clampNorm(v) {
-if (v < 0.03) return 0.03;
-if (v > 0.97) return 0.97;
-return v;
-}
-function runAimSession(card, loaderImg, initialSplats) {
-return new Promise((resolve) => {
-stopAimLoop();
-const splats = initialSplats.slice();
-let rx = 0.5;
-let ry = 0.5;
-let shotsLeft = SHOTS_PER_OPEN;
-let latestIdx = -1;
-let latestAt = 0;
-let unlockedNow = false;
-let finishing = false;
-let cancelled = false;
-let finishTimer = 0;
-let isDown = false;
-let downPointerId = null;
-let chargePhase = 0;
-let chargeVal = 0;
-let lastLoopTime = 0;
-state.aiming = true;
-el.cardMedia.classList.add("is-aiming");
-function updateAimFromEvent(e) {
-const rect = el.cardSplatCanvas.getBoundingClientRect();
-if (rect.width <= 0 || rect.height <= 0) return;
-rx = clampNorm((e.clientX - rect.left) * inv(rect.width));
-ry = clampNorm((e.clientY - rect.top) * inv(rect.height));
-}
-function saveProgressAndCheck() {
-const aspect = el.cardSplatCanvas.height * inv(Math.max(1, el.cardSplatCanvas.width));
-const cov = calcSplatCoverage(splats, aspect);
-state.splatMap.set(card.key, { splats: splats.slice(), cov });
-saveSplats();
-return cov;
-}
-function cleanupListeners() {
-el.cardMedia.removeEventListener("pointermove", onMove);
-el.cardMedia.removeEventListener("pointerdown", onDown);
-window.removeEventListener("pointerup", onUp);
-window.removeEventListener("pointercancel", onCancel);
-}
-function clearFinishTimer() {
-if (finishTimer) {
-clearTimeout(finishTimer);
-finishTimer = 0;
-}
-}
-function finishSession(wasCancelled) {
-if (finishing) return;
-finishing = true;
-cancelled = Boolean(wasCancelled);
-clearFinishTimer();
-cleanupListeners();
-stopAimLoop();
-if (activeAim && activeAim.cancel === cancelSession) {
-activeAim = null;
-}
-resolve({ splats, unlockedNow, cancelled });
-}
-function cancelSession() {
-finishSession(true);
-}
-function fireAtCurrent(factor) {
-if (!state.aiming || finishing || shotsLeft <= 0) return;
-const splat = createSplatData(rx, ry, card.rarity, factor);
-splats.push(splat);
-latestIdx = splats.length - 1;
-latestAt = performance.now();
-shotsLeft -= 1;
-spawnSplashParticles(rx, ry, card.rarity);
-const cov = saveProgressAndCheck();
-if (cov >= UNLOCK_COVERAGE) {
-unlockedNow = true;
-state.unlockedSet.add(card.key);
-saveUnlocked();
-finishTimer = setTimeout(() => finishSession(false), 240);
-return;
-}
-if (shotsLeft <= 0) {
-finishTimer = setTimeout(() => finishSession(false), 280);
-}
-}
-function onMove(e) {
-if (!state.aiming || finishing) return;
-if (e.pointerType === "mouse" || (isDown && e.pointerId === downPointerId)) {
-updateAimFromEvent(e);
-}
-}
-function onDown(e) {
-if (!state.aiming || finishing || shotsLeft <= 0) return;
-if (e.pointerType === "mouse" && e.button !== 0) return;
-e.preventDefault();
-e.stopPropagation();
-updateAimFromEvent(e);
-isDown = true;
-downPointerId = e.pointerId;
-chargePhase = 0;
-chargeVal = 0;
-lastLoopTime = performance.now();
-try {
-el.cardMedia.setPointerCapture(e.pointerId);
-} catch (err) {}
-}
-function onUp(e) {
-if (!isDown || e.pointerId !== downPointerId) return;
-isDown = false;
-downPointerId = null;
-if (!state.aiming || finishing || shotsLeft <= 0) return;
-updateAimFromEvent(e);
-const factor = CHARGE_MIN + chargeVal * (CHARGE_MAX - CHARGE_MIN);
-chargeVal = 0;
-chargePhase = 0;
-fireAtCurrent(factor);
-}
-function onCancel(e) {
-if (isDown && e.pointerId === downPointerId) {
-isDown = false;
-downPointerId = null;
-chargeVal = 0;
-chargePhase = 0;
-}
-}
-el.cardMedia.addEventListener("pointermove", onMove);
-el.cardMedia.addEventListener("pointerdown", onDown);
-window.addEventListener("pointerup", onUp);
-window.addEventListener("pointercancel", onCancel);
-activeAim = { cancel: cancelSession };
-function loop(now) {
-if (!state.aiming || finishing) return;
-if (isDown) {
-if (!lastLoopTime) lastLoopTime = now;
-const dt = Math.min(0.1, (now - lastLoopTime) * 0.001);
-lastLoopTime = now;
-chargePhase += dt * CHARGE_SPEED;
-const cycle = mod(chargePhase, 2);
-chargeVal = cycle <= 1 ? cycle : 2 - cycle;
-} else {
-lastLoopTime = now;
-}
-let latestScale = 1;
-if (latestIdx >= 0) {
-const elap = (now - latestAt) * 0.001;
-if (elap < 0.22) {
-latestScale = 0.35 + 0.72 * Math.sin(Math.min(1, elap * 4.6) * Math.PI * 0.5);
-}
-}
-const reticle = shotsLeft > 0 ? {
-x: rx,
-y: ry,
-t: now * 0.001,
-rarity: card.rarity,
-charge: { active: isDown, val: chargeVal }
-} : null;
-renderSplatFrameTo(el.cardSplatCanvas, splatCtx, loaderImg, splats, latestIdx, latestScale, reticle);
-aimRafId = requestAnimationFrame(loop);
-}
-aimRafId = requestAnimationFrame(loop);
-});
 }
 function drawStar(c, x, y, r) {
 c.beginPath();
@@ -2280,6 +1484,33 @@ if (!animFrameId) {
 animFrameId = requestAnimationFrame(tickParticles);
 }
 }
+function spawnSwapBurst(cx, cy, rarity) {
+const colors = rarity === "UR"
+? ["#ffffff", "#ff7eb3", "#7afcff", "#ffd86f"]
+: rarity === "SSR"
+? ["#ffffff", "#fef08a", "#ffd700"]
+: rarity === "SR"
+? ["#ffffff", "#a7f3d0", "#34d399"]
+: ["#e0f2fe", "#7dd3fc", "#38bdf8", "#ffffff"];
+for (let i = 0; i < 12; i += 1) {
+const angle = Math.random() * Math.PI * 2;
+const speed = 1.6 + Math.random() * 3.8;
+particles.push({
+kind: i > 7 ? "diamond" : "dot",
+x: cx,
+y: cy,
+vx: Math.cos(angle) * speed,
+vy: Math.sin(angle) * speed - 0.9,
+size: 2.0 + Math.random() * 2.4,
+life: 0.85,
+decay: 0.032 + Math.random() * 0.02,
+color: colors[Math.floor(Math.random() * colors.length)]
+});
+}
+if (!animFrameId) {
+animFrameId = requestAnimationFrame(tickParticles);
+}
+}
 function tickParticles() {
 ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
 const next = [];
@@ -2334,10 +1565,30 @@ el.fxPillar.getAnimations().forEach((a) => a.cancel());
 el.fxPillar.style.opacity = "0";
 el.cardRevealVeil.getAnimations().forEach((a) => a.cancel());
 el.cardRevealVeil.style.opacity = "0";
+el.modalCardHolder.getAnimations().forEach((a) => a.cancel());
 }
 function playRarityStageFx(rarity, cx, cy) {
 clearFxOverlays();
-if (rarity === "N") return;
+if (rarity === "N") {
+el.cardRevealVeil.style.background = "rgba(248, 250, 252, 0.72)";
+el.cardRevealVeil.animate([
+{ opacity: 0.78, offset: 0 },
+{ opacity: 0, offset: 1 }
+], { duration: 420, easing: "ease-out" });
+return;
+}
+const veilColors = {
+R: "rgba(186, 230, 253, 0.85)",
+SR: "rgba(167, 243, 208, 0.92)",
+SSR: "rgba(254, 240, 138, 0.95)",
+UR: "linear-gradient(135deg, rgba(255, 126, 179, 0.94), rgba(255, 216, 111, 0.94), rgba(122, 252, 255, 0.94), rgba(178, 141, 255, 0.94))"
+};
+el.cardRevealVeil.style.background = veilColors[rarity];
+const veilDur = rarity === "UR" ? 1150 : rarity === "SSR" ? 860 : rarity === "SR" ? 640 : 480;
+el.cardRevealVeil.animate([
+{ opacity: 0.95, offset: 0 },
+{ opacity: 0, offset: 1 }
+], { duration: veilDur, easing: "ease-out" });
 if (rarity === "R") {
 el.auraRings[0].style.border = "3px solid #7dd3fc";
 void el.auraRings[0].offsetWidth;
@@ -2402,12 +1653,12 @@ el.fxFlash.animate([
 { opacity: 0.52, offset: 0.48 },
 { opacity: 0, offset: 1 }
 ], { duration: 920, easing: "ease-out" });
-el.stage.animate([
-{ transform: "translate(0px, 0px)", offset: 0 },
-{ transform: "translate(-4px, 2px)", offset: 0.2 },
-{ transform: "translate(4px, -2px)", offset: 0.4 },
-{ transform: "translate(-2px, 1px)", offset: 0.7 },
-{ transform: "translate(0px, 0px)", offset: 1 }
+el.modalCardHolder.animate([
+{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 0 },
+{ transform: el.modalCardHolder.style.transform + " translate(-4px, 2px)", offset: 0.2 },
+{ transform: el.modalCardHolder.style.transform + " translate(4px, -2px)", offset: 0.4 },
+{ transform: el.modalCardHolder.style.transform + " translate(-2px, 1px)", offset: 0.7 },
+{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 1 }
 ], { duration: 360, easing: "ease-out" });
 spawnParticles("SSR", cx, cy, 1);
 setTimeout(() => spawnParticles("SSR", cx, cy, 0.6), 280);
@@ -2446,33 +1697,19 @@ el.fxFlash.animate([
 { opacity: 0.55, offset: 0.74 },
 { opacity: 0, offset: 1 }
 ], { duration: 1250, easing: "ease-out" });
-el.stage.animate([
-{ transform: "translate(0px, 0px)", offset: 0 },
-{ transform: "translate(-6px, 3px)", offset: 0.15 },
-{ transform: "translate(6px, -4px)", offset: 0.32 },
-{ transform: "translate(-5px, 3px)", offset: 0.48 },
-{ transform: "translate(4px, -2px)", offset: 0.66 },
-{ transform: "translate(-2px, 1px)", offset: 0.84 },
-{ transform: "translate(0px, 0px)", offset: 1 }
+el.modalCardHolder.animate([
+{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 0 },
+{ transform: el.modalCardHolder.style.transform + " translate(-6px, 3px)", offset: 0.15 },
+{ transform: el.modalCardHolder.style.transform + " translate(6px, -4px)", offset: 0.32 },
+{ transform: el.modalCardHolder.style.transform + " translate(-5px, 3px)", offset: 0.48 },
+{ transform: el.modalCardHolder.style.transform + " translate(4px, -2px)", offset: 0.66 },
+{ transform: el.modalCardHolder.style.transform + " translate(-2px, 1px)", offset: 0.84 },
+{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 1 }
 ], { duration: 520, easing: "ease-out" });
 spawnParticles("UR", cx, cy, 1);
 setTimeout(() => spawnParticles("UR", cx, cy, 0.7), 260);
 setTimeout(() => spawnParticles("UR", cx, cy, 0.55), 540);
 setTimeout(() => spawnParticles("UR", cx, cy, 0.4), 840);
-}
-}
-function adjustCardScale() {
-if (!el.cardScene.classList.contains("active")) return;
-const cardHeight = el.cardEl.offsetHeight;
-if (cardHeight <= 0) return;
-if (cardHeight > lockedCardMaxH) {
-cardScaleRatio = lockedCardMaxH * inv(cardHeight);
-el.cardScaler.style.height = (cardHeight * cardScaleRatio) + "px";
-el.cardHolder.style.transform = "scale(" + cardScaleRatio.toFixed(3) + ")";
-} else {
-cardScaleRatio = 1;
-el.cardScaler.style.height = "auto";
-el.cardHolder.style.transform = "scale(1)";
 }
 }
 function adjustModalScale() {
@@ -2482,10 +1719,10 @@ if (cardHeight <= 0) return;
 if (cardHeight > lockedModalMaxH) {
 const ratio = lockedModalMaxH * inv(cardHeight);
 el.modalCardScaler.style.height = (cardHeight * ratio) + "px";
-el.modalCardEl.style.transform = "scale(" + ratio.toFixed(3) + ")";
+el.modalCardHolder.style.transform = "scale(" + ratio.toFixed(3) + ")";
 } else {
 el.modalCardScaler.style.height = "auto";
-el.modalCardEl.style.transform = "scale(1)";
+el.modalCardHolder.style.transform = "scale(1)";
 }
 }
 function setupTagCarouselDrag(viewport) {
@@ -2549,245 +1786,288 @@ viewport.scrollLeft = 0;
 viewport.style.scrollBehavior = "smooth";
 setupTagCarouselDrag(viewport);
 }
-function setCardMetaVisibility(targets, visible) {
+function setCardMetaVisibility(visible) {
 if (visible) {
-targets.name.classList.remove("is-hidden-meta");
-targets.day.classList.remove("is-hidden-meta");
-targets.title.classList.remove("is-hidden-meta");
-targets.tagsViewport.querySelectorAll(".card-tags-person").forEach((p) => {
+el.modalName.classList.remove("is-hidden-meta");
+el.modalDay.classList.remove("is-hidden-meta");
+el.modalTitle.classList.remove("is-hidden-meta");
+el.modalTagsViewport.querySelectorAll(".card-tags-person").forEach((p) => {
 p.classList.remove("is-hidden-meta");
 });
 } else {
-targets.name.classList.add("is-hidden-meta");
-targets.day.classList.add("is-hidden-meta");
-targets.title.classList.add("is-hidden-meta");
-targets.tagsViewport.querySelectorAll(".card-tags-person").forEach((p) => {
+el.modalName.classList.add("is-hidden-meta");
+el.modalDay.classList.add("is-hidden-meta");
+el.modalTitle.classList.add("is-hidden-meta");
+el.modalTagsViewport.querySelectorAll(".card-tags-person").forEach((p) => {
 p.classList.add("is-hidden-meta");
 });
 }
-targets.job.classList.remove("is-hidden-meta");
+el.modalJob.classList.remove("is-hidden-meta");
 }
-function applyCardTextData(card, targets, showMeta) {
+function applyModalTextData(card, showMeta) {
 const headerMeta = formatCardHeaderMeta(card);
-targets.cardEl.className = "card theme-" + card.rarity;
-targets.no.textContent = "No," + card.no;
-targets.name.textContent = headerMeta.nameText;
+el.modalCardEl.className = "card theme-" + card.rarity;
+el.modalNo.textContent = "No," + card.no;
+el.modalName.textContent = headerMeta.nameText;
 if (headerMeta.jobText) {
-targets.job.textContent = headerMeta.jobText;
-targets.job.hidden = false;
+el.modalJob.textContent = headerMeta.jobText;
+el.modalJob.hidden = false;
 } else {
-targets.job.textContent = "";
-targets.job.hidden = true;
+el.modalJob.textContent = "";
+el.modalJob.hidden = true;
 }
-buildTagSlides(card, targets.tagsViewport);
-targets.day.textContent = card.day;
-targets.day.href = card.link;
-targets.title.textContent = card.title;
-targets.title.title = card.title;
-targets.title.href = card.link;
-setCardMetaVisibility(targets, showMeta);
+buildTagSlides(card, el.modalTagsViewport);
+el.modalDay.textContent = card.day;
+el.modalDay.href = card.link;
+el.modalTitle.textContent = card.title;
+el.modalTitle.title = card.title;
+el.modalTitle.href = card.link;
+setCardMetaVisibility(showMeta);
 }
-function fillCardView(card, targets, showMeta = true) {
-applyCardTextData(card, targets, showMeta);
-targets.imgFallback.hidden = true;
-targets.img.hidden = false;
-targets.img.decoding = "async";
-targets.img.referrerPolicy = "no-referrer";
-return new Promise((resolve) => {
-let settled = false;
-const finish = () => {
-if (settled) return;
-settled = true;
-if (targets.img.naturalWidth > 0 && targets.img.naturalHeight > 0 && targets.cardEl === el.cardEl) {
-lockedCardAspect = targets.img.naturalHeight * inv(targets.img.naturalWidth);
-applyFixedCardMediaHeight(lockedCardAspect);
+function updatePuzzleStatus(correct, total, rarity, done) {
+el.modalPuzzleStatus.hidden = false;
+el.modalPuzzleStatus.classList.toggle("is-done", Boolean(done));
+if (done) {
+el.modalPuzzleStatus.textContent = rarity + " 完成 (" + total + "ピース)";
+} else {
+el.modalPuzzleStatus.textContent = rarity + "  " + correct + " / " + total + " ピース一致";
 }
-if (targets.onImgReady) targets.onImgReady();
-resolve();
+}
+function drawPuzzleBoard() {
+if (!activePuzzle) return;
+const p = activePuzzle;
+const w = el.modalPuzzleCanvas.width;
+const h = el.modalPuzzleCanvas.height;
+const cols = p.cols;
+const rows = p.rows;
+const natW = p.img.naturalWidth || w;
+const natH = p.img.naturalHeight || h;
+const tileW = w * inv(cols);
+const tileH = h * inv(rows);
+const srcTileW = natW * inv(cols);
+const srcTileH = natH * inv(rows);
+puzzleCtx.clearRect(0, 0, w, h);
+puzzleCtx.fillStyle = "#090d16";
+puzzleCtx.fillRect(0, 0, w, h);
+for (let slotIdx = 0; slotIdx < p.order.length; slotIdx += 1) {
+const pieceIdx = p.order[slotIdx];
+const dstCol = mod(slotIdx, cols);
+const dstRow = Math.floor(slotIdx * inv(cols));
+const srcCol = mod(pieceIdx, cols);
+const srcRow = Math.floor(pieceIdx * inv(cols));
+const dx = dstCol * tileW;
+const dy = dstRow * tileH;
+const sx = srcCol * srcTileW;
+const sy = srcRow * srcTileH;
+puzzleCtx.drawImage(p.img, sx, sy, srcTileW, srcTileH, dx, dy, tileW, tileH);
+if (pieceIdx === slotIdx) {
+puzzleCtx.strokeStyle = "rgba(52, 211, 153, 0.72)";
+puzzleCtx.lineWidth = Math.max(2, Math.round(w * 0.005));
+puzzleCtx.strokeRect(dx + 1, dy + 1, tileW - 2, tileH - 2);
+} else {
+puzzleCtx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+puzzleCtx.lineWidth = Math.max(1.5, Math.round(w * 0.003));
+puzzleCtx.strokeRect(dx + 0.5, dy + 0.5, tileW - 1, tileH - 1);
+}
+if (slotIdx === p.selected) {
+puzzleCtx.fillStyle = "rgba(56, 189, 248, 0.24)";
+puzzleCtx.fillRect(dx, dy, tileW, tileH);
+puzzleCtx.strokeStyle = "#38bdf8";
+puzzleCtx.lineWidth = Math.max(4, Math.round(w * 0.011));
+puzzleCtx.strokeRect(dx + 2, dy + 2, tileW - 4, tileH - 4);
+}
+}
+}
+function handlePuzzleComplete(card) {
+if (!activePuzzle) return;
+const total = activePuzzle.cols * activePuzzle.rows;
+activePuzzle = null;
+el.modalMedia.classList.remove("is-puzzle");
+el.modalMedia.classList.remove("is-locked");
+state.progressMap.delete(card.key);
+state.unlockedSet.add(card.key);
+saveProgress();
+saveUnlocked();
+setCardMetaVisibility(true);
+updatePuzzleStatus(total, total, card.rarity, true);
+el.modalImg.onload = () => {
+el.modalPuzzleCanvas.hidden = true;
+el.modalImg.hidden = false;
+el.modalImgFallback.hidden = true;
+adjustModalScale();
 };
-targets.img.onload = finish;
-targets.img.onerror = () => {
-targets.img.hidden = true;
-targets.imgFallback.hidden = false;
-finish();
+el.modalImg.onerror = () => {
+el.modalPuzzleCanvas.hidden = true;
+el.modalImg.hidden = true;
+el.modalImgFallback.hidden = false;
+adjustModalScale();
 };
-targets.img.src = card.imgSrc;
-if (targets.img.complete && targets.img.naturalWidth > 0) {
-finish();
+el.modalImg.src = card.imgSrc;
+if (el.modalImg.complete && el.modalImg.naturalWidth > 0) {
+el.modalPuzzleCanvas.hidden = true;
+el.modalImg.hidden = false;
+el.modalImgFallback.hidden = true;
+adjustModalScale();
 }
-});
+const rect = el.modalCardHolder.getBoundingClientRect();
+const cx = rect.width > 0 ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
+const cy = rect.height > 0 ? rect.top + rect.height * 0.45 : window.innerHeight * 0.45;
+playRarityStageFx(card.rarity, cx, cy);
+updateDexUI();
 }
-function prepareLockedGachaCard(card, initialSplats) {
-renderSeqToken += 1;
-const token = renderSeqToken;
-lockedCardAspect = 0;
-applyFixedCardMediaHeight(0);
-const gachaTargets = {
-cardEl: el.cardEl,
-no: el.cardNo,
-name: el.cardName,
-job: el.cardJob,
-img: el.cardImg,
-imgFallback: el.cardImgFallback,
-tagsViewport: el.cardTagsViewport,
-day: el.cardDay,
-title: el.cardTitle
-};
-applyCardTextData(card, gachaTargets, false);
-el.cardMedia.classList.add("is-locked");
-el.cardImgFallback.hidden = true;
-el.cardImg.onload = null;
-el.cardImg.onerror = null;
-el.cardImg.removeAttribute("src");
-el.cardImg.hidden = true;
-el.cardSplatCanvas.width = 322;
-el.cardSplatCanvas.height = 240;
-el.cardSplatCanvas.hidden = false;
-const loaderImg = new Image();
-loaderImg.decoding = "async";
-loaderImg.referrerPolicy = "no-referrer";
-return new Promise((resolve) => {
-let settled = false;
-const finish = (ok) => {
-if (settled) return;
-settled = true;
-if (token === renderSeqToken && el.cardScene.classList.contains("active")) {
-applyFixedCardMediaHeight(lockedCardAspect);
-adjustCardScale();
-}
-resolve(ok ? loaderImg : null);
-};
-loaderImg.onload = () => {
-if (token !== renderSeqToken) {
-finish(false);
+function onPuzzleCanvasClick(e) {
+if (!activePuzzle) return;
+const rect = el.modalPuzzleCanvas.getBoundingClientRect();
+if (rect.width <= 0 || rect.height <= 0) return;
+const nx = (e.clientX - rect.left) * inv(rect.width);
+const ny = (e.clientY - rect.top) * inv(rect.height);
+if (nx < 0 || nx >= 1 || ny < 0 || ny >= 1) return;
+const col = Math.min(activePuzzle.cols - 1, Math.floor(nx * activePuzzle.cols));
+const row = Math.min(activePuzzle.rows - 1, Math.floor(ny * activePuzzle.rows));
+const slotIdx = row * activePuzzle.cols + col;
+if (activePuzzle.selected === -1) {
+activePuzzle.selected = slotIdx;
+drawPuzzleBoard();
 return;
 }
-const natW = loaderImg.naturalWidth || 322;
-const natH = loaderImg.naturalHeight || 240;
-lockedCardAspect = natH * inv(natW);
-const cw = Math.min(natW, 640);
-const ch = Math.max(1, Math.round(cw * natH * inv(natW)));
-el.cardSplatCanvas.width = cw;
-el.cardSplatCanvas.height = ch;
-applyFixedCardMediaHeight(lockedCardAspect);
-renderSplatFrameTo(el.cardSplatCanvas, splatCtx, loaderImg, initialSplats, -1, 1, null);
-finish(true);
-};
-loaderImg.onerror = () => {
-if (token !== renderSeqToken) {
-finish(false);
+if (activePuzzle.selected === slotIdx) {
+activePuzzle.selected = -1;
+drawPuzzleBoard();
 return;
 }
-el.cardSplatCanvas.hidden = true;
-el.cardImgFallback.hidden = false;
-finish(false);
-};
-loaderImg.src = card.imgSrc;
-if (loaderImg.complete && loaderImg.naturalWidth > 0) {
-loaderImg.onload();
+const prevIdx = activePuzzle.selected;
+const tmp = activePuzzle.order[prevIdx];
+activePuzzle.order[prevIdx] = activePuzzle.order[slotIdx];
+activePuzzle.order[slotIdx] = tmp;
+activePuzzle.selected = -1;
+const correct = countCorrectPieces(activePuzzle.order);
+const total = activePuzzle.order.length;
+const card = activePuzzle.card;
+if (correct === total) {
+drawPuzzleBoard();
+spawnSwapBurst(e.clientX, e.clientY, card.rarity);
+handlePuzzleComplete(card);
+return;
 }
+state.progressMap.set(card.key, {
+cols: activePuzzle.cols,
+rows: activePuzzle.rows,
+order: activePuzzle.order.slice(),
+correct,
+total
 });
+saveProgress();
+drawPuzzleBoard();
+updatePuzzleStatus(correct, total, card.rarity, false);
+if (activePuzzle.order[slotIdx] === slotIdx || activePuzzle.order[prevIdx] === prevIdx) {
+spawnSwapBurst(e.clientX, e.clientY, card.rarity);
 }
-function revealUnlockedCardImage(card) {
-el.cardTitle.textContent = card.title;
-el.cardTitle.title = card.title;
-el.cardTitle.href = card.link;
-el.cardDay.textContent = card.day;
-el.cardDay.href = card.link;
-setCardMetaVisibility({
-name: el.cardName,
-job: el.cardJob,
-day: el.cardDay,
-title: el.cardTitle,
-tagsViewport: el.cardTagsViewport
-}, true);
-return new Promise((resolve) => {
-el.cardMedia.classList.remove("is-locked");
-el.cardImgFallback.hidden = true;
-el.cardImg.decoding = "async";
-el.cardImg.referrerPolicy = "no-referrer";
-let settled = false;
-const finish = (ok) => {
-if (settled) return;
-settled = true;
-el.cardSplatCanvas.hidden = true;
-el.cardImg.hidden = !ok;
-el.cardImgFallback.hidden = ok;
-if (ok && el.cardImg.naturalWidth > 0 && el.cardImg.naturalHeight > 0) {
-lockedCardAspect = el.cardImg.naturalHeight * inv(el.cardImg.naturalWidth);
+updateDexUI();
 }
-applyFixedCardMediaHeight(lockedCardAspect);
-if (el.cardScene.classList.contains("active")) {
-adjustCardScale();
-requestAnimationFrame(() => {
-applyFixedCardMediaHeight(lockedCardAspect);
-adjustCardScale();
-});
-}
-resolve();
-};
-el.cardImg.onload = () => finish(true);
-el.cardImg.onerror = () => finish(false);
-el.cardImg.src = card.imgSrc;
-if (el.cardImg.complete && el.cardImg.naturalWidth > 0) {
-finish(true);
-}
-});
+function closeDexModal() {
+modalSeqToken += 1;
+activePuzzle = null;
+clearFxOverlays();
+el.modalMedia.classList.remove("is-puzzle");
+el.modalMedia.classList.remove("is-locked");
+el.modalPuzzleStatus.hidden = true;
+el.dexModal.classList.remove("open");
+updateDexUI();
 }
 function openDexModal(card) {
 const unlocked = isCardUnlocked(card);
 modalSeqToken += 1;
 const token = modalSeqToken;
+activePuzzle = null;
+clearFxOverlays();
 lockedModalViewportW = window.innerWidth;
-lockedModalMaxH = Math.max(240, window.innerHeight - 70);
+lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 el.modalCardScaler.style.height = "auto";
-el.modalCardEl.style.transform = "scale(1)";
-const modalTargets = {
-cardEl: el.modalCardEl,
-no: el.modalNo,
-name: el.modalName,
-job: el.modalJob,
-img: el.modalImg,
-imgFallback: el.modalImgFallback,
-tagsViewport: el.modalTagsViewport,
-day: el.modalDay,
-title: el.modalTitle,
-onImgReady: adjustModalScale
-};
-if (unlocked) {
-el.modalMedia.classList.remove("is-locked");
-el.modalSplatCanvas.hidden = true;
-fillCardView(card, modalTargets, true);
-} else {
-const splats = getCardSplats(card.key);
-applyCardTextData(card, modalTargets, false);
-el.modalMedia.classList.add("is-locked");
-el.modalImgFallback.hidden = true;
+el.modalCardHolder.style.transform = "scale(1)";
 el.modalImg.onload = null;
 el.modalImg.onerror = null;
+el.modalImgFallback.hidden = true;
+if (unlocked) {
+applyModalTextData(card, true);
+el.modalMedia.classList.remove("is-locked");
+el.modalMedia.classList.remove("is-puzzle");
+el.modalPuzzleCanvas.hidden = true;
+el.modalPuzzleStatus.hidden = true;
+el.modalImg.hidden = false;
+el.modalImg.decoding = "async";
+el.modalImg.referrerPolicy = "no-referrer";
+el.modalImg.onload = () => {
+if (token !== modalSeqToken) return;
+adjustModalScale();
+};
+el.modalImg.onerror = () => {
+if (token !== modalSeqToken) return;
+el.modalImg.hidden = true;
+el.modalImgFallback.hidden = false;
+adjustModalScale();
+};
+el.modalImg.src = card.imgSrc;
+if (el.modalImg.complete && el.modalImg.naturalWidth > 0) {
+adjustModalScale();
+}
+} else {
+applyModalTextData(card, false);
+el.modalMedia.classList.add("is-locked");
+el.modalMedia.classList.add("is-puzzle");
 el.modalImg.removeAttribute("src");
 el.modalImg.hidden = true;
-el.modalSplatCanvas.width = 322;
-el.modalSplatCanvas.height = 240;
-el.modalSplatCanvas.hidden = false;
+el.modalPuzzleCanvas.width = 322;
+el.modalPuzzleCanvas.height = 420;
+el.modalPuzzleCanvas.hidden = false;
+el.modalPuzzleStatus.hidden = false;
+el.modalPuzzleStatus.classList.remove("is-done");
+el.modalPuzzleStatus.textContent = "読込中...";
 const loaderImg = new Image();
 loaderImg.decoding = "async";
 loaderImg.referrerPolicy = "no-referrer";
 loaderImg.onload = () => {
 if (token !== modalSeqToken) return;
 const natW = loaderImg.naturalWidth || 322;
-const natH = loaderImg.naturalHeight || 240;
+const natH = loaderImg.naturalHeight || 420;
 const cw = Math.min(natW, 640);
 const ch = Math.max(1, Math.round(cw * natH * inv(natW)));
-el.modalSplatCanvas.width = cw;
-el.modalSplatCanvas.height = ch;
-renderSplatFrameTo(el.modalSplatCanvas, modalSplatCtx, loaderImg, splats, -1, 1, null);
+el.modalPuzzleCanvas.width = cw;
+el.modalPuzzleCanvas.height = ch;
+const grid = getPuzzleGrid(card.rarity, natW, natH);
+const total = grid.cols * grid.rows;
+const saved = state.progressMap.get(card.key);
+let order;
+if (saved && saved.cols === grid.cols && saved.rows === grid.rows && isValidOrder(saved.order, total)) {
+order = saved.order.slice();
+} else {
+order = makeShuffledOrder(total);
+state.progressMap.set(card.key, {
+cols: grid.cols,
+rows: grid.rows,
+order: order.slice(),
+correct: countCorrectPieces(order),
+total
+});
+saveProgress();
+}
+activePuzzle = {
+card,
+img: loaderImg,
+cols: grid.cols,
+rows: grid.rows,
+order,
+selected: -1
+};
+drawPuzzleBoard();
+updatePuzzleStatus(countCorrectPieces(order), total, card.rarity, false);
 adjustModalScale();
 };
 loaderImg.onerror = () => {
 if (token !== modalSeqToken) return;
-el.modalSplatCanvas.hidden = true;
+el.modalPuzzleCanvas.hidden = true;
+el.modalMedia.classList.remove("is-puzzle");
 el.modalImgFallback.hidden = false;
+el.modalPuzzleStatus.hidden = true;
 adjustModalScale();
 };
 loaderImg.src = card.imgSrc;
@@ -2797,17 +2077,6 @@ loaderImg.onload();
 }
 el.dexModal.classList.add("open");
 setTimeout(adjustModalScale, 20);
-}
-function clearCardAnims() {
-abortActiveAim();
-el.cardEl.getAnimations().forEach((a) => a.cancel());
-el.stage.getAnimations().forEach((a) => a.cancel());
-el.packBody.getAnimations().forEach((a) => a.cancel());
-el.packTop.getAnimations().forEach((a) => a.cancel());
-el.packBottom.getAnimations().forEach((a) => a.cancel());
-el.tearBeam.getAnimations().forEach((a) => a.cancel());
-el.packSpill.getAnimations().forEach((a) => a.cancel());
-clearFxOverlays();
 }
 function collectAllTagsOrdered() {
 const present = new Set();
@@ -2901,7 +2170,7 @@ return selectedTags.every((t) => effList.includes(t));
 return selectedNames.every((n) => card.names.includes(n));
 }
 function updateDexUI() {
-el.dexSummary.textContent = "図鑑一覧";
+el.dexSummary.textContent = "一覧と";
 const ctrlFrag = document.createDocumentFragment();
 ["ALL", ...RARITY_ORDER].forEach((f) => {
 const btn = document.createElement("button");
@@ -2971,7 +2240,7 @@ const pageCards = filteredCards.slice(startIdx, startIdx + DEX_PER_PAGE);
 const galFrag = document.createDocumentFragment();
 pageCards.forEach((card) => {
 const unlocked = isCardUnlocked(card);
-const cov = getCardCoverage(card.key);
+const prog = getCardProgress(card);
 const item = document.createElement("div");
 if (unlocked) {
 item.className = "dex-card theme-" + card.rarity;
@@ -3003,9 +2272,13 @@ const progBar = document.createElement("div");
 progBar.className = "dex-progress-bar";
 const progFill = document.createElement("div");
 progFill.className = "dex-progress-fill";
-progFill.style.transform = "scaleX(" + Math.min(1, cov * inv(UNLOCK_COVERAGE)).toFixed(3) + ")";
+progFill.style.transform = "scaleX(" + prog.ratio.toFixed(3) + ")";
 progBar.appendChild(progFill);
+const progLabel = document.createElement("div");
+progLabel.className = "dex-progress-label";
+progLabel.textContent = prog.correct + " / " + prog.total;
 progBox.appendChild(progBar);
+progBox.appendChild(progLabel);
 thumbWrap.appendChild(progBox);
 }
 item.addEventListener("click", () => openDexModal(card));
@@ -3135,195 +2408,13 @@ el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
 frag.appendChild(nextBtn);
 el.dexPager.replaceChildren(frag);
 }
-async function openPackSequence() {
-if (state.opening || state.aiming || state.cards.length === 0) return;
-const card = pickRandomCard();
-if (!card) {
-alert("全て獲得しました。");
-return;
-}
-state.opening = true;
-el.openBtn.disabled = true;
-el.againBtn.disabled = true;
-const wasUnlocked = isCardUnlocked(card);
-const initialSplats = wasUnlocked ? [] : getCardSplats(card.key);
-clearCardAnims();
-el.cardScene.classList.remove("active");
-let imgPromise;
-if (wasUnlocked) {
-el.cardMedia.classList.remove("is-locked");
-el.cardSplatCanvas.hidden = true;
-imgPromise = fillCardView(card, {
-cardEl: el.cardEl,
-no: el.cardNo,
-name: el.cardName,
-job: el.cardJob,
-img: el.cardImg,
-imgFallback: el.cardImgFallback,
-tagsViewport: el.cardTagsViewport,
-day: el.cardDay,
-title: el.cardTitle,
-onImgReady: () => {
-if (el.cardScene.classList.contains("active")) adjustCardScale();
-}
-}, true);
-} else {
-imgPromise = prepareLockedGachaCard(card, initialSplats);
-}
-el.packWrap.classList.remove("hidden");
-el.packTop.style.transform = "";
-el.packTop.style.opacity = "1";
-el.packBottom.style.transform = "";
-el.packBottom.style.opacity = "1";
-el.packSpill.style.opacity = "0";
-el.tearBeam.style.opacity = "0";
-el.tearBeam.style.transform = "scaleX(0)";
-const shakeDur = card.rarity === "UR" ? 980 : card.rarity === "SSR" ? 840 : card.rarity === "SR" ? 700 : card.rarity === "R" ? 520 : 520;
-await el.packBody.animate([
-{ transform: "translate(0px, 0px)", offset: 0 },
-{ transform: "translate(-5px, 2px)", offset: 0.18 },
-{ transform: "translate(6px, -3px)", offset: 0.36 },
-{ transform: "translate(-7px, 2px)", offset: 0.54 },
-{ transform: "translate(7px, -2px)", offset: 0.72 },
-{ transform: "translate(-4px, 1px)", offset: 0.88 },
-{ transform: "translate(0px, 0px)", offset: 1 }
-], { duration: shakeDur, easing: "ease-in-out" }).finished;
-if (card.rarity !== "N") {
-const spillColors = {
-R: "#7dd3fc",
-SR: "#34d399",
-SSR: "#ffd700",
-UR: "linear-gradient(90deg, #ff7eb3, #ffd86f, #7afcff, #b28dff)"
-};
-const beamGlows = {
-R: "0 0 18px #fff, 0 0 38px #38bdf8",
-SR: "0 0 24px #fff, 0 0 48px #34d399",
-SSR: "0 0 28px #fff, 0 0 60px #ffd700",
-UR: "0 0 34px #fff, 0 0 70px #ff7eb3"
-};
-el.packSpill.style.background = spillColors[card.rarity];
-el.tearBeam.style.boxShadow = beamGlows[card.rarity];
-el.tearBeam.animate([
-{ opacity: 1, transform: "scaleX(0)", offset: 0 },
-{ opacity: 1, transform: "scaleX(1)", offset: 0.65 },
-{ opacity: 0, transform: "scaleX(1)", offset: 1 }
-], { duration: 400, easing: "ease-out", fill: "forwards" });
-el.packSpill.animate([
-{ opacity: 0, transform: "scaleY(0.5)", offset: 0 },
-{ opacity: 0.95, transform: "scaleY(1.6)", offset: 0.58 },
-{ opacity: 0, transform: "scaleY(2.1)", offset: 1 }
-], { duration: 580, easing: "ease-out" });
-await wait(card.rarity === "UR" ? 360 : card.rarity === "SSR" ? 280 : card.rarity === "SR" ? 220 : 160);
-} else {
-await wait(160);
-}
-const topAnim = el.packTop.animate([
-{ transform: "translateY(0px)", opacity: 1 },
-{ transform: "translateY(-130px)", opacity: 0 }
-], { duration: 360, easing: "ease-out", fill: "forwards" });
-const botAnim = el.packBottom.animate([
-{ transform: "translateY(0px)", opacity: 1 },
-{ transform: "translateY(76px)", opacity: 0 }
-], { duration: 360, easing: "ease-in", fill: "forwards" });
-await Promise.all([topAnim.finished, botAnim.finished, Promise.race([imgPromise, wait(2500)])]);
-lockedCardViewportW = window.innerWidth;
-lockedCardMaxH = Math.max(240, window.innerHeight - 120);
-el.packWrap.classList.add("hidden");
-el.cardScene.classList.add("active");
-applyFixedCardMediaHeight(lockedCardAspect);
-adjustCardScale();
-const rect = el.stage.getBoundingClientRect();
-const cx = rect.left + rect.width * 0.5;
-const cy = rect.top + rect.height * 0.45;
-if (card.rarity !== "N") {
-playRarityStageFx(card.rarity, cx, cy);
-const veilColors = {
-R: "rgba(186, 230, 253, 0.85)",
-SR: "rgba(167, 243, 208, 0.92)",
-SSR: "rgba(254, 240, 138, 0.95)",
-UR: "linear-gradient(135deg, rgba(255, 126, 179, 0.94), rgba(255, 216, 111, 0.94), rgba(122, 252, 255, 0.94), rgba(178, 141, 255, 0.94))"
-};
-el.cardRevealVeil.style.background = veilColors[card.rarity];
-const veilDur = card.rarity === "UR" ? 1150 : card.rarity === "SSR" ? 860 : card.rarity === "SR" ? 640 : 480;
-el.cardRevealVeil.animate([
-{ opacity: 0.95, offset: 0 },
-{ opacity: 0, offset: 1 }
-], { duration: veilDur, easing: "ease-out" });
-const fadeAnim = el.cardEl.animate([
-{ opacity: 0.08 },
-{ opacity: 1 }
-], { duration: card.rarity === "UR" ? 560 : 400, easing: "ease-out", fill: "forwards" });
-await fadeAnim.finished;
-el.cardEl.style.opacity = "1";
-fadeAnim.cancel();
-} else {
-el.cardEl.style.opacity = "1";
-}
-el.openBtn.disabled = false;
-el.againBtn.disabled = false;
-if (!wasUnlocked) {
-const loaderImg = await imgPromise;
-applyFixedCardMediaHeight(lockedCardAspect);
-adjustCardScale();
-state.opening = false;
-if (loaderImg) {
-const result = await runAimSession(card, loaderImg, initialSplats);
-if (result && !result.cancelled && result.unlockedNow) {
-if (card.rarity !== "N") {
-playRarityStageFx(card.rarity, cx, cy);
-}
-await revealUnlockedCardImage(card);
-}
-}
-} else {
-state.opening = false;
-}
-updateDexUI();
-el.openBtn.disabled = false;
-el.againBtn.disabled = false;
-}
-function resetToPack() {
-if (state.opening) return;
-if (state.aiming || activeAim) {
-abortActiveAim();
-}
-renderSeqToken += 1;
-clearCardAnims();
-cardScaleRatio = 1;
-lockedCardAspect = 0;
-applyFixedCardMediaHeight(0);
-el.cardScaler.style.height = "auto";
-el.cardHolder.style.transform = "scale(1)";
-el.cardEl.style.opacity = "1";
-el.cardScene.classList.remove("active");
-el.cardMedia.classList.remove("is-locked");
-el.cardSplatCanvas.hidden = true;
-el.cardImg.removeAttribute("src");
-el.cardImg.hidden = true;
-el.cardImgFallback.hidden = true;
-el.packWrap.classList.remove("hidden");
-el.packTop.style.transform = "";
-el.packTop.style.opacity = "1";
-el.packBottom.style.transform = "";
-el.packBottom.style.opacity = "1";
-el.packSpill.style.opacity = "0";
-el.tearBeam.style.opacity = "0";
-el.tearBeam.style.transform = "scaleX(0)";
-el.openBtn.disabled = state.cards.length === 0;
-el.againBtn.disabled = false;
-}
-el.cardMedia.addEventListener("contextmenu", (e) => {
-if (el.cardMedia.classList.contains("is-locked")) e.preventDefault();
-});
-el.cardMedia.addEventListener("dragstart", (e) => {
-if (el.cardMedia.classList.contains("is-locked")) e.preventDefault();
-});
 el.modalMedia.addEventListener("contextmenu", (e) => {
 if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
 el.modalMedia.addEventListener("dragstart", (e) => {
 if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
+el.modalPuzzleCanvas.addEventListener("click", onPuzzleCanvasClick);
 el.dexNameDrawerBtn.addEventListener("click", () => {
 state.dexDrawer = state.dexDrawer === "name" ? "none" : "name";
 updateDexUI();
@@ -3332,47 +2423,24 @@ el.dexTagDrawerBtn.addEventListener("click", () => {
 state.dexDrawer = state.dexDrawer === "tag" ? "none" : "tag";
 updateDexUI();
 });
-el.navGacha.addEventListener("click", () => switchView("gacha"));
-el.navDex.addEventListener("click", () => switchView("dex"));
-el.dupBtn.addEventListener("click", () => {
-state.allowDuplicate = !state.allowDuplicate;
-el.dupBtn.textContent = state.allowDuplicate ? "重複: ON" : "重複: OFF";
-el.dupBtn.classList.toggle("active", state.allowDuplicate);
-});
 el.resetBtn.addEventListener("click", () => {
-if (state.opening) return;
-if (window.confirm("獲得済みのデータをリセットしますか？")) {
-if (state.aiming || activeAim) {
-abortActiveAim();
-}
-state.splatMap.clear();
+if (window.confirm("解放済みとパズルの進行データをリセットしますか？")) {
+closeDexModal();
+state.progressMap.clear();
 state.unlockedSet.clear();
-saveSplats();
+saveProgress();
 saveUnlocked();
 state.dexTags = [];
 state.dexNames = [];
 state.dexPage = 1;
-resetToPack();
-switchView("gacha");
 updateDexUI();
 alert("リセットしました。");
 }
 });
 el.retryBtn.addEventListener("click", loadAllData);
-el.dexModalClose.addEventListener("click", () => el.dexModal.classList.remove("open"));
+el.dexModalClose.addEventListener("click", closeDexModal);
 el.dexModal.addEventListener("click", (e) => {
-if (e.target === el.dexModal) el.dexModal.classList.remove("open");
-});
-el.openBtn.addEventListener("click", openPackSequence);
-el.packBody.addEventListener("click", openPackSequence);
-el.packBody.addEventListener("keydown", (e) => {
-if (e.key === "Enter" || e.key === " ") {
-e.preventDefault();
-openPackSequence();
-}
-});
-el.againBtn.addEventListener("click", () => {
-resetToPack();
+if (e.target === el.dexModal) closeDexModal();
 });
 loadSaveData();
 updateDexUI();
