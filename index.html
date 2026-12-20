@@ -15,6 +15,17 @@ box-sizing: border-box;
 margin: 0;
 padding: 0;
 }
+html.is-puzzle-playing,
+body.is-puzzle-playing {
+overflow: hidden !important;
+overscroll-behavior: none !important;
+overscroll-behavior-x: none !important;
+overscroll-behavior-y: none !important;
+user-select: none !important;
+-webkit-user-select: none !important;
+-webkit-touch-callout: none !important;
+touch-action: none;
+}
 body {
 min-height: 100vh;
 min-height: 100svh;
@@ -768,6 +779,22 @@ overflow-y: auto;
 .dex-modal.open {
 display: flex;
 }
+.dex-modal.is-puzzle-playing {
+overflow: hidden !important;
+overscroll-behavior: none !important;
+overscroll-behavior-x: none !important;
+overscroll-behavior-y: none !important;
+user-select: none !important;
+-webkit-user-select: none !important;
+-webkit-touch-callout: none !important;
+touch-action: none;
+}
+.dex-modal.is-puzzle-playing * {
+user-select: none !important;
+-webkit-user-select: none !important;
+-webkit-touch-callout: none !important;
+-webkit-user-drag: none;
+}
 .modal-card-scaler {
 align-self: stretch;
 display: flex;
@@ -791,6 +818,17 @@ justify-content: center;
 gap: 8px;
 flex-wrap: wrap;
 z-index: 78;
+}
+.dex-modal-scatter {
+appearance: none;
+border: 1px solid rgba(56, 189, 248, 0.55);
+background: rgba(14, 116, 144, 0.92);
+color: #f8fafc;
+font-size: 12px;
+font-weight: 800;
+padding: 8px 18px;
+border-radius: 9999px;
+cursor: pointer;
 }
 .dex-modal-close {
 appearance: none;
@@ -875,6 +913,7 @@ to { transform: scale(1.85); opacity: 0; }
 </div>
 </div>
 <div class="modal-puzzle-bar">
+<button type="button" class="dex-modal-scatter" id="dex-modal-scatter" hidden="">散らす</button>
 <button type="button" class="dex-modal-close" id="dex-modal-close">戻る</button>
 </div>
 </div>
@@ -897,13 +936,6 @@ const HTML_MIME = "text" + SLASH_CH + "html";
 const inv = (n) => Math.pow(n, -1);
 const mod = (a, b) => a - Math.floor(a * inv(b)) * b;
 const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
-function triggerVibrate(pattern) {
-try {
-if (typeof navigator !== "undefined") {
-navigator.vibrate?.(pattern);
-}
-} catch (e) {}
-}
 const state = {
 tagMap: {},
 tagOrder: [],
@@ -962,6 +994,7 @@ modalImgFallback: document.getElementById("modal-img-fallback"),
 modalTagsViewport: document.getElementById("modal-tags-viewport"),
 modalDay: document.getElementById("modal-day"),
 modalTitle: document.getElementById("modal-title"),
+dexModalScatter: document.getElementById("dex-modal-scatter"),
 dexModalClose: document.getElementById("dex-modal-close")
 };
 const ctx = el.canvas.getContext("2d", { alpha: true });
@@ -971,8 +1004,30 @@ let particles = [];
 let animFrameId = null;
 let modalSeqToken = 0;
 let activePuzzle = null;
+let puzzleLockActive = false;
 let lockedModalViewportW = window.innerWidth;
 let lockedModalMaxH = Math.max(240, window.innerHeight - 96);
+function onPuzzleTouchGuard(e) {
+if (!activePuzzle) return;
+const t = e.target;
+if (t && t.closest && (t.closest("#dex-modal-close") || t.closest("#dex-modal-scatter"))) return;
+if (e.cancelable) e.preventDefault();
+}
+function setPuzzleLockMode(locked) {
+const next = !!locked;
+document.documentElement.classList.toggle("is-puzzle-playing", next);
+document.body.classList.toggle("is-puzzle-playing", next);
+el.dexModal.classList.toggle("is-puzzle-playing", next);
+if (next && !puzzleLockActive) {
+puzzleLockActive = true;
+document.addEventListener("touchstart", onPuzzleTouchGuard, { passive: false });
+document.addEventListener("touchmove", onPuzzleTouchGuard, { passive: false });
+} else if (!next && puzzleLockActive) {
+puzzleLockActive = false;
+document.removeEventListener("touchstart", onPuzzleTouchGuard, { passive: false });
+document.removeEventListener("touchmove", onPuzzleTouchGuard, { passive: false });
+}
+}
 function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
 }
@@ -1099,68 +1154,101 @@ const tileH = bh * inv(rows);
 const vw = window.innerWidth;
 const vh = window.innerHeight;
 const margin = 6;
-const minX = margin;
-const maxX = Math.max(margin, vw - tileW - margin);
-const minY = margin;
-const maxY = Math.max(margin, vh - tileH - margin);
-const spaceTop = by - minY;
-const spaceRight = maxX - (bx + bw);
-const spaceBottom = maxY - (by + bh);
-const spaceLeft = bx - minX;
-const order = [];
-for (let i = 0; i < p.pieces.length; i += 1) order.push(i);
-for (let i = order.length - 1; i > 0; i -= 1) {
-const j = Math.floor(Math.random() * (i + 1));
-const tmp = order[i];
-order[i] = order[j];
-order[j] = tmp;
+const lockedGids = new Set();
+for (let i = 0; i < p.pieces.length; i += 1) {
+if (p.pieces[i].locked) {
+lockedGids.add(p.pieces[i].gid);
 }
-for (let i = 0; i < order.length; i += 1) {
-const idx = order[i];
+}
+const groupMap = new Map();
+for (let i = 0; i < p.pieces.length; i += 1) {
+const pc = p.pieces[i];
+if (lockedGids.has(pc.gid)) continue;
+let arr = groupMap.get(pc.gid);
+if (!arr) {
+arr = [];
+groupMap.set(pc.gid, arr);
+}
+arr.push(i);
+}
+const groups = Array.from(groupMap.values());
+for (let i = groups.length - 1; i > 0; i -= 1) {
+const j = Math.floor(Math.random() * (i + 1));
+const tmp = groups[i];
+groups[i] = groups[j];
+groups[j] = tmp;
+}
+const spaceTop = by - margin;
+const spaceRight = vw - margin - (bx + bw);
+const spaceBottom = vh - margin - (by + bh);
+const spaceLeft = bx - margin;
+for (let i = 0; i < groups.length; i += 1) {
+const idxs = groups[i];
+let gMinX = Infinity;
+let gMinY = Infinity;
+let gMaxX = -Infinity;
+let gMaxY = -Infinity;
+for (let k = 0; k < idxs.length; k += 1) {
+const pc = p.pieces[idxs[k]];
+const px0 = bx + pc.nx * bw;
+const py0 = by + pc.ny * bh;
+if (px0 < gMinX) gMinX = px0;
+if (py0 < gMinY) gMinY = py0;
+if (px0 + tileW > gMaxX) gMaxX = px0 + tileW;
+if (py0 + tileH > gMaxY) gMaxY = py0 + tileH;
+}
+const gw = Math.max(tileW, gMaxX - gMinX);
+const gh = Math.max(tileH, gMaxY - gMinY);
+const maxX = Math.max(margin, vw - gw - margin);
+const maxY = Math.max(margin, vh - gh - margin);
 const side = mod(i, 4);
-let px = minX;
-let py = minY;
+let tx = margin;
+let ty = margin;
 if (side === 0) {
-px = minX + Math.random() * (maxX - minX);
-if (spaceTop > tileH + 6) {
-py = minY + Math.random() * Math.max(1, by - tileH - 4 - minY);
+tx = margin + Math.random() * Math.max(0, maxX - margin);
+if (spaceTop > gh + 6) {
+ty = margin + Math.random() * Math.max(0, by - gh - 4 - margin);
 } else if (spaceTop > 6) {
-py = minY + Math.random() * Math.max(1, spaceTop - 6);
+ty = margin + Math.random() * Math.max(0, spaceTop - 6);
 } else {
-py = minY + Math.random() * Math.max(1, Math.min(tileH * 0.4, maxY - minY));
+ty = margin + Math.random() * Math.max(0, Math.min(tileH * 0.4, maxY - margin));
 }
 } else if (side === 1) {
-py = minY + Math.random() * (maxY - minY);
+ty = margin + Math.random() * Math.max(0, maxY - margin);
 if (bx + bw + 4 <= maxX) {
-px = bx + bw + 4 + Math.random() * Math.max(1, maxX - (bx + bw + 4));
+tx = bx + bw + 4 + Math.random() * Math.max(0, maxX - (bx + bw + 4));
 } else if (spaceRight > 6) {
-px = bx + bw + Math.random() * Math.max(1, maxX - (bx + bw));
+tx = Math.min(maxX, bx + bw + Math.random() * Math.max(0, spaceRight - 6));
 } else {
-px = Math.max(minX, maxX - Math.random() * Math.max(1, Math.min(tileW * 0.4, maxX - minX)));
+tx = Math.max(margin, maxX - Math.random() * Math.max(0, Math.min(tileW * 0.4, maxX - margin)));
 }
 } else if (side === 2) {
-px = minX + Math.random() * (maxX - minX);
+tx = margin + Math.random() * Math.max(0, maxX - margin);
 if (by + bh + 4 <= maxY) {
-py = by + bh + 4 + Math.random() * Math.max(1, maxY - (by + bh + 4));
+ty = by + bh + 4 + Math.random() * Math.max(0, maxY - (by + bh + 4));
 } else if (spaceBottom > 6) {
-py = by + bh + Math.random() * Math.max(1, maxY - (by + bh));
+ty = Math.min(maxY, by + bh + Math.random() * Math.max(0, spaceBottom - 6));
 } else {
-py = Math.max(minY, maxY - Math.random() * Math.max(1, Math.min(tileH * 0.4, maxY - minY)));
+ty = Math.max(margin, maxY - Math.random() * Math.max(0, Math.min(tileH * 0.4, maxY - margin)));
 }
 } else {
-py = minY + Math.random() * (maxY - minY);
-if (bx - tileW - 4 >= minX) {
-px = minX + Math.random() * Math.max(1, bx - tileW - 4 - minX);
+ty = margin + Math.random() * Math.max(0, maxY - margin);
+if (bx - gw - 4 >= margin) {
+tx = margin + Math.random() * Math.max(0, bx - gw - 4 - margin);
 } else if (spaceLeft > 6) {
-px = minX + Math.random() * Math.max(1, spaceLeft - 6);
+tx = margin + Math.random() * Math.max(0, spaceLeft - 6);
 } else {
-px = minX + Math.random() * Math.max(1, Math.min(tileW * 0.4, maxX - minX));
+tx = margin + Math.random() * Math.max(0, Math.min(tileW * 0.4, maxX - margin));
 }
 }
-px = clamp(px, minX, maxX);
-py = clamp(py, minY, maxY);
-p.pieces[idx].nx = (px - bx) * inv(bw);
-p.pieces[idx].ny = (py - by) * inv(bh);
+tx = clamp(tx, margin, maxX);
+ty = clamp(ty, margin, maxY);
+const dnx = (tx - gMinX) * inv(bw);
+const dny = (ty - gMinY) * inv(bh);
+for (let k = 0; k < idxs.length; k += 1) {
+p.pieces[idxs[k]].nx += dnx;
+p.pieces[idxs[k]].ny += dny;
+}
 }
 }
 function isValidPiecesData(pieces, total) {
@@ -2033,30 +2121,39 @@ const idx1 = r1 * cols + c1;
 const idx2 = r2 * cols + c2;
 return pieces[idx1].gid === pieces[idx2].gid;
 }
-function drawBoardSlotBg(boardW, boardH, cols, rows) {
+function drawBoardSlotBg(boardW, boardH, cols, rows, edges) {
 slotCtx.clearRect(0, 0, el.modalPuzzleCanvas.width, el.modalPuzzleCanvas.height);
 slotCtx.fillStyle = "#090d16";
 slotCtx.fillRect(0, 0, el.modalPuzzleCanvas.width, el.modalPuzzleCanvas.height);
-if (boardW <= 0 || boardH <= 0) return;
+if (boardW <= 0 || boardH <= 0 || !edges) return;
 const cw = el.modalPuzzleCanvas.width;
 const ch = el.modalPuzzleCanvas.height;
 const tw = cw * inv(cols);
 const th = ch * inv(rows);
-slotCtx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-slotCtx.lineWidth = 1;
-for (let c = 1; c < cols; c += 1) {
-const x = c * tw;
-slotCtx.beginPath();
-slotCtx.moveTo(x, 0);
-slotCtx.lineTo(x, ch);
-slotCtx.stroke();
-}
+const slotTabSize = Math.min(tw, th) * 0.22;
+slotCtx.strokeStyle = "rgba(148, 163, 184, 0.38)";
+slotCtx.lineWidth = Math.max(1.8, Math.min(2.8, Math.min(tw, th) * 0.045));
+slotCtx.lineCap = "round";
+slotCtx.lineJoin = "round";
 for (let r = 1; r < rows; r += 1) {
 const y = r * th;
+for (let c = 0; c < cols; c += 1) {
+const x1 = c * tw;
+const x2 = x1 + tw;
 slotCtx.beginPath();
-slotCtx.moveTo(0, y);
-slotCtx.lineTo(cw, y);
+traceJigsawEdge(slotCtx, x1, y, x2, y, -edges.hEdges[r][c], slotTabSize, true);
 slotCtx.stroke();
+}
+}
+for (let c = 1; c < cols; c += 1) {
+const x = c * tw;
+for (let r = 0; r < rows; r += 1) {
+const y1 = r * th;
+const y2 = y1 + th;
+slotCtx.beginPath();
+traceJigsawEdge(slotCtx, x, y1, x, y2, edges.vEdges[r][c], slotTabSize, true);
+slotCtx.stroke();
+}
 }
 }
 function drawPuzzleBoard() {
@@ -2087,7 +2184,7 @@ const scaleX = srcTileW * inv(tileW);
 const scaleY = srcTileH * inv(tileH);
 const srcPadX = padX * scaleX;
 const srcPadY = padY * scaleY;
-drawBoardSlotBg(bw, bh, cols, rows);
+drawBoardSlotBg(bw, bh, cols, rows, p.edges);
 const drawList = p.zOrder;
 const lineThin = Math.max(1.0, Math.min(1.6, Math.min(tileW, tileH) * 0.03));
 const now = Date.now();
@@ -2461,6 +2558,8 @@ if (activePuzzle.highlightTimer) {
 clearTimeout(activePuzzle.highlightTimer);
 }
 activePuzzle = null;
+setPuzzleLockMode(false);
+el.dexModalScatter.hidden = true;
 el.puzzlePlayCanvas.hidden = true;
 el.puzzlePlayCanvas.classList.remove("is-dragging");
 el.modalMedia.classList.remove("is-puzzle");
@@ -2493,7 +2592,6 @@ const rect = el.modalCardHolder.getBoundingClientRect();
 const cx = rect.width > 0 ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
 const cy = rect.height > 0 ? rect.top + rect.height * 0.45 : window.innerHeight * 0.45;
 playRarityStageFx(card.rarity, cx, cy);
-triggerVibrate([90, 50, 140, 50, 220]);
 updateDexUI();
 }
 function onPlayPointerDown(e) {
@@ -2560,11 +2658,6 @@ return;
 if (result.mergedAny || result.lockedNow) {
 pushOverlappingPiecesAway(p, gid);
 triggerHighlight(p, gid);
-if (result.mergedAny) {
-triggerVibrate([35, 30, 50]);
-} else {
-triggerVibrate(35);
-}
 }
 state.progressMap.set(card.key, {
 cols: p.cols,
@@ -2583,12 +2676,39 @@ spawnSwapBurst(e.clientX, e.clientY, card.rarity);
 }
 updateDexUI();
 }
+function scatterActivePuzzle() {
+if (!activePuzzle) return;
+const p = activePuzzle;
+p.dragGid = -1;
+p.dragPointerId = null;
+p.dragBasePos = [];
+el.puzzlePlayCanvas.classList.remove("is-dragging");
+const rect = el.modalPuzzleCanvas.getBoundingClientRect();
+if (rect.width > 0 && rect.height > 0) {
+p.boardRect = rect;
+}
+scatterPiecesOutside(p);
+state.progressMap.set(p.card.key, {
+cols: p.cols,
+rows: p.rows,
+pieces: p.pieces.map((item) => ({
+nx: item.nx,
+ny: item.ny,
+gid: item.gid,
+locked: !!item.locked
+}))
+});
+saveProgress();
+drawPuzzleBoard();
+}
 function closeDexModal() {
 modalSeqToken += 1;
 if (activePuzzle && activePuzzle.highlightTimer) {
 clearTimeout(activePuzzle.highlightTimer);
 }
 activePuzzle = null;
+setPuzzleLockMode(false);
+el.dexModalScatter.hidden = true;
 el.puzzlePlayCanvas.hidden = true;
 el.puzzlePlayCanvas.classList.remove("is-dragging");
 clearFxOverlays();
@@ -2605,6 +2725,8 @@ if (activePuzzle && activePuzzle.highlightTimer) {
 clearTimeout(activePuzzle.highlightTimer);
 }
 activePuzzle = null;
+setPuzzleLockMode(false);
+el.dexModalScatter.hidden = true;
 el.puzzlePlayCanvas.hidden = true;
 el.puzzlePlayCanvas.classList.remove("is-dragging");
 clearFxOverlays();
@@ -2695,6 +2817,8 @@ highlightUntil: 0,
 highlightTimer: null
 };
 sendLockedGroupToBack(activePuzzle);
+setPuzzleLockMode(true);
+el.dexModalScatter.hidden = false;
 el.puzzlePlayCanvas.hidden = false;
 adjustModalScale();
 setTimeout(() => {
@@ -2720,6 +2844,8 @@ drawPuzzleBoard();
 };
 loaderImg.onerror = () => {
 if (token !== modalSeqToken) return;
+setPuzzleLockMode(false);
+el.dexModalScatter.hidden = true;
 el.modalPuzzleCanvas.hidden = true;
 el.puzzlePlayCanvas.hidden = true;
 el.modalMedia.classList.remove("is-puzzle");
@@ -3060,6 +3186,15 @@ el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
 frag.appendChild(nextBtn);
 el.dexPager.replaceChildren(frag);
 }
+document.addEventListener("selectstart", (e) => {
+if (activePuzzle) e.preventDefault();
+});
+document.addEventListener("dragstart", (e) => {
+if (activePuzzle) e.preventDefault();
+});
+document.addEventListener("contextmenu", (e) => {
+if (activePuzzle) e.preventDefault();
+});
 el.modalMedia.addEventListener("contextmenu", (e) => {
 if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
@@ -3096,9 +3231,10 @@ alert("リセットしました。");
 }
 });
 el.retryBtn.addEventListener("click", loadAllData);
+el.dexModalScatter.addEventListener("click", scatterActivePuzzle);
 el.dexModalClose.addEventListener("click", closeDexModal);
 el.dexModal.addEventListener("click", (e) => {
-if (e.target === el.dexModal) closeDexModal();
+if (e.target === el.dexModal && !activePuzzle) closeDexModal();
 });
 loadSaveData();
 updateDexUI();
