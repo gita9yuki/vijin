@@ -896,6 +896,14 @@ const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
 const inv = (n) => Math.pow(n, -1);
 const mod = (a, b) => a - Math.floor(a * inv(b)) * b;
+const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+function triggerVibrate(pattern) {
+try {
+if (typeof navigator !== "undefined") {
+navigator.vibrate?.(pattern);
+}
+} catch (e) {}
+}
 const state = {
 tagMap: {},
 tagOrder: [],
@@ -967,6 +975,11 @@ let lockedModalViewportW = window.innerWidth;
 let lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
+}
+function isBorderPieceIdx(idx, cols, rows) {
+const r = Math.floor(idx * inv(cols));
+const c = idx - r * cols;
+return r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
 }
 function getPuzzleGrid(rarity, natW, natH) {
 const base = PUZZLE_GRID_BY_RARITY[rarity] || { cols: 5, rows: 7 };
@@ -1059,68 +1072,96 @@ traceJigsawEdge(c, x1, y1, x, y1, bottomDir, tabSize, false);
 traceJigsawEdge(c, x, y1, x, y, leftDir, tabSize, false);
 c.closePath();
 }
-function hasBadInitialPlacement(order, cols, rows) {
-const total = cols * rows;
-for (let slot = 0; slot < total; slot += 1) {
-const p = order[slot];
-if (p === slot) return true;
-const sr = Math.floor(slot * inv(cols));
-const sc = slot - sr * cols;
-const pr = Math.floor(p * inv(cols));
-const pc = p - pr * cols;
-if (sc + 1 < cols) {
-const pRight = order[slot + 1];
-const pr2 = Math.floor(pRight * inv(cols));
-const pc2 = pRight - pr2 * cols;
-if (pr2 === pr && pc2 === pc + 1) return true;
-}
-if (sr + 1 < rows) {
-const pDown = order[slot + cols];
-const pr2 = Math.floor(pDown * inv(cols));
-const pc2 = pDown - pr2 * cols;
-if (pr2 === pr + 1 && pc2 === pc) return true;
-}
-}
-return false;
-}
-function makeShuffledOrder(cols, rows) {
-const total = cols * rows;
-const arr = [];
-for (let i = 0; i < total; i += 1) arr.push(i);
-for (let attempt = 0; attempt < 200; attempt += 1) {
-for (let i = total - 1; i > 0; i -= 1) {
-const j = Math.floor(Math.random() * (i + 1));
-const tmp = arr[i];
-arr[i] = arr[j];
-arr[j] = tmp;
-}
-if (!hasBadInitialPlacement(arr, cols, rows)) return arr;
-}
-for (let slot = 0; slot < total; slot += 1) {
-if (arr[slot] === slot) {
-const target = mod(slot + 2, total);
-const tmp = arr[slot];
-arr[slot] = arr[target];
-arr[target] = tmp;
-}
-}
-return arr;
-}
 function buildInitialPieces(cols, rows) {
-const order = makeShuffledOrder(cols, rows);
-const pieces = new Array(cols * rows);
-for (let slot = 0; slot < order.length; slot += 1) {
-const pieceIdx = order[slot];
-const sr = Math.floor(slot * inv(cols));
-const sc = slot - sr * cols;
-pieces[pieceIdx] = {
-nx: sc * inv(cols),
-ny: sr * inv(rows),
-gid: pieceIdx,
+const total = cols * rows;
+const pieces = new Array(total);
+for (let i = 0; i < total; i += 1) {
+pieces[i] = {
+nx: 0,
+ny: 0,
+gid: i,
 locked: false
 };
 }
 return pieces;
+}
+function scatterPiecesOutside(p) {
+const rect = p.boardRect;
+if (!rect || rect.width <= 0 || rect.height <= 0) return;
+const bx = rect.left;
+const by = rect.top;
+const bw = rect.width;
+const bh = rect.height;
+const cols = p.cols;
+const rows = p.rows;
+const tileW = bw * inv(cols);
+const tileH = bh * inv(rows);
+const vw = window.innerWidth;
+const vh = window.innerHeight;
+const margin = 6;
+const minX = margin;
+const maxX = Math.max(margin, vw - tileW - margin);
+const minY = margin;
+const maxY = Math.max(margin, vh - tileH - margin);
+const spaceTop = by - minY;
+const spaceRight = maxX - (bx + bw);
+const spaceBottom = maxY - (by + bh);
+const spaceLeft = bx - minX;
+const order = [];
+for (let i = 0; i < p.pieces.length; i += 1) order.push(i);
+for (let i = order.length - 1; i > 0; i -= 1) {
+const j = Math.floor(Math.random() * (i + 1));
+const tmp = order[i];
+order[i] = order[j];
+order[j] = tmp;
+}
+for (let i = 0; i < order.length; i += 1) {
+const idx = order[i];
+const side = mod(i, 4);
+let px = minX;
+let py = minY;
+if (side === 0) {
+px = minX + Math.random() * (maxX - minX);
+if (spaceTop > tileH + 6) {
+py = minY + Math.random() * Math.max(1, by - tileH - 4 - minY);
+} else if (spaceTop > 6) {
+py = minY + Math.random() * Math.max(1, spaceTop - 6);
+} else {
+py = minY + Math.random() * Math.max(1, Math.min(tileH * 0.4, maxY - minY));
+}
+} else if (side === 1) {
+py = minY + Math.random() * (maxY - minY);
+if (bx + bw + 4 <= maxX) {
+px = bx + bw + 4 + Math.random() * Math.max(1, maxX - (bx + bw + 4));
+} else if (spaceRight > 6) {
+px = bx + bw + Math.random() * Math.max(1, maxX - (bx + bw));
+} else {
+px = Math.max(minX, maxX - Math.random() * Math.max(1, Math.min(tileW * 0.4, maxX - minX)));
+}
+} else if (side === 2) {
+px = minX + Math.random() * (maxX - minX);
+if (by + bh + 4 <= maxY) {
+py = by + bh + 4 + Math.random() * Math.max(1, maxY - (by + bh + 4));
+} else if (spaceBottom > 6) {
+py = by + bh + Math.random() * Math.max(1, maxY - (by + bh));
+} else {
+py = Math.max(minY, maxY - Math.random() * Math.max(1, Math.min(tileH * 0.4, maxY - minY)));
+}
+} else {
+py = minY + Math.random() * (maxY - minY);
+if (bx - tileW - 4 >= minX) {
+px = minX + Math.random() * Math.max(1, bx - tileW - 4 - minX);
+} else if (spaceLeft > 6) {
+px = minX + Math.random() * Math.max(1, spaceLeft - 6);
+} else {
+px = minX + Math.random() * Math.max(1, Math.min(tileW * 0.4, maxX - minX));
+}
+}
+px = clamp(px, minX, maxX);
+py = clamp(py, minY, maxY);
+p.pieces[idx].nx = (px - bx) * inv(bw);
+p.pieces[idx].ny = (py - by) * inv(bh);
+}
 }
 function isValidPiecesData(pieces, total) {
 if (!Array.isArray(pieces) || pieces.length !== total) return false;
@@ -2049,12 +2090,15 @@ const srcPadY = padY * scaleY;
 drawBoardSlotBg(bw, bh, cols, rows);
 const drawList = p.zOrder;
 const lineThin = Math.max(1.0, Math.min(1.6, Math.min(tileW, tileH) * 0.03));
+const now = Date.now();
+const hasHighlight = p.highlightGid >= 0 && now < p.highlightUntil;
 playCtx.lineCap = "round";
 playCtx.lineJoin = "round";
 for (let i = 0; i < drawList.length; i += 1) {
 const pieceIdx = drawList[i];
 const piece = p.pieces[pieceIdx];
 const isDraggingGid = p.dragGid >= 0 && piece.gid === p.dragGid;
+const isHighlightedGid = hasHighlight && piece.gid === p.highlightGid;
 const pr = Math.floor(pieceIdx * inv(cols));
 const pc = pieceIdx - pr * cols;
 const dx = bx + piece.nx * bw;
@@ -2082,6 +2126,9 @@ playCtx.drawImage(p.img, clampedSx, clampedSy, clampedSr - clampedSx, clampedSb 
 if (isDraggingGid) {
 playCtx.fillStyle = "rgba(56, 189, 248, 0.16)";
 playCtx.fillRect(dx - padX, dy - padY, tileW + padX * 2, tileH + padY * 2);
+} else if (isHighlightedGid) {
+playCtx.fillStyle = "rgba(250, 204, 21, 0.28)";
+playCtx.fillRect(dx - padX, dy - padY, tileW + padX * 2, tileH + padY * 2);
 }
 playCtx.restore();
 const x1 = dx + tileW;
@@ -2092,6 +2139,13 @@ traceJigsawEdge(playCtx, ex1, ey1, ex2, ey2, dir, tabSize, true);
 if (isDraggingGid) {
 playCtx.strokeStyle = "#38bdf8";
 playCtx.lineWidth = lineThin + 1.2;
+playCtx.stroke();
+} else if (isHighlightedGid) {
+playCtx.strokeStyle = "#facc15";
+playCtx.lineWidth = lineThin + 2.4;
+playCtx.stroke();
+playCtx.strokeStyle = "#ffffff";
+playCtx.lineWidth = lineThin + 0.6;
 playCtx.stroke();
 } else {
 playCtx.strokeStyle = "rgba(15, 23, 42, 0.52)";
@@ -2142,6 +2196,123 @@ free.push(idx);
 }
 p.zOrder = locked.concat(free);
 }
+function triggerHighlight(p, gid) {
+if (p.highlightTimer) {
+clearTimeout(p.highlightTimer);
+p.highlightTimer = null;
+}
+p.highlightGid = gid;
+p.highlightUntil = Date.now() + 560;
+const token = modalSeqToken;
+p.highlightTimer = setTimeout(() => {
+if (token !== modalSeqToken || !activePuzzle) return;
+if (activePuzzle.highlightGid === gid) {
+activePuzzle.highlightGid = -1;
+activePuzzle.highlightUntil = 0;
+activePuzzle.highlightTimer = null;
+drawPuzzleBoard();
+}
+}, 580);
+}
+function pushOverlappingPiecesAway(p, targetGid) {
+const rect = p.boardRect;
+if (!rect || rect.width <= 0 || rect.height <= 0) return;
+const bx = rect.left;
+const by = rect.top;
+const bw = rect.width;
+const bh = rect.height;
+const tileW = bw * inv(p.cols);
+const tileH = bh * inv(p.rows);
+const pad = Math.min(tileW, tileH) * 0.25;
+const vw = window.innerWidth;
+const vh = window.innerHeight;
+const margin = 6;
+const minVX = margin;
+const minVY = margin;
+const maxVX = vw - margin;
+const maxVY = vh - margin;
+const pieces = p.pieces;
+let tMinX = Infinity;
+let tMinY = Infinity;
+let tMaxX = -Infinity;
+let tMaxY = -Infinity;
+let hasTarget = false;
+const otherGroups = new Map();
+for (let i = 0; i < pieces.length; i += 1) {
+const pc = pieces[i];
+const px = bx + pc.nx * bw;
+const py = by + pc.ny * bh;
+if (pc.gid === targetGid) {
+hasTarget = true;
+if (px < tMinX) tMinX = px;
+if (py < tMinY) tMinY = py;
+if (px + tileW > tMaxX) tMaxX = px + tileW;
+if (py + tileH > tMaxY) tMaxY = py + tileH;
+} else if (!pc.locked) {
+let arr = otherGroups.get(pc.gid);
+if (!arr) {
+arr = [];
+otherGroups.set(pc.gid, arr);
+}
+arr.push(i);
+}
+}
+if (!hasTarget) return;
+const tCx = (tMinX + tMaxX) * 0.5;
+const tCy = (tMinY + tMaxY) * 0.5;
+let fallbackIndex = 0;
+otherGroups.forEach((idxs) => {
+let oMinX = Infinity;
+let oMinY = Infinity;
+let oMaxX = -Infinity;
+let oMaxY = -Infinity;
+for (let i = 0; i < idxs.length; i += 1) {
+const pc = pieces[idxs[i]];
+const px = bx + pc.nx * bw;
+const py = by + pc.ny * bh;
+if (px < oMinX) oMinX = px;
+if (py < oMinY) oMinY = py;
+if (px + tileW > oMaxX) oMaxX = px + tileW;
+if (py + tileH > oMaxY) oMaxY = py + tileH;
+}
+const overlapX = Math.min(tMaxX + pad, oMaxX) - Math.max(tMinX - pad, oMinX);
+const overlapY = Math.min(tMaxY + pad, oMaxY) - Math.max(tMinY - pad, oMinY);
+if (overlapX <= 0 || overlapY <= 0) return;
+const oCx = (oMinX + oMaxX) * 0.5;
+const oCy = (oMinY + oMaxY) * 0.5;
+let dx = oCx - tCx;
+let dy = oCy - tCy;
+let len = Math.hypot(dx, dy);
+if (len < 1) {
+const angle = fallbackIndex * 2.39996;
+fallbackIndex += 1;
+dx = Math.cos(angle);
+dy = Math.sin(angle);
+len = 1;
+}
+const ux = dx * inv(len);
+const uy = dy * inv(len);
+const pushX = Math.abs(ux) > 0.001 ? overlapX * inv(Math.abs(ux)) : 9999;
+const pushY = Math.abs(uy) > 0.001 ? overlapY * inv(Math.abs(uy)) : 9999;
+const dist = Math.min(pushX, pushY) + 8;
+let shiftX = ux * dist;
+let shiftY = uy * dist;
+const newMinX = oMinX + shiftX;
+const newMaxX = oMaxX + shiftX;
+const newMinY = oMinY + shiftY;
+const newMaxY = oMaxY + shiftY;
+if (newMinX < minVX) shiftX += minVX - newMinX;
+if (newMaxX > maxVX) shiftX -= newMaxX - maxVX;
+if (newMinY < minVY) shiftY += minVY - newMinY;
+if (newMaxY > maxVY) shiftY -= newMaxY - maxVY;
+const dnx = shiftX * inv(bw);
+const dny = shiftY * inv(bh);
+for (let i = 0; i < idxs.length; i += 1) {
+pieces[idxs[i]].nx += dnx;
+pieces[idxs[i]].ny += dny;
+}
+});
+}
 function hitTestPiece(p, clientX, clientY) {
 if (!p.boardRect || p.boardRect.width <= 0 || p.boardRect.height <= 0) return -1;
 const bx = p.boardRect.left;
@@ -2186,10 +2357,11 @@ const diffX = (pb.nx - pa.nx) - targetDx;
 const diffY = (pb.ny - pa.ny) - targetDy;
 if (Math.abs(diffX) <= tolX && Math.abs(diffY) <= tolY) {
 const otherGid = isAGroup ? pb.gid : pa.gid;
+const movingLocked = isAGroup ? pa.locked : pb.locked;
 const otherLocked = isAGroup ? pb.locked : pa.locked;
 let shiftX = 0;
 let shiftY = 0;
-if (otherLocked) {
+if (otherLocked && !movingLocked) {
 shiftX = isAGroup ? diffX : -diffX;
 shiftY = isAGroup ? diffY : -diffY;
 for (let k = 0; k < pieces.length; k += 1) {
@@ -2206,6 +2378,9 @@ for (let k = 0; k < pieces.length; k += 1) {
 if (pieces[k].gid === otherGid) {
 pieces[k].nx += shiftX;
 pieces[k].ny += shiftY;
+if (movingLocked) {
+pieces[k].locked = true;
+}
 }
 }
 }
@@ -2235,32 +2410,44 @@ mergedAny = true;
 }
 }
 let lockedNow = false;
-let refIdx = -1;
 let hasLocked = false;
 for (let i = 0; i < pieces.length; i += 1) {
-if (pieces[i].gid === movingGid) {
-if (refIdx < 0) refIdx = i;
-if (pieces[i].locked) hasLocked = true;
+if (pieces[i].gid === movingGid && pieces[i].locked) {
+hasLocked = true;
+break;
 }
 }
-if (refIdx >= 0 && !hasLocked) {
-const pr = Math.floor(refIdx * inv(cols));
-const pc = refIdx - pr * cols;
+if (!hasLocked) {
+let snapErrX = 0;
+let snapErrY = 0;
+let canSnap = false;
+for (let i = 0; i < pieces.length; i += 1) {
+if (pieces[i].gid !== movingGid) continue;
+if (!isBorderPieceIdx(i, cols, rows)) continue;
+const pr = Math.floor(i * inv(cols));
+const pc = i - pr * cols;
 const correctNx = pc * stepX;
 const correctNy = pr * stepY;
-const errX = correctNx - pieces[refIdx].nx;
-const errY = correctNy - pieces[refIdx].ny;
+const errX = correctNx - pieces[i].nx;
+const errY = correctNy - pieces[i].ny;
 if (Math.abs(errX) <= tolX && Math.abs(errY) <= tolY) {
+snapErrX = errX;
+snapErrY = errY;
+canSnap = true;
+break;
+}
+}
+if (canSnap) {
 for (let k = 0; k < pieces.length; k += 1) {
 if (pieces[k].gid === movingGid) {
-pieces[k].nx += errX;
-pieces[k].ny += errY;
+pieces[k].nx += snapErrX;
+pieces[k].ny += snapErrY;
 pieces[k].locked = true;
 }
 }
 lockedNow = true;
 }
-} else if (hasLocked) {
+} else {
 lockedNow = true;
 }
 if (lockedNow) {
@@ -2270,6 +2457,9 @@ return { mergedAny, lockedNow };
 }
 function handlePuzzleComplete(card) {
 if (!activePuzzle) return;
+if (activePuzzle.highlightTimer) {
+clearTimeout(activePuzzle.highlightTimer);
+}
 activePuzzle = null;
 el.puzzlePlayCanvas.hidden = true;
 el.puzzlePlayCanvas.classList.remove("is-dragging");
@@ -2303,6 +2493,7 @@ const rect = el.modalCardHolder.getBoundingClientRect();
 const cx = rect.width > 0 ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
 const cy = rect.height > 0 ? rect.top + rect.height * 0.45 : window.innerHeight * 0.45;
 playRarityStageFx(card.rarity, cx, cy);
+triggerVibrate([90, 50, 140, 50, 220]);
 updateDexUI();
 }
 function onPlayPointerDown(e) {
@@ -2366,6 +2557,15 @@ spawnSwapBurst(e.clientX, e.clientY, card.rarity);
 handlePuzzleComplete(card);
 return;
 }
+if (result.mergedAny || result.lockedNow) {
+pushOverlappingPiecesAway(p, gid);
+triggerHighlight(p, gid);
+if (result.mergedAny) {
+triggerVibrate([35, 30, 50]);
+} else {
+triggerVibrate(35);
+}
+}
 state.progressMap.set(card.key, {
 cols: p.cols,
 rows: p.rows,
@@ -2385,6 +2585,9 @@ updateDexUI();
 }
 function closeDexModal() {
 modalSeqToken += 1;
+if (activePuzzle && activePuzzle.highlightTimer) {
+clearTimeout(activePuzzle.highlightTimer);
+}
 activePuzzle = null;
 el.puzzlePlayCanvas.hidden = true;
 el.puzzlePlayCanvas.classList.remove("is-dragging");
@@ -2398,6 +2601,9 @@ function openDexModal(card) {
 const unlocked = isCardUnlocked(card);
 modalSeqToken += 1;
 const token = modalSeqToken;
+if (activePuzzle && activePuzzle.highlightTimer) {
+clearTimeout(activePuzzle.highlightTimer);
+}
 activePuzzle = null;
 el.puzzlePlayCanvas.hidden = true;
 el.puzzlePlayCanvas.classList.remove("is-dragging");
@@ -2456,6 +2662,7 @@ const total = grid.cols * grid.rows;
 const edges = makeJigsawEdges(grid.cols, grid.rows, card.key + "|" + grid.cols + "x" + grid.rows);
 const saved = state.progressMap.get(card.key);
 let pieces;
+let needsScatter = false;
 if (saved && saved.cols === grid.cols && saved.rows === grid.rows && isValidPiecesData(saved.pieces, total)) {
 pieces = saved.pieces.map((item) => ({
 nx: item.nx,
@@ -2465,17 +2672,7 @@ locked: !!item.locked
 }));
 } else {
 pieces = buildInitialPieces(grid.cols, grid.rows);
-state.progressMap.set(card.key, {
-cols: grid.cols,
-rows: grid.rows,
-pieces: pieces.map((item) => ({
-nx: item.nx,
-ny: item.ny,
-gid: item.gid,
-locked: !!item.locked
-}))
-});
-saveProgress();
+needsScatter = true;
 }
 const zOrder = [];
 for (let i = 0; i < total; i += 1) zOrder.push(i);
@@ -2492,7 +2689,10 @@ dragGid: -1,
 dragPointerId: null,
 dragStartX: 0,
 dragStartY: 0,
-dragBasePos: []
+dragBasePos: [],
+highlightGid: -1,
+highlightUntil: 0,
+highlightTimer: null
 };
 sendLockedGroupToBack(activePuzzle);
 el.puzzlePlayCanvas.hidden = false;
@@ -2500,6 +2700,21 @@ adjustModalScale();
 setTimeout(() => {
 if (token !== modalSeqToken || !activePuzzle) return;
 resizePlayCanvas();
+activePuzzle.boardRect = el.modalPuzzleCanvas.getBoundingClientRect();
+if (needsScatter) {
+scatterPiecesOutside(activePuzzle);
+state.progressMap.set(card.key, {
+cols: activePuzzle.cols,
+rows: activePuzzle.rows,
+pieces: activePuzzle.pieces.map((item) => ({
+nx: item.nx,
+ny: item.ny,
+gid: item.gid,
+locked: !!item.locked
+}))
+});
+saveProgress();
+}
 drawPuzzleBoard();
 }, 30);
 };
