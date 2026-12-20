@@ -201,7 +201,7 @@ position: relative;
 z-index: 3;
 width: var(--card-inner-w);
 height: auto;
-border-radius: 0;
+border-radius: 12px;
 overflow: hidden;
 background: transparent !important;
 border: 2px solid rgba(15, 23, 42, 0.2);
@@ -216,10 +216,27 @@ font-size: 0 !important;
 user-select: none;
 -webkit-user-drag: none;
 }
+#dex-modal .card-media.is-puzzle {
+border-radius: 0 !important;
+cursor: grab;
+touch-action: none;
+background: #0f172a !important;
+}
+.puzzle-play-canvas {
+position: fixed;
+inset: 0;
+z-index: 73;
+touch-action: none;
+cursor: grab;
+}
+.puzzle-play-canvas.is-dragging {
+cursor: grabbing;
+}
 #dex-modal .card-media br {
 display: none !important;
 }
-#dex-modal .card-media img:not([hidden]) {
+#dex-modal .card-media img:not([hidden]),
+#dex-modal .card-media canvas:not([hidden]) {
 display: block !important;
 width: calc(var(--card-inner-w) - 4px) !important;
 max-width: none !important;
@@ -230,7 +247,6 @@ min-height: 0 !important;
 margin: 0 !important;
 padding: 0 !important;
 border: none !important;
-border-radius: 0 !important;
 outline: none !important;
 vertical-align: top !important;
 box-shadow: none !important;
@@ -621,7 +637,7 @@ opacity: 0.94;
 position: relative;
 width: calc(var(--dex-w) - 6px);
 height: calc((var(--dex-w) - 6px) * 1.33);
-border-radius: 0;
+border-radius: 7px 7px 0 0;
 background: #0f172a;
 overflow: hidden;
 display: flex;
@@ -634,7 +650,6 @@ width: calc(var(--dex-w) - 6px);
 height: calc((var(--dex-w) - 6px) * 1.33);
 object-fit: cover;
 object-position: top center;
-border-radius: 0;
 }
 .dex-thumb-err {
 font-size: 10px;
@@ -683,6 +698,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
+gap: 6px;
 width: calc(var(--dex-w) - 6px);
 padding: 8px;
 }
@@ -739,7 +755,7 @@ padding: 0 6px;
 .dex-modal {
 position: fixed;
 inset: 0;
-background: rgba(5, 7, 13, 0.92);
+background: rgba(5, 7, 13, 0.84);
 display: none;
 flex-direction: column;
 align-items: center;
@@ -751,50 +767,6 @@ overflow-y: auto;
 }
 .dex-modal.open {
 display: flex;
-}
-.dex-modal.is-playing-puzzle {
-overflow: hidden;
-justify-content: space-between;
-}
-.puzzle-stage-wrap {
-position: relative;
-flex: 1 1 auto;
-align-self: stretch;
-width: calc(100vw - 16px);
-min-height: 260px;
-background: #090d16;
-border: 1px solid rgba(148, 163, 184, 0.25);
-border-radius: 0;
-overflow: hidden;
-touch-action: none;
-z-index: 70;
--webkit-touch-callout: none;
--webkit-user-select: none;
-user-select: none;
-}
-#modal-puzzle-canvas {
-display: block;
-position: absolute;
-top: 0;
-left: 0;
-border-radius: 0;
-cursor: grab;
-touch-action: none;
-}
-#modal-puzzle-canvas.dragging {
-cursor: grabbing;
-}
-.puzzle-fallback-msg {
-position: absolute;
-inset: 0;
-display: flex;
-align-items: center;
-justify-content: center;
-background: #0f172a;
-color: #94a3b8;
-font-size: 12px;
-text-align: center;
-padding: 16px;
 }
 .modal-card-scaler {
 align-self: stretch;
@@ -812,13 +784,13 @@ margin: 0 auto;
 transform-origin: top center;
 }
 .modal-puzzle-bar {
+position: relative;
 display: flex;
 align-items: center;
 justify-content: center;
 gap: 8px;
 flex-wrap: wrap;
-z-index: 72;
-flex-shrink: 0;
+z-index: 78;
 }
 .dex-modal-close {
 appearance: none;
@@ -861,8 +833,8 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="dex-controls" id="dex-controls"></div>
 </div>
 <div class="dex-tag-row">
-<button type="button" class="dex-filter-btn" id="dex-name-drawer-btn">名前で絞る</button>
-<button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグで絞る</button>
+<button type="button" class="dex-filter-btn" id="dex-name-drawer-btn">名前一覧</button>
+<button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグ一覧</button>
 <div class="dex-active-tags" id="dex-active-tags"></div>
 <button type="button" class="dex-reset-btn" id="reset-btn">リセット</button>
 </div>
@@ -877,10 +849,7 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="dex-pager" id="dex-pager"></div>
 </section>
 <div class="dex-modal" id="dex-modal">
-<div class="puzzle-stage-wrap" id="puzzle-stage-wrap" hidden="">
-<canvas id="modal-puzzle-canvas"></canvas>
-<div class="puzzle-fallback-msg" id="puzzle-fallback-msg" hidden="">画像を読み込めませんでした</div>
-</div>
+<canvas id="puzzle-play-canvas" class="puzzle-play-canvas" hidden=""></canvas>
 <div class="modal-card-scaler" id="modal-card-scaler">
 <div class="modal-card-holder" id="modal-card-holder">
 <div class="card-reveal-veil" id="card-reveal-veil"></div>
@@ -894,7 +863,7 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="card-job" id="modal-job" hidden=""></div>
 </div>
 </header>
-<div class="card-media" id="modal-media"><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
+<div class="card-media" id="modal-media"><canvas id="modal-puzzle-canvas" hidden=""></canvas><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
 <div class="card-tags-viewport" id="modal-tags-viewport"></div>
 </div>
@@ -912,17 +881,16 @@ to { transform: scale(1.85); opacity: 0; }
 <script>
 (() => {
 const DATA_URL = "data.html";
-const PROGRESS_KEY = "puzzle_dex_progress_v1";
+const PROGRESS_KEY = "puzzle_dex_progress_v2";
 const UNLOCKED_KEY = "puzzle_dex_unlocked_v1";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
 const PUZZLE_GRID_BY_RARITY = {
 N: { cols: 6, rows: 8 },
-R: { cols: 7, rows: 9 },
+R: { cols: 7, rows: 10 },
 SR: { cols: 8, rows: 11 },
 SSR: { cols: 9, rows: 12 },
 UR: { cols: 10, rows: 13 }
 };
-const SNAP_TOL = 0.38;
 const DEX_PER_PAGE = 16;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
@@ -971,9 +939,7 @@ dexTagList: document.getElementById("dex-tag-list"),
 dexGallery: document.getElementById("dex-gallery"),
 dexPager: document.getElementById("dex-pager"),
 dexModal: document.getElementById("dex-modal"),
-puzzleStageWrap: document.getElementById("puzzle-stage-wrap"),
-modalPuzzleCanvas: document.getElementById("modal-puzzle-canvas"),
-puzzleFallbackMsg: document.getElementById("puzzle-fallback-msg"),
+puzzlePlayCanvas: document.getElementById("puzzle-play-canvas"),
 modalCardScaler: document.getElementById("modal-card-scaler"),
 modalCardHolder: document.getElementById("modal-card-holder"),
 cardRevealVeil: document.getElementById("card-reveal-veil"),
@@ -982,6 +948,7 @@ modalNo: document.getElementById("modal-no"),
 modalName: document.getElementById("modal-name"),
 modalJob: document.getElementById("modal-job"),
 modalMedia: document.getElementById("modal-media"),
+modalPuzzleCanvas: document.getElementById("modal-puzzle-canvas"),
 modalImg: document.getElementById("modal-img"),
 modalImgFallback: document.getElementById("modal-img-fallback"),
 modalTagsViewport: document.getElementById("modal-tags-viewport"),
@@ -990,7 +957,8 @@ modalTitle: document.getElementById("modal-title"),
 dexModalClose: document.getElementById("dex-modal-close")
 };
 const ctx = el.canvas.getContext("2d", { alpha: true });
-const puzzleCtx = el.modalPuzzleCanvas.getContext("2d", { alpha: true });
+const slotCtx = el.modalPuzzleCanvas.getContext("2d", { alpha: true });
+const playCtx = el.puzzlePlayCanvas.getContext("2d", { alpha: true });
 let particles = [];
 let animFrameId = null;
 let modalSeqToken = 0;
@@ -1073,7 +1041,7 @@ const py = (t, n) => y1 + dy * t + ny * n;
 c.lineTo(px(0.35, 0), py(0.35, 0));
 c.bezierCurveTo(px(0.4, 0), py(0.4, 0), px(0.39, 0.22), py(0.39, 0.22), px(0.35, 0.35), py(0.35, 0.35));
 c.bezierCurveTo(px(0.28, 0.58), py(0.28, 0.58), px(0.26, 1), py(0.26, 1), px(0.5, 1), py(0.5, 1));
-c.bezierCurveTo(px(0.74, 1), py(0.74, 1), px(0.72, 0.58), py(0.72, 0.58), px(0.65, 0.35), py(0.65, 0.35));
+c.bezierCurveTo(px(0.74, 1), py(0.74, 1), px(0.72, 0.58), py(0.72, 0.58), px(0.65, 0.35), py(0.35, 0.35));
 c.bezierCurveTo(px(0.61, 0.22), py(0.61, 0.22), px(0.6, 0), py(0.6, 0), px(0.65, 0), py(0.65, 0));
 c.lineTo(x2, y2);
 }
@@ -1091,33 +1059,120 @@ traceJigsawEdge(c, x1, y1, x, y1, bottomDir, tabSize, false);
 traceJigsawEdge(c, x, y1, x, y, leftDir, tabSize, false);
 c.closePath();
 }
-function countGroupSet(pieces) {
-const s = new Set();
-for (let i = 0; i < pieces.length; i += 1) {
-s.add(pieces[i].gid);
+function hasBadInitialPlacement(order, cols, rows) {
+const total = cols * rows;
+for (let slot = 0; slot < total; slot += 1) {
+const p = order[slot];
+if (p === slot) return true;
+const sr = Math.floor(slot * inv(cols));
+const sc = slot - sr * cols;
+const pr = Math.floor(p * inv(cols));
+const pc = p - pr * cols;
+if (sc + 1 < cols) {
+const pRight = order[slot + 1];
+const pr2 = Math.floor(pRight * inv(cols));
+const pc2 = pRight - pr2 * cols;
+if (pr2 === pr && pc2 === pc + 1) return true;
 }
-return s.size;
+if (sr + 1 < rows) {
+const pDown = order[slot + cols];
+const pr2 = Math.floor(pDown * inv(cols));
+const pc2 = pDown - pr2 * cols;
+if (pr2 === pr + 1 && pc2 === pc) return true;
 }
-function calcProgressRatio(total, groupCnt) {
-const denom = Math.max(1, total - 1);
-return Math.max(0, Math.min(1, (total - groupCnt) * inv(denom)));
+}
+return false;
+}
+function makeShuffledOrder(cols, rows) {
+const total = cols * rows;
+const arr = [];
+for (let i = 0; i < total; i += 1) arr.push(i);
+for (let attempt = 0; attempt < 200; attempt += 1) {
+for (let i = total - 1; i > 0; i -= 1) {
+const j = Math.floor(Math.random() * (i + 1));
+const tmp = arr[i];
+arr[i] = arr[j];
+arr[j] = tmp;
+}
+if (!hasBadInitialPlacement(arr, cols, rows)) return arr;
+}
+for (let slot = 0; slot < total; slot += 1) {
+if (arr[slot] === slot) {
+const target = mod(slot + 2, total);
+const tmp = arr[slot];
+arr[slot] = arr[target];
+arr[target] = tmp;
+}
+}
+return arr;
+}
+function buildInitialPieces(cols, rows) {
+const order = makeShuffledOrder(cols, rows);
+const pieces = new Array(cols * rows);
+for (let slot = 0; slot < order.length; slot += 1) {
+const pieceIdx = order[slot];
+const sr = Math.floor(slot * inv(cols));
+const sc = slot - sr * cols;
+pieces[pieceIdx] = {
+nx: sc * inv(cols),
+ny: sr * inv(rows),
+gid: pieceIdx,
+locked: false
+};
+}
+return pieces;
 }
 function isValidPiecesData(pieces, total) {
 if (!Array.isArray(pieces) || pieces.length !== total) return false;
 for (let i = 0; i < total; i += 1) {
 const p = pieces[i];
-if (!Array.isArray(p) || p.length < 3) return false;
-if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || !Number.isInteger(p[2])) return false;
+if (!p || !Number.isFinite(p.nx) || !Number.isFinite(p.ny) || !Number.isInteger(p.gid)) return false;
 }
 return true;
 }
-function getCardProgress(card) {
-const entry = state.progressMap.get(card.key);
-if (!entry) {
-return { ratio: 0 };
+function countTotalLinks(cols, rows) {
+return (cols - 1) * rows + cols * (rows - 1);
 }
-const ratio = Number(entry.ratio);
-return { ratio: Number.isFinite(ratio) ? Math.max(0, Math.min(1, ratio)) : 0 };
+function countMergedLinks(pieces, cols, rows) {
+let links = 0;
+for (let r = 0; r < rows; r += 1) {
+for (let c = 0; c < cols; c += 1) {
+const idx = r * cols + c;
+const gid = pieces[idx].gid;
+if (c + 1 < cols && pieces[idx + 1].gid === gid) links += 1;
+if (r + 1 < rows && pieces[idx + cols].gid === gid) links += 1;
+}
+}
+return links;
+}
+function countLockedPieces(pieces) {
+let count = 0;
+for (let i = 0; i < pieces.length; i += 1) {
+if (pieces[i].locked) count += 1;
+}
+return count;
+}
+function calcPuzzleRatio(pieces, cols, rows) {
+const total = cols * rows;
+const lockedCount = countLockedPieces(pieces);
+if (lockedCount === total) return 1;
+const totalLinks = Math.max(1, countTotalLinks(cols, rows));
+const mergedLinks = countMergedLinks(pieces, cols, rows);
+const ratio = Math.max(lockedCount * inv(total), mergedLinks * inv(totalLinks));
+return Math.max(0, Math.min(0.99, ratio));
+}
+function isPuzzleSolved(pieces) {
+if (!pieces || pieces.length === 0) return false;
+const g0 = pieces[0].gid;
+for (let i = 0; i < pieces.length; i += 1) {
+if (pieces[i].gid !== g0 || !pieces[i].locked) return false;
+}
+return true;
+}
+function getCardProgressRatio(card) {
+const entry = state.progressMap.get(card.key);
+if (!entry || !Array.isArray(entry.pieces) || entry.cols <= 0 || entry.rows <= 0) return 0;
+return calcPuzzleRatio(entry.pieces, entry.cols, entry.rows);
 }
 function loadSaveData() {
 state.unlockedSet.clear();
@@ -1140,19 +1195,12 @@ const obj = JSON.parse(raw);
 if (obj && typeof obj === "object") {
 Object.keys(obj).forEach((k) => {
 const val = obj[k];
-if (val && val.cols > 0 && val.rows > 0 && Array.isArray(val.pieces)) {
-const total = val.cols * val.rows;
-if (isValidPiecesData(val.pieces, total)) {
-const gSet = new Set();
-for (let i = 0; i < total; i += 1) gSet.add(val.pieces[i][2]);
+if (val && val.cols > 0 && val.rows > 0 && isValidPiecesData(val.pieces, val.cols * val.rows)) {
 state.progressMap.set(k, {
 cols: val.cols,
 rows: val.rows,
-pieces: val.pieces,
-zOrder: Array.isArray(val.zOrder) ? val.zOrder : Array.from(gSet),
-ratio: calcProgressRatio(total, gSet.size)
+pieces: val.pieces
 });
-}
 }
 });
 }
@@ -1175,22 +1223,36 @@ obj[k] = v;
 localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj));
 } catch (e) {}
 }
+function resizePlayCanvas() {
+if (!el.dexModal.classList.contains("open") || !activePuzzle) return;
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const vw = window.innerWidth;
+const vh = window.innerHeight;
+el.puzzlePlayCanvas.width = Math.max(1, Math.round(vw * dpr));
+el.puzzlePlayCanvas.height = Math.max(1, Math.round(vh * dpr));
+el.puzzlePlayCanvas.style.width = vw + "px";
+el.puzzlePlayCanvas.style.height = vh + "px";
+playCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
 function resizeCanvas() {
 el.canvas.width = window.innerWidth;
 el.canvas.height = window.innerHeight;
 }
 window.addEventListener("resize", () => {
 resizeCanvas();
-if (activePuzzle && el.dexModal.classList.contains("open")) {
-calcPuzzleLayout();
-drawPuzzleBoard();
-}
 if (Math.abs(window.innerWidth - lockedModalViewportW) > 2) {
 lockedModalViewportW = window.innerWidth;
 lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 adjustModalScale();
 }
+if (activePuzzle) {
+resizePlayCanvas();
+drawPuzzleBoard();
+}
 });
+window.addEventListener("scroll", () => {
+if (activePuzzle) drawPuzzleBoard();
+}, true);
 resizeCanvas();
 function safeUrl(raw, baseUrl) {
 if (!raw) return "#";
@@ -1810,7 +1872,6 @@ setTimeout(() => spawnParticles("UR", cx, cy, 0.4), 840);
 }
 function adjustModalScale() {
 if (!el.dexModal.classList.contains("open")) return;
-if (el.modalCardScaler.hidden) return;
 const cardHeight = el.modalCardEl.offsetHeight;
 if (cardHeight <= 0) return;
 if (cardHeight > lockedModalMaxH) {
@@ -1820,6 +1881,10 @@ el.modalCardHolder.style.transform = "scale(" + ratio.toFixed(3) + ")";
 } else {
 el.modalCardScaler.style.height = "auto";
 el.modalCardHolder.style.transform = "scale(1)";
+}
+if (activePuzzle) {
+resizePlayCanvas();
+drawPuzzleBoard();
 }
 }
 function setupTagCarouselDrag(viewport) {
@@ -1921,238 +1986,57 @@ el.modalTitle.title = card.title;
 el.modalTitle.href = card.link;
 setCardMetaVisibility(showMeta);
 }
-function calcPuzzleLayout() {
-if (!activePuzzle) return;
-const p = activePuzzle;
-const rect = el.puzzleStageWrap.getBoundingClientRect();
-const stageW = Math.max(280, Math.floor(rect.width));
-const stageH = Math.max(260, Math.floor(rect.height));
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-el.modalPuzzleCanvas.width = Math.floor(stageW * dpr);
-el.modalPuzzleCanvas.height = Math.floor(stageH * dpr);
-el.modalPuzzleCanvas.style.width = stageW + "px";
-el.modalPuzzleCanvas.style.height = stageH + "px";
-puzzleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-const natW = p.img.naturalWidth || 600;
-const natH = p.img.naturalHeight || 800;
-const aspect = natW * inv(natH);
-let maxBw;
-let maxBh;
-if (stageW >= stageH * 1.05) {
-maxBw = stageW * 0.42;
-maxBh = stageH * 0.72;
-} else {
-maxBw = stageW * 0.62;
-maxBh = stageH * 0.50;
+function hasSameGroupNeighbor(pieces, cols, rows, r1, c1, r2, c2) {
+if (r2 < 0 || r2 >= rows || c2 < 0 || c2 >= cols) return false;
+const idx1 = r1 * cols + c1;
+const idx2 = r2 * cols + c2;
+return pieces[idx1].gid === pieces[idx2].gid;
 }
-let boardW = maxBw;
-let boardH = boardW * inv(aspect);
-if (boardH > maxBh) {
-boardH = maxBh;
-boardW = boardH * aspect;
+function drawBoardSlotBg(boardW, boardH, cols, rows) {
+slotCtx.clearRect(0, 0, el.modalPuzzleCanvas.width, el.modalPuzzleCanvas.height);
+slotCtx.fillStyle = "#090d16";
+slotCtx.fillRect(0, 0, el.modalPuzzleCanvas.width, el.modalPuzzleCanvas.height);
+if (boardW <= 0 || boardH <= 0) return;
+const cw = el.modalPuzzleCanvas.width;
+const ch = el.modalPuzzleCanvas.height;
+const tw = cw * inv(cols);
+const th = ch * inv(rows);
+slotCtx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+slotCtx.lineWidth = 1;
+for (let c = 1; c < cols; c += 1) {
+const x = c * tw;
+slotCtx.beginPath();
+slotCtx.moveTo(x, 0);
+slotCtx.lineTo(x, ch);
+slotCtx.stroke();
 }
-const boardX = (stageW - boardW) * 0.5;
-const boardY = stageW >= stageH * 1.05 ? (stageH - boardH) * 0.5 : Math.max(16, (stageH - boardH) * 0.30);
-p.stageW = stageW;
-p.stageH = stageH;
-p.boardX = boardX;
-p.boardY = boardY;
-p.boardW = boardW;
-p.boardH = boardH;
-p.tileW = boardW * inv(p.cols);
-p.tileH = boardH * inv(p.rows);
+for (let r = 1; r < rows; r += 1) {
+const y = r * th;
+slotCtx.beginPath();
+slotCtx.moveTo(0, y);
+slotCtx.lineTo(cw, y);
+slotCtx.stroke();
 }
-function scatterPuzzlePieces(p) {
-const tileW = p.tileW;
-const tileH = p.tileH;
-const stageW = p.stageW;
-const stageH = p.stageH;
-const boardX = p.boardX;
-const boardY = p.boardY;
-const boardW = p.boardW;
-const boardH = p.boardH;
-const pad = Math.max(tileW, tileH) * 0.25;
-const rawZones = [];
-if (boardX - tileW > pad * 2) {
-rawZones.push([pad, pad, boardX - tileW - 4, stageH - tileH - pad]);
-}
-if ((stageW - (boardX + boardW)) - tileW > pad * 2) {
-rawZones.push([boardX + boardW + 4, pad, stageW - tileW - pad, stageH - tileH - pad]);
-}
-if (boardY - tileH > pad * 2) {
-rawZones.push([boardX, pad, boardX + boardW - tileW, boardY - tileH - 4]);
-}
-if ((stageH - (boardY + boardH)) - tileH > pad * 2) {
-rawZones.push([boardX, boardY + boardH + 4, boardX + boardW - tileW, stageH - tileH - pad]);
-}
-const zones = rawZones.filter((z) => z[2] >= z[0] && z[3] >= z[1]);
-if (zones.length === 0) {
-zones.push([4, 4, Math.max(4, stageW - tileW - 4), Math.max(4, stageH - tileH - 4)]);
-}
-const areas = zones.map((z) => (z[2] - z[0] + tileW) * (z[3] - z[1] + tileH));
-const totalArea = areas.reduce((a, b) => a + b, 0);
-const invTileW = inv(tileW);
-const invTileH = inv(tileH);
-for (let i = 0; i < p.pieces.length; i += 1) {
-let r = Math.random() * totalArea;
-let acc = 0;
-let chosen = zones[zones.length - 1];
-for (let zi = 0; zi < zones.length; zi += 1) {
-acc += areas[zi];
-if (r <= acc) {
-chosen = zones[zi];
-break;
-}
-}
-const px = chosen[0] + Math.random() * Math.max(0, chosen[2] - chosen[0]);
-const py = chosen[1] + Math.random() * Math.max(0, chosen[3] - chosen[1]);
-p.pieces[i].tx = (px - boardX) * invTileW;
-p.pieces[i].ty = (py - boardY) * invTileH;
-}
-}
-function bringGroupToFront(p, gid) {
-const idx = p.zOrder.indexOf(gid);
-if (idx >= 0) {
-p.zOrder.splice(idx, 1);
-}
-p.zOrder.push(gid);
-}
-function mergeGroups(p, gKeep, gDrop) {
-if (gKeep === gDrop) return false;
-for (let i = 0; i < p.pieces.length; i += 1) {
-if (p.pieces[i].gid === gDrop) {
-p.pieces[i].gid = gKeep;
-}
-}
-const idx = p.zOrder.indexOf(gDrop);
-if (idx >= 0) {
-p.zOrder.splice(idx, 1);
-}
-return true;
-}
-function clampDraggedGroup(p, gid) {
-let minX = 99999;
-let maxX = -99999;
-let minY = 99999;
-let maxY = -99999;
-for (let i = 0; i < p.pieces.length; i += 1) {
-const pc = p.pieces[i];
-if (pc.gid === gid) {
-const px = p.boardX + pc.tx * p.tileW;
-const py = p.boardY + pc.ty * p.tileH;
-if (px < minX) minX = px;
-if (px + p.tileW > maxX) maxX = px + p.tileW;
-if (py < minY) minY = py;
-if (py + p.tileH > maxY) maxY = py + p.tileH;
-}
-}
-const pad = 4;
-let shiftX = 0;
-let shiftY = 0;
-if (minX < pad) {
-shiftX = pad - minX;
-} else if (maxX > p.stageW - pad) {
-shiftX = (p.stageW - pad) - maxX;
-}
-if (minY < pad) {
-shiftY = pad - minY;
-} else if (maxY > p.stageH - pad) {
-shiftY = (p.stageH - pad) - maxY;
-}
-if (shiftX !== 0 || shiftY !== 0) {
-const dtx = shiftX * inv(p.tileW);
-const dty = shiftY * inv(p.tileH);
-for (let i = 0; i < p.pieces.length; i += 1) {
-if (p.pieces[i].gid === gid) {
-p.pieces[i].tx += dtx;
-p.pieces[i].ty += dty;
-}
-}
-}
-}
-function trySnapGroup(p, draggedGid) {
-let mergedAny = false;
-const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-while (true) {
-let found = null;
-const dragged = [];
-for (let i = 0; i < p.pieces.length; i += 1) {
-if (p.pieces[i].gid === draggedGid) {
-dragged.push(p.pieces[i]);
-}
-}
-for (let dIdx = 0; dIdx < dragged.length; dIdx += 1) {
-const pc = dragged[dIdx];
-for (let di = 0; di < dirs.length; di += 1) {
-const dr = dirs[di][0];
-const dc = dirs[di][1];
-const nr = pc.r + dr;
-const nc = pc.c + dc;
-if (nr >= 0 && nr < p.rows && nc >= 0 && nc < p.cols) {
-const np = p.pieces[nr * p.cols + nc];
-if (np.gid !== draggedGid) {
-const ex = np.tx - dc;
-const ey = np.ty - dr;
-const dx = ex - pc.tx;
-const dy = ey - pc.ty;
-if (Math.hypot(dx, dy) <= SNAP_TOL) {
-found = { ngid: np.gid, dx, dy };
-break;
-}
-}
-}
-}
-if (found) break;
-}
-if (!found) break;
-for (let i = 0; i < dragged.length; i += 1) {
-dragged[i].tx += found.dx;
-dragged[i].ty += found.dy;
-}
-mergeGroups(p, draggedGid, found.ngid);
-mergedAny = true;
-}
-return mergedAny;
-}
-function pickGroupAt(p, px, py) {
-const groupsMap = new Map();
-for (let i = 0; i < p.pieces.length; i += 1) {
-const pc = p.pieces[i];
-if (!groupsMap.has(pc.gid)) {
-groupsMap.set(pc.gid, []);
-}
-groupsMap.get(pc.gid).push(pc);
-}
-for (let zi = p.zOrder.length - 1; zi >= 0; zi -= 1) {
-const gid = p.zOrder[zi];
-const arr = groupsMap.get(gid);
-if (!arr) continue;
-for (let k = 0; k < arr.length; k += 1) {
-const pc = arr[k];
-const x = p.boardX + pc.tx * p.tileW;
-const y = p.boardY + pc.ty * p.tileH;
-if (px >= x && px <= x + p.tileW && py >= y && py <= y + p.tileH) {
-return gid;
-}
-}
-}
-return -1;
 }
 function drawPuzzleBoard() {
 if (!activePuzzle) return;
 const p = activePuzzle;
-const stageW = p.stageW;
-const stageH = p.stageH;
-const boardX = p.boardX;
-const boardY = p.boardY;
-const boardW = p.boardW;
-const boardH = p.boardH;
-const tileW = p.tileW;
-const tileH = p.tileH;
+const rect = el.modalPuzzleCanvas.getBoundingClientRect();
+if (rect.width <= 0 || rect.height <= 0) return;
+p.boardRect = rect;
+const vw = window.innerWidth;
+const vh = window.innerHeight;
+playCtx.clearRect(0, 0, vw, vh);
 const cols = p.cols;
 const rows = p.rows;
-const natW = p.img.naturalWidth || boardW;
-const natH = p.img.naturalHeight || boardH;
+const bx = rect.left;
+const by = rect.top;
+const bw = rect.width;
+const bh = rect.height;
+const tileW = bw * inv(cols);
+const tileH = bh * inv(rows);
+const natW = p.img.naturalWidth || bw;
+const natH = p.img.naturalHeight || bh;
 const srcTileW = natW * inv(cols);
 const srcTileH = natH * inv(rows);
 const tabSize = Math.min(tileW, tileH) * 0.22;
@@ -2160,39 +2044,23 @@ const padX = tabSize + 1.5;
 const padY = tabSize + 1.5;
 const scaleX = srcTileW * inv(tileW);
 const scaleY = srcTileH * inv(tileH);
-const invScaleX = inv(scaleX);
-const invScaleY = inv(scaleY);
 const srcPadX = padX * scaleX;
 const srcPadY = padY * scaleY;
-puzzleCtx.clearRect(0, 0, stageW, stageH);
-puzzleCtx.fillStyle = "#090d16";
-puzzleCtx.fillRect(0, 0, stageW, stageH);
-puzzleCtx.fillStyle = "#111827";
-puzzleCtx.fillRect(boardX, boardY, boardW, boardH);
-puzzleCtx.strokeStyle = "rgba(148, 163, 184, 0.45)";
-puzzleCtx.lineWidth = 1;
-puzzleCtx.strokeRect(boardX - 0.5, boardY - 0.5, boardW + 1, boardH + 1);
-const groupsMap = new Map();
-for (let i = 0; i < p.pieces.length; i += 1) {
-const pc = p.pieces[i];
-if (!groupsMap.has(pc.gid)) {
-groupsMap.set(pc.gid, []);
-}
-groupsMap.get(pc.gid).push(pc);
-}
-const lineThin = 1.1;
-puzzleCtx.lineCap = "round";
-puzzleCtx.lineJoin = "round";
-for (let zi = 0; zi < p.zOrder.length; zi += 1) {
-const gid = p.zOrder[zi];
-const arr = groupsMap.get(gid);
-if (!arr) continue;
-for (let k = 0; k < arr.length; k += 1) {
-const pc = arr[k];
-const dx = boardX + pc.tx * tileW;
-const dy = boardY + pc.ty * tileH;
-const sx = pc.c * srcTileW;
-const sy = pc.r * srcTileH;
+drawBoardSlotBg(bw, bh, cols, rows);
+const drawList = p.zOrder;
+const lineThin = Math.max(1.0, Math.min(1.6, Math.min(tileW, tileH) * 0.03));
+playCtx.lineCap = "round";
+playCtx.lineJoin = "round";
+for (let i = 0; i < drawList.length; i += 1) {
+const pieceIdx = drawList[i];
+const piece = p.pieces[pieceIdx];
+const isDraggingGid = p.dragGid >= 0 && piece.gid === p.dragGid;
+const pr = Math.floor(pieceIdx * inv(cols));
+const pc = pieceIdx - pr * cols;
+const dx = bx + piece.nx * bw;
+const dy = by + piece.ny * bh;
+const sx = pc * srcTileW;
+const sy = pr * srcTileH;
 const rawSx = sx - srcPadX;
 const rawSy = sy - srcPadY;
 const rawSw = srcTileW + srcPadX * 2;
@@ -2201,65 +2069,211 @@ const clampedSx = Math.max(0, rawSx);
 const clampedSy = Math.max(0, rawSy);
 const clampedSr = Math.min(natW, rawSx + rawSw);
 const clampedSb = Math.min(natH, rawSy + rawSh);
-const drawDx = dx - padX + (clampedSx - rawSx) * invScaleX;
-const drawDy = dy - padY + (clampedSy - rawSy) * invScaleY;
-const drawDw = (clampedSr - clampedSx) * invScaleX;
-const drawDh = (clampedSb - clampedSy) * invScaleY;
-puzzleCtx.save();
-traceJigsawCell(puzzleCtx, p.edges, pc.r, pc.c, dx, dy, tileW, tileH, tabSize);
-puzzleCtx.clip();
+const drawDx = dx - padX + (clampedSx - rawSx) * inv(scaleX);
+const drawDy = dy - padY + (clampedSy - rawSy) * inv(scaleY);
+const drawDw = (clampedSr - clampedSx) * inv(scaleX);
+const drawDh = (clampedSb - clampedSy) * inv(scaleY);
+playCtx.save();
+traceJigsawCell(playCtx, p.edges, pr, pc, dx, dy, tileW, tileH, tabSize);
+playCtx.clip();
 if (drawDw > 0 && drawDh > 0) {
-puzzleCtx.drawImage(p.img, clampedSx, clampedSy, clampedSr - clampedSx, clampedSb - clampedSy, drawDx, drawDy, drawDw, drawDh);
+playCtx.drawImage(p.img, clampedSx, clampedSy, clampedSr - clampedSx, clampedSb - clampedSy, drawDx, drawDy, drawDw, drawDh);
 }
-puzzleCtx.restore();
+if (isDraggingGid) {
+playCtx.fillStyle = "rgba(56, 189, 248, 0.16)";
+playCtx.fillRect(dx - padX, dy - padY, tileW + padX * 2, tileH + padY * 2);
 }
-for (let k = 0; k < arr.length; k += 1) {
-const pc = arr[k];
-const x = boardX + pc.tx * tileW;
-const y = boardY + pc.ty * tileH;
-const x1 = x + tileW;
-const y1 = y + tileH;
-const isTopOut = pc.r === 0 || p.pieces[(pc.r - 1) * cols + pc.c].gid !== gid;
-const isBotOut = pc.r === rows - 1 || p.pieces[(pc.r + 1) * cols + pc.c].gid !== gid;
-const isLeftOut = pc.c === 0 || p.pieces[pc.r * cols + (pc.c - 1)].gid !== gid;
-const isRightOut = pc.c === cols - 1 || p.pieces[pc.r * cols + (pc.c + 1)].gid !== gid;
+playCtx.restore();
+const x1 = dx + tileW;
+const y1 = dy + tileH;
 const strokeEdge = (ex1, ey1, ex2, ey2, dir) => {
-puzzleCtx.beginPath();
-traceJigsawEdge(puzzleCtx, ex1, ey1, ex2, ey2, dir, tabSize, true);
-puzzleCtx.strokeStyle = "rgba(15, 23, 42, 0.55)";
-puzzleCtx.lineWidth = lineThin + 1;
-puzzleCtx.stroke();
-puzzleCtx.strokeStyle = gid === p.draggingGid ? "#38bdf8" : "rgba(255, 255, 255, 0.72)";
-puzzleCtx.lineWidth = gid === p.draggingGid ? lineThin + 0.8 : lineThin;
-puzzleCtx.stroke();
+playCtx.beginPath();
+traceJigsawEdge(playCtx, ex1, ey1, ex2, ey2, dir, tabSize, true);
+if (isDraggingGid) {
+playCtx.strokeStyle = "#38bdf8";
+playCtx.lineWidth = lineThin + 1.2;
+playCtx.stroke();
+} else {
+playCtx.strokeStyle = "rgba(15, 23, 42, 0.52)";
+playCtx.lineWidth = lineThin + 0.9;
+playCtx.stroke();
+playCtx.strokeStyle = "rgba(255, 255, 255, 0.62)";
+playCtx.lineWidth = lineThin;
+playCtx.stroke();
+}
 };
-if (isTopOut) strokeEdge(x, y, x1, y, -p.edges.hEdges[pc.r][pc.c]);
-if (isRightOut) strokeEdge(x1, y, x1, y1, p.edges.vEdges[pc.r][pc.c + 1]);
-if (isBotOut) strokeEdge(x1, y1, x, y1, p.edges.hEdges[pc.r + 1][pc.c]);
-if (isLeftOut) strokeEdge(x, y1, x, y, -p.edges.vEdges[pc.r][pc.c]);
+if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr - 1, pc)) {
+strokeEdge(dx, dy, x1, dy, -p.edges.hEdges[pr][pc]);
+}
+if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr, pc + 1)) {
+strokeEdge(x1, dy, x1, y1, p.edges.vEdges[pr][pc + 1]);
+}
+if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr + 1, pc)) {
+strokeEdge(x1, y1, dx, y1, p.edges.hEdges[pr + 1][pc]);
+}
+if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr, pc - 1)) {
+strokeEdge(dx, y1, dx, dy, -p.edges.vEdges[pr][pc]);
 }
 }
 }
-function saveActivePuzzleProgress() {
-if (!activePuzzle) return;
-const p = activePuzzle;
-const gCnt = countGroupSet(p.pieces);
-const ratio = calcProgressRatio(p.pieces.length, gCnt);
-state.progressMap.set(p.card.key, {
-cols: p.cols,
-rows: p.rows,
-pieces: p.pieces.map((pc) => [Number(pc.tx.toFixed(4)), Number(pc.ty.toFixed(4)), pc.gid]),
-zOrder: p.zOrder.slice(),
-ratio
-});
-saveProgress();
+function bringGroupToFront(p, gid) {
+const back = [];
+const front = [];
+for (let i = 0; i < p.zOrder.length; i += 1) {
+const idx = p.zOrder[i];
+if (p.pieces[idx].gid === gid) {
+front.push(idx);
+} else {
+back.push(idx);
+}
+}
+p.zOrder = back.concat(front);
+}
+function sendLockedGroupToBack(p) {
+const locked = [];
+const free = [];
+for (let i = 0; i < p.zOrder.length; i += 1) {
+const idx = p.zOrder[i];
+if (p.pieces[idx].locked) {
+locked.push(idx);
+} else {
+free.push(idx);
+}
+}
+p.zOrder = locked.concat(free);
+}
+function hitTestPiece(p, clientX, clientY) {
+if (!p.boardRect || p.boardRect.width <= 0 || p.boardRect.height <= 0) return -1;
+const bx = p.boardRect.left;
+const by = p.boardRect.top;
+const bw = p.boardRect.width;
+const bh = p.boardRect.height;
+const tileW = bw * inv(p.cols);
+const tileH = bh * inv(p.rows);
+const pad = Math.min(tileW, tileH) * 0.14;
+for (let i = p.zOrder.length - 1; i >= 0; i -= 1) {
+const pieceIdx = p.zOrder[i];
+const piece = p.pieces[pieceIdx];
+if (piece.locked) continue;
+const dx = bx + piece.nx * bw;
+const dy = by + piece.ny * bh;
+if (clientX >= dx - pad && clientX <= dx + tileW + pad && clientY >= dy - pad && clientY <= dy + tileH + pad) {
+return pieceIdx;
+}
+}
+return -1;
+}
+function mergeGroupsAndSnap(p, movingGid) {
+const cols = p.cols;
+const rows = p.rows;
+const pieces = p.pieces;
+const stepX = inv(cols);
+const stepY = inv(rows);
+const tolX = stepX * 0.3;
+const tolY = stepY * 0.3;
+let mergedAny = false;
+let changed = true;
+const checkPair = (aIdx, bIdx, dCol, dRow) => {
+const pa = pieces[aIdx];
+const pb = pieces[bIdx];
+if (pa.gid === pb.gid) return false;
+const isAGroup = pa.gid === movingGid;
+const isBGroup = pb.gid === movingGid;
+if (!isAGroup && !isBGroup) return false;
+const targetDx = dCol * stepX;
+const targetDy = dRow * stepY;
+const diffX = (pb.nx - pa.nx) - targetDx;
+const diffY = (pb.ny - pa.ny) - targetDy;
+if (Math.abs(diffX) <= tolX && Math.abs(diffY) <= tolY) {
+const otherGid = isAGroup ? pb.gid : pa.gid;
+const otherLocked = isAGroup ? pb.locked : pa.locked;
+let shiftX = 0;
+let shiftY = 0;
+if (otherLocked) {
+shiftX = isAGroup ? diffX : -diffX;
+shiftY = isAGroup ? diffY : -diffY;
+for (let k = 0; k < pieces.length; k += 1) {
+if (pieces[k].gid === movingGid) {
+pieces[k].nx += shiftX;
+pieces[k].ny += shiftY;
+pieces[k].locked = true;
+}
+}
+} else {
+shiftX = isAGroup ? -diffX : diffX;
+shiftY = isAGroup ? -diffY : diffY;
+for (let k = 0; k < pieces.length; k += 1) {
+if (pieces[k].gid === otherGid) {
+pieces[k].nx += shiftX;
+pieces[k].ny += shiftY;
+}
+}
+}
+for (let k = 0; k < pieces.length; k += 1) {
+if (pieces[k].gid === otherGid) {
+pieces[k].gid = movingGid;
+}
+}
+return true;
+}
+return false;
+};
+while (changed) {
+changed = false;
+for (let r = 0; r < rows; r += 1) {
+for (let c = 0; c < cols; c += 1) {
+const idx = r * cols + c;
+if (c + 1 < cols && checkPair(idx, idx + 1, 1, 0)) {
+changed = true;
+mergedAny = true;
+}
+if (r + 1 < rows && checkPair(idx, idx + cols, 0, 1)) {
+changed = true;
+mergedAny = true;
+}
+}
+}
+}
+let lockedNow = false;
+let refIdx = -1;
+let hasLocked = false;
+for (let i = 0; i < pieces.length; i += 1) {
+if (pieces[i].gid === movingGid) {
+if (refIdx < 0) refIdx = i;
+if (pieces[i].locked) hasLocked = true;
+}
+}
+if (refIdx >= 0 && !hasLocked) {
+const pr = Math.floor(refIdx * inv(cols));
+const pc = refIdx - pr * cols;
+const correctNx = pc * stepX;
+const correctNy = pr * stepY;
+const errX = correctNx - pieces[refIdx].nx;
+const errY = correctNy - pieces[refIdx].ny;
+if (Math.abs(errX) <= tolX && Math.abs(errY) <= tolY) {
+for (let k = 0; k < pieces.length; k += 1) {
+if (pieces[k].gid === movingGid) {
+pieces[k].nx += errX;
+pieces[k].ny += errY;
+pieces[k].locked = true;
+}
+}
+lockedNow = true;
+}
+} else if (hasLocked) {
+lockedNow = true;
+}
+if (lockedNow) {
+sendLockedGroupToBack(p);
+}
+return { mergedAny, lockedNow };
 }
 function handlePuzzleComplete(card) {
 if (!activePuzzle) return;
 activePuzzle = null;
-el.dexModal.classList.remove("is-playing-puzzle");
-el.puzzleStageWrap.hidden = true;
-el.modalCardScaler.hidden = false;
+el.puzzlePlayCanvas.hidden = true;
+el.puzzlePlayCanvas.classList.remove("is-dragging");
+el.modalMedia.classList.remove("is-puzzle");
 el.modalMedia.classList.remove("is-locked");
 state.progressMap.delete(card.key);
 state.unlockedSet.add(card.key);
@@ -2267,101 +2281,115 @@ saveProgress();
 saveUnlocked();
 setCardMetaVisibility(true);
 el.modalImg.onload = () => {
+el.modalPuzzleCanvas.hidden = true;
 el.modalImg.hidden = false;
 el.modalImgFallback.hidden = true;
 adjustModalScale();
 };
 el.modalImg.onerror = () => {
+el.modalPuzzleCanvas.hidden = true;
 el.modalImg.hidden = true;
 el.modalImgFallback.hidden = false;
 adjustModalScale();
 };
 el.modalImg.src = card.imgSrc;
 if (el.modalImg.complete && el.modalImg.naturalWidth > 0) {
+el.modalPuzzleCanvas.hidden = true;
 el.modalImg.hidden = false;
 el.modalImgFallback.hidden = true;
 adjustModalScale();
 }
-setTimeout(() => {
 const rect = el.modalCardHolder.getBoundingClientRect();
 const cx = rect.width > 0 ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
 const cy = rect.height > 0 ? rect.top + rect.height * 0.45 : window.innerHeight * 0.45;
 playRarityStageFx(card.rarity, cx, cy);
-}, 20);
 updateDexUI();
 }
-function onPuzzlePointerDown(e) {
+function onPlayPointerDown(e) {
 if (!activePuzzle) return;
+if (e.button !== undefined && e.button !== 0) return;
 const p = activePuzzle;
-if (countGroupSet(p.pieces) <= 1) return;
-const rect = el.modalPuzzleCanvas.getBoundingClientRect();
-const px = e.clientX - rect.left;
-const py = e.clientY - rect.top;
-const gid = pickGroupAt(p, px, py);
-if (gid < 0) return;
-p.draggingGid = gid;
-p.activePointerId = e.pointerId;
-p.dragStartX = px;
-p.dragStartY = py;
-p.dragOrigPos = [];
+const hitIdx = hitTestPiece(p, e.clientX, e.clientY);
+if (hitIdx < 0) return;
+e.preventDefault();
+const gid = p.pieces[hitIdx].gid;
+p.dragGid = gid;
+p.dragPointerId = e.pointerId;
+p.dragStartX = e.clientX;
+p.dragStartY = e.clientY;
+p.dragBasePos = [];
 for (let i = 0; i < p.pieces.length; i += 1) {
 if (p.pieces[i].gid === gid) {
-p.dragOrigPos.push({ idx: i, tx: p.pieces[i].tx, ty: p.pieces[i].ty });
+p.dragBasePos.push({ idx: i, nx: p.pieces[i].nx, ny: p.pieces[i].ny });
 }
 }
 bringGroupToFront(p, gid);
-el.modalPuzzleCanvas.classList.add("dragging");
-el.modalPuzzleCanvas.setPointerCapture(e.pointerId);
+el.puzzlePlayCanvas.classList.add("is-dragging");
+try {
+el.puzzlePlayCanvas.setPointerCapture(e.pointerId);
+} catch (err) {}
 drawPuzzleBoard();
 }
-function onPuzzlePointerMove(e) {
+function onPlayPointerMove(e) {
 if (!activePuzzle) return;
 const p = activePuzzle;
-if (p.draggingGid < 0 || e.pointerId !== p.activePointerId) return;
-const rect = el.modalPuzzleCanvas.getBoundingClientRect();
-const px = e.clientX - rect.left;
-const py = e.clientY - rect.top;
-const dtx = (px - p.dragStartX) * inv(p.tileW);
-const dty = (py - p.dragStartY) * inv(p.tileH);
-for (let i = 0; i < p.dragOrigPos.length; i += 1) {
-const o = p.dragOrigPos[i];
-p.pieces[o.idx].tx = o.tx + dtx;
-p.pieces[o.idx].ty = o.ty + dty;
+if (p.dragGid < 0 || e.pointerId !== p.dragPointerId) return;
+e.preventDefault();
+const rect = p.boardRect;
+if (!rect || rect.width <= 0 || rect.height <= 0) return;
+const dnx = (e.clientX - p.dragStartX) * inv(rect.width);
+const dny = (e.clientY - p.dragStartY) * inv(rect.height);
+for (let i = 0; i < p.dragBasePos.length; i += 1) {
+const entry = p.dragBasePos[i];
+p.pieces[entry.idx].nx = entry.nx + dnx;
+p.pieces[entry.idx].ny = entry.ny + dny;
 }
-clampDraggedGroup(p, p.draggingGid);
 drawPuzzleBoard();
 }
-function onPuzzlePointerUp(e) {
+function onPlayPointerUp(e) {
 if (!activePuzzle) return;
 const p = activePuzzle;
-if (p.draggingGid < 0 || e.pointerId !== p.activePointerId) return;
-const gid = p.draggingGid;
-p.draggingGid = -1;
-p.activePointerId = null;
-el.modalPuzzleCanvas.classList.remove("dragging");
-const merged = trySnapGroup(p, gid);
-if (merged) {
-spawnSwapBurst(e.clientX, e.clientY, p.card.rarity);
-}
-if (countGroupSet(p.pieces) === 1) {
-handlePuzzleComplete(p.card);
+if (p.dragGid < 0 || e.pointerId !== p.dragPointerId) return;
+const gid = p.dragGid;
+p.dragGid = -1;
+p.dragPointerId = null;
+p.dragBasePos = [];
+el.puzzlePlayCanvas.classList.remove("is-dragging");
+try {
+el.puzzlePlayCanvas.releasePointerCapture(e.pointerId);
+} catch (err) {}
+const result = mergeGroupsAndSnap(p, gid);
+const card = p.card;
+if (isPuzzleSolved(p.pieces)) {
+drawPuzzleBoard();
+spawnSwapBurst(e.clientX, e.clientY, card.rarity);
+handlePuzzleComplete(card);
 return;
 }
-saveActivePuzzleProgress();
+state.progressMap.set(card.key, {
+cols: p.cols,
+rows: p.rows,
+pieces: p.pieces.map((item) => ({
+nx: item.nx,
+ny: item.ny,
+gid: item.gid,
+locked: !!item.locked
+}))
+});
+saveProgress();
 drawPuzzleBoard();
+if (result.mergedAny || result.lockedNow) {
+spawnSwapBurst(e.clientX, e.clientY, card.rarity);
+}
 updateDexUI();
 }
 function closeDexModal() {
-if (activePuzzle) {
-saveActivePuzzleProgress();
-}
 modalSeqToken += 1;
 activePuzzle = null;
+el.puzzlePlayCanvas.hidden = true;
+el.puzzlePlayCanvas.classList.remove("is-dragging");
 clearFxOverlays();
-el.dexModal.classList.remove("is-playing-puzzle");
-el.puzzleStageWrap.hidden = true;
-el.puzzleFallbackMsg.hidden = true;
-el.modalCardScaler.hidden = false;
+el.modalMedia.classList.remove("is-puzzle");
 el.modalMedia.classList.remove("is-locked");
 el.dexModal.classList.remove("open");
 updateDexUI();
@@ -2371,6 +2399,8 @@ const unlocked = isCardUnlocked(card);
 modalSeqToken += 1;
 const token = modalSeqToken;
 activePuzzle = null;
+el.puzzlePlayCanvas.hidden = true;
+el.puzzlePlayCanvas.classList.remove("is-dragging");
 clearFxOverlays();
 lockedModalViewportW = window.innerWidth;
 lockedModalMaxH = Math.max(240, window.innerHeight - 96);
@@ -2379,13 +2409,11 @@ el.modalCardHolder.style.transform = "scale(1)";
 el.modalImg.onload = null;
 el.modalImg.onerror = null;
 el.modalImgFallback.hidden = true;
-el.puzzleFallbackMsg.hidden = true;
 if (unlocked) {
-el.dexModal.classList.remove("is-playing-puzzle");
-el.puzzleStageWrap.hidden = true;
-el.modalCardScaler.hidden = false;
 applyModalTextData(card, true);
 el.modalMedia.classList.remove("is-locked");
+el.modalMedia.classList.remove("is-puzzle");
+el.modalPuzzleCanvas.hidden = true;
 el.modalImg.hidden = false;
 el.modalImg.decoding = "async";
 el.modalImg.referrerPolicy = "no-referrer";
@@ -2403,53 +2431,54 @@ el.modalImg.src = card.imgSrc;
 if (el.modalImg.complete && el.modalImg.naturalWidth > 0) {
 adjustModalScale();
 }
-el.dexModal.classList.add("open");
-setTimeout(adjustModalScale, 20);
 } else {
 applyModalTextData(card, false);
 el.modalMedia.classList.add("is-locked");
+el.modalMedia.classList.add("is-puzzle");
 el.modalImg.removeAttribute("src");
 el.modalImg.hidden = true;
-el.modalCardScaler.hidden = true;
-el.puzzleStageWrap.hidden = false;
-el.dexModal.classList.add("is-playing-puzzle");
-el.dexModal.classList.add("open");
+el.modalPuzzleCanvas.width = 322;
+el.modalPuzzleCanvas.height = 420;
+el.modalPuzzleCanvas.hidden = false;
 const loaderImg = new Image();
 loaderImg.decoding = "async";
 loaderImg.referrerPolicy = "no-referrer";
 loaderImg.onload = () => {
 if (token !== modalSeqToken) return;
-const natW = loaderImg.naturalWidth || 600;
-const natH = loaderImg.naturalHeight || 800;
+const natW = loaderImg.naturalWidth || 322;
+const natH = loaderImg.naturalHeight || 420;
+const cw = Math.min(natW, 640);
+const ch = Math.max(1, Math.round(cw * natH * inv(natW)));
+el.modalPuzzleCanvas.width = cw;
+el.modalPuzzleCanvas.height = ch;
 const grid = getPuzzleGrid(card.rarity, natW, natH);
 const total = grid.cols * grid.rows;
 const edges = makeJigsawEdges(grid.cols, grid.rows, card.key + "|" + grid.cols + "x" + grid.rows);
 const saved = state.progressMap.get(card.key);
-const pieces = [];
-let zOrder = [];
-let needScatter = true;
+let pieces;
 if (saved && saved.cols === grid.cols && saved.rows === grid.rows && isValidPiecesData(saved.pieces, total)) {
-for (let i = 0; i < total; i += 1) {
-const c = mod(i, grid.cols);
-const r = Math.floor(i * inv(grid.cols));
-const sp = saved.pieces[i];
-pieces.push({ c, r, tx: sp[0], ty: sp[1], gid: sp[2] });
-}
-const gSet = new Set();
-for (let i = 0; i < pieces.length; i += 1) gSet.add(pieces[i].gid);
-zOrder = Array.isArray(saved.zOrder) && saved.zOrder.length > 0 ? saved.zOrder.filter((g) => gSet.has(g)) : [];
-gSet.forEach((g) => {
-if (!zOrder.includes(g)) zOrder.push(g);
-});
-needScatter = false;
+pieces = saved.pieces.map((item) => ({
+nx: item.nx,
+ny: item.ny,
+gid: item.gid,
+locked: !!item.locked
+}));
 } else {
-for (let i = 0; i < total; i += 1) {
-const c = mod(i, grid.cols);
-const r = Math.floor(i * inv(grid.cols));
-pieces.push({ c, r, tx: 0, ty: 0, gid: i });
-zOrder.push(i);
+pieces = buildInitialPieces(grid.cols, grid.rows);
+state.progressMap.set(card.key, {
+cols: grid.cols,
+rows: grid.rows,
+pieces: pieces.map((item) => ({
+nx: item.nx,
+ny: item.ny,
+gid: item.gid,
+locked: !!item.locked
+}))
+});
+saveProgress();
 }
-}
+const zOrder = [];
+for (let i = 0; i < total; i += 1) zOrder.push(i);
 activePuzzle = {
 card,
 img: loaderImg,
@@ -2458,36 +2487,37 @@ rows: grid.rows,
 edges,
 pieces,
 zOrder,
-stageW: 360,
-stageH: 480,
-boardX: 40,
-boardY: 40,
-boardW: 240,
-boardH: 320,
-tileW: 40,
-tileH: 40,
-draggingGid: -1,
-activePointerId: null,
+boardRect: null,
+dragGid: -1,
+dragPointerId: null,
 dragStartX: 0,
 dragStartY: 0,
-dragOrigPos: []
+dragBasePos: []
 };
-calcPuzzleLayout();
-if (needScatter) {
-scatterPuzzlePieces(activePuzzle);
-saveActivePuzzleProgress();
-}
+sendLockedGroupToBack(activePuzzle);
+el.puzzlePlayCanvas.hidden = false;
+adjustModalScale();
+setTimeout(() => {
+if (token !== modalSeqToken || !activePuzzle) return;
+resizePlayCanvas();
 drawPuzzleBoard();
+}, 30);
 };
 loaderImg.onerror = () => {
 if (token !== modalSeqToken) return;
-el.puzzleFallbackMsg.hidden = false;
+el.modalPuzzleCanvas.hidden = true;
+el.puzzlePlayCanvas.hidden = true;
+el.modalMedia.classList.remove("is-puzzle");
+el.modalImgFallback.hidden = false;
+adjustModalScale();
 };
 loaderImg.src = card.imgSrc;
 if (loaderImg.complete && loaderImg.naturalWidth > 0) {
 loaderImg.onload();
 }
 }
+el.dexModal.classList.add("open");
+setTimeout(adjustModalScale, 20);
 }
 function collectAllTagsOrdered() {
 const present = new Set();
@@ -2651,7 +2681,7 @@ const pageCards = filteredCards.slice(startIdx, startIdx + DEX_PER_PAGE);
 const galFrag = document.createDocumentFragment();
 pageCards.forEach((card) => {
 const unlocked = isCardUnlocked(card);
-const prog = getCardProgress(card);
+const ratio = getCardProgressRatio(card);
 const item = document.createElement("div");
 if (unlocked) {
 item.className = "dex-card theme-" + card.rarity;
@@ -2683,7 +2713,7 @@ const progBar = document.createElement("div");
 progBar.className = "dex-progress-bar";
 const progFill = document.createElement("div");
 progFill.className = "dex-progress-fill";
-progFill.style.transform = "scaleX(" + prog.ratio.toFixed(3) + ")";
+progFill.style.transform = "scaleX(" + ratio.toFixed(3) + ")";
 progBar.appendChild(progFill);
 progBox.appendChild(progBar);
 thumbWrap.appendChild(progBox);
@@ -2821,13 +2851,13 @@ if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 el.modalMedia.addEventListener("dragstart", (e) => {
 if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
-el.puzzleStageWrap.addEventListener("contextmenu", (e) => {
-e.preventDefault();
+el.puzzlePlayCanvas.addEventListener("contextmenu", (e) => {
+if (activePuzzle) e.preventDefault();
 });
-el.modalPuzzleCanvas.addEventListener("pointerdown", onPuzzlePointerDown);
-el.modalPuzzleCanvas.addEventListener("pointermove", onPuzzlePointerMove);
-el.modalPuzzleCanvas.addEventListener("pointerup", onPuzzlePointerUp);
-el.modalPuzzleCanvas.addEventListener("pointercancel", onPuzzlePointerUp);
+el.puzzlePlayCanvas.addEventListener("pointerdown", onPlayPointerDown);
+el.puzzlePlayCanvas.addEventListener("pointermove", onPlayPointerMove);
+el.puzzlePlayCanvas.addEventListener("pointerup", onPlayPointerUp);
+el.puzzlePlayCanvas.addEventListener("pointercancel", onPlayPointerUp);
 el.dexNameDrawerBtn.addEventListener("click", () => {
 state.dexDrawer = state.dexDrawer === "name" ? "none" : "name";
 updateDexUI();
