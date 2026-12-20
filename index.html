@@ -55,6 +55,26 @@ opacity: 0;
 z-index: 80;
 will-change: opacity;
 }
+.fx-clear {
+position: fixed;
+inset: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+pointer-events: none;
+opacity: 0;
+z-index: 90;
+will-change: transform, opacity;
+}
+.fx-clear-text {
+font-size: clamp(46px, 15vw, 96px);
+font-weight: 900;
+letter-spacing: 0.14em;
+color: #ffffff;
+text-shadow: 0 0 18px rgba(255, 255, 255, 0.92), 0 0 38px rgba(56, 189, 248, 0.85), 0 6px 20px rgba(0, 0, 0, 0.72);
+-webkit-text-stroke: 2px rgba(15, 23, 42, 0.55);
+padding-left: 0.14em;
+}
 .fx-rays {
 position: fixed;
 inset: 0;
@@ -219,6 +239,11 @@ border: 2px solid rgba(15, 23, 42, 0.2);
 padding: 0 !important;
 line-height: 0 !important;
 font-size: 0 !important;
+}
+.card-media img {
+-webkit-user-drag: none;
+user-select: none;
+-webkit-user-select: none;
 }
 .card-media.is-locked,
 .card-media.is-locked * {
@@ -604,6 +629,9 @@ display: grid;
 grid-template-columns: repeat(4, var(--dex-w));
 justify-content: center;
 gap: var(--dex-gap);
+touch-action: pan-y;
+user-select: none;
+-webkit-user-select: none;
 }
 .dex-card {
 position: relative;
@@ -661,6 +689,24 @@ width: calc(var(--dex-w) - 6px);
 height: calc((var(--dex-w) - 6px) * 1.33);
 object-fit: cover;
 object-position: top center;
+-webkit-user-drag: none;
+user-select: none;
+-webkit-user-select: none;
+}
+.dex-count-badge {
+position: absolute;
+top: 4px;
+right: 4px;
+padding: 1px 5px;
+border-radius: 9999px;
+background: rgba(15, 23, 42, 0.88);
+border: 1px solid rgba(248, 250, 252, 0.48);
+color: #f8fafc;
+font-size: 9px;
+font-weight: 800;
+line-height: 1.2;
+z-index: 3;
+pointer-events: none;
 }
 .dex-thumb-err {
 font-size: 10px;
@@ -775,6 +821,7 @@ gap: 8px;
 padding: 8px;
 z-index: 60;
 overflow-y: auto;
+touch-action: pan-y;
 }
 .dex-modal.open {
 display: flex;
@@ -819,6 +866,15 @@ gap: 8px;
 flex-wrap: wrap;
 z-index: 78;
 }
+.modal-group-pos {
+font-size: 11px;
+font-weight: 800;
+color: #e2e8f0;
+padding: 4px 10px;
+border-radius: 9999px;
+background: rgba(15, 23, 42, 0.88);
+border: 1px solid rgba(148, 163, 184, 0.35);
+}
 .dex-modal-scatter {
 appearance: none;
 border: 1px solid rgba(56, 189, 248, 0.55);
@@ -852,6 +908,7 @@ to { transform: scale(1.85); opacity: 0; }
 </style>
 <canvas id="fx-canvas"></canvas>
 <div class="fx-flash" id="fx-flash"></div>
+<div class="fx-clear" id="fx-clear" aria-hidden="true"><span class="fx-clear-text">CLEAR</span></div>
 <div class="fx-rays" id="fx-rays"></div>
 <div class="fx-pillar" id="fx-pillar"></div>
 <div class="aura-ring" id="aura-ring-1"></div>
@@ -901,7 +958,7 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="card-job" id="modal-job" hidden=""></div>
 </div>
 </header>
-<div class="card-media" id="modal-media"><canvas id="modal-puzzle-canvas" hidden=""></canvas><img id="modal-img" alt="card image" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
+<div class="card-media" id="modal-media"><canvas id="modal-puzzle-canvas" hidden=""></canvas><img id="modal-img" alt="card image" draggable="false" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
 <div class="card-tags-viewport" id="modal-tags-viewport"></div>
 </div>
@@ -913,6 +970,7 @@ to { transform: scale(1.85); opacity: 0; }
 </div>
 </div>
 <div class="modal-puzzle-bar">
+<span class="modal-group-pos" id="modal-group-pos" hidden="">1 / 1</span>
 <button type="button" class="dex-modal-scatter" id="dex-modal-scatter" hidden="">散らす</button>
 <button type="button" class="dex-modal-close" id="dex-modal-close">戻る</button>
 </div>
@@ -943,17 +1001,20 @@ nameMap: {},
 nameOrder: [],
 cards: [],
 uniqueCards: [],
+dexGroups: [],
 progressMap: new Map(),
 unlockedSet: new Set(),
 dexFilter: "ALL",
 dexTags: [],
 dexNames: [],
 dexDrawer: "none",
-dexPage: 1
+dexPage: 1,
+dexTotalPages: 1
 };
 const el = {
 canvas: document.getElementById("fx-canvas"),
 fxFlash: document.getElementById("fx-flash"),
+fxClear: document.getElementById("fx-clear"),
 fxRays: document.getElementById("fx-rays"),
 fxPillar: document.getElementById("fx-pillar"),
 auraRings: [
@@ -994,6 +1055,7 @@ modalImgFallback: document.getElementById("modal-img-fallback"),
 modalTagsViewport: document.getElementById("modal-tags-viewport"),
 modalDay: document.getElementById("modal-day"),
 modalTitle: document.getElementById("modal-title"),
+modalGroupPos: document.getElementById("modal-group-pos"),
 dexModalScatter: document.getElementById("dex-modal-scatter"),
 dexModalClose: document.getElementById("dex-modal-close")
 };
@@ -1007,6 +1069,11 @@ let activePuzzle = null;
 let puzzleLockActive = false;
 let lockedModalViewportW = window.innerWidth;
 let lockedModalMaxH = Math.max(240, window.innerHeight - 96);
+let modalGroupCards = [];
+let modalGroupIndex = 0;
+let suppressDexClickUntil = 0;
+let dexSwipe = null;
+let modalSwipe = null;
 function onPuzzleTouchGuard(e) {
 if (!activePuzzle) return;
 const t = e.target;
@@ -1238,7 +1305,7 @@ tx = margin + Math.random() * Math.max(0, bx - gw - 4 - margin);
 } else if (spaceLeft > 6) {
 tx = margin + Math.random() * Math.max(0, spaceLeft - 6);
 } else {
-tx = margin + Math.random() * Math.max(0, Math.min(tileW * 0.4, maxX - margin));
+tx = Math.max(margin, Math.min(maxX, margin + Math.random() * Math.max(0, Math.min(tileW * 0.4, maxX - margin))));
 }
 }
 tx = clamp(tx, margin, maxX);
@@ -1580,11 +1647,24 @@ function parseCardsHtml(htmlText, sourceUrl) {
 const doc = new DOMParser().parseFromString(htmlText, HTML_MIME);
 const imgs = doc.querySelectorAll("img[id]");
 const list = [];
+const divIdMap = new Map();
+const divCountMap = new Map();
+let divSeq = 0;
 imgs.forEach((img) => {
 const div = img.closest("div[name], div[title], div[day]");
 if (!div) return;
 const imgSrc = safeUrl(img.getAttribute("src") || "", sourceUrl);
 if (imgSrc === "#") return;
+let divId = divIdMap.get(div);
+if (divId === undefined) {
+divId = divSeq;
+divSeq += 1;
+divIdMap.set(div, divId);
+divCountMap.set(div, 0);
+}
+const divOrder = divCountMap.get(div);
+divCountMap.set(div, divOrder + 1);
+const groupKey = sourceUrl + "|div|" + divId;
 const rawId = (img.getAttribute("id") || "N").trim().toUpperCase();
 const rarity = RARITY_ORDER.includes(rawId) ? rawId : "N";
 const rawName = (img.getAttribute("name") || div.getAttribute("name") || "Unknown").trim();
@@ -1595,6 +1675,8 @@ const day = (img.getAttribute("day") || div.getAttribute("day") || "").trim();
 const key = imgSrc + "|" + rawName + "|" + title + "|" + day;
 list.push({
 key,
+groupKey,
+divOrder,
 title,
 day,
 daySort: parseDaySortValue(day),
@@ -1631,6 +1713,40 @@ byDay.forEach((card, idx) => {
 card.no = idx + 1;
 });
 state.uniqueCards = byDay;
+const groupMap = new Map();
+byDay.forEach((card) => {
+const gKey = card.groupKey || card.key;
+let arr = groupMap.get(gKey);
+if (!arr) {
+arr = [];
+groupMap.set(gKey, arr);
+}
+arr.push(card);
+});
+const groups = [];
+groupMap.forEach((cards, gKey) => {
+cards.sort((a, b) => {
+if (a.no !== b.no) return a.no - b.no;
+return a.divOrder - b.divOrder;
+});
+const rep = cards[0];
+const minNo = rep.no;
+const maxNo = cards[cards.length - 1].no;
+const noLabel = cards.length > 1 ? "No," + minNo + "〜" + maxNo : "No," + minNo;
+groups.push({
+groupKey: gKey,
+cards,
+rep,
+minNo,
+maxNo,
+noLabel
+});
+});
+groups.sort((a, b) => {
+if (a.minNo !== b.minNo) return a.minNo - b.minNo;
+return a.rep.sourceOrder - b.rep.sourceOrder;
+});
+state.dexGroups = groups;
 }
 function formatCardHeaderMeta(card) {
 const nameParts = [];
@@ -1703,6 +1819,7 @@ state.nameMap = {};
 state.nameOrder = [];
 state.cards = [];
 state.uniqueCards = [];
+state.dexGroups = [];
 updateDexUI();
 showError(err && err.message ? err.message : "データの読み込みに失敗しました。");
 }
@@ -1846,6 +1963,8 @@ ring.style.animation = "none";
 });
 el.fxFlash.getAnimations().forEach((a) => a.cancel());
 el.fxFlash.style.opacity = "0";
+el.fxClear.getAnimations().forEach((a) => a.cancel());
+el.fxClear.style.opacity = "0";
 el.fxRays.getAnimations().forEach((a) => a.cancel());
 el.fxRays.style.opacity = "0";
 el.fxPillar.getAnimations().forEach((a) => a.cancel());
@@ -1853,6 +1972,17 @@ el.fxPillar.style.opacity = "0";
 el.cardRevealVeil.getAnimations().forEach((a) => a.cancel());
 el.cardRevealVeil.style.opacity = "0";
 el.modalCardHolder.getAnimations().forEach((a) => a.cancel());
+}
+function playClearBannerFx() {
+el.fxClear.getAnimations().forEach((a) => a.cancel());
+el.fxClear.style.opacity = "0";
+el.fxClear.animate([
+{ opacity: 0, transform: "scale(0.65)", offset: 0 },
+{ opacity: 1, transform: "scale(1.12)", offset: 0.18 },
+{ opacity: 1, transform: "scale(1)", offset: 0.3 },
+{ opacity: 1, transform: "scale(1)", offset: 0.76 },
+{ opacity: 0, transform: "scale(1.16)", offset: 1 }
+], { duration: 1500, easing: "ease-out" });
 }
 function playRarityStageFx(rarity, cx, cy) {
 clearFxOverlays();
@@ -2095,6 +2225,14 @@ p.classList.add("is-hidden-meta");
 }
 el.modalJob.classList.remove("is-hidden-meta");
 }
+function updateModalGroupPos() {
+if (modalGroupCards.length > 1) {
+el.modalGroupPos.textContent = (modalGroupIndex + 1) + " / " + modalGroupCards.length;
+el.modalGroupPos.hidden = false;
+} else {
+el.modalGroupPos.hidden = true;
+}
+}
 function applyModalTextData(card, showMeta) {
 const headerMeta = formatCardHeaderMeta(card);
 el.modalCardEl.className = "card theme-" + card.rarity;
@@ -2114,6 +2252,7 @@ el.modalTitle.textContent = card.title;
 el.modalTitle.title = card.title;
 el.modalTitle.href = card.link;
 setCardMetaVisibility(showMeta);
+updateModalGroupPos();
 }
 function hasSameGroupNeighbor(pieces, cols, rows, r1, c1, r2, c2) {
 if (r2 < 0 || r2 >= rows || c2 < 0 || c2 >= cols) return false;
@@ -2552,6 +2691,21 @@ sendLockedGroupToBack(p);
 }
 return { mergedAny, lockedNow };
 }
+function persistActivePuzzle() {
+if (!activePuzzle) return;
+const p = activePuzzle;
+state.progressMap.set(p.card.key, {
+cols: p.cols,
+rows: p.rows,
+pieces: p.pieces.map((item) => ({
+nx: item.nx,
+ny: item.ny,
+gid: item.gid,
+locked: !!item.locked
+}))
+});
+saveProgress();
+}
 function handlePuzzleComplete(card) {
 if (!activePuzzle) return;
 if (activePuzzle.highlightTimer) {
@@ -2592,6 +2746,7 @@ const rect = el.modalCardHolder.getBoundingClientRect();
 const cx = rect.width > 0 ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
 const cy = rect.height > 0 ? rect.top + rect.height * 0.45 : window.innerHeight * 0.45;
 playRarityStageFx(card.rarity, cx, cy);
+playClearBannerFx();
 updateDexUI();
 }
 function onPlayPointerDown(e) {
@@ -2599,7 +2754,16 @@ if (!activePuzzle) return;
 if (e.button !== undefined && e.button !== 0) return;
 const p = activePuzzle;
 const hitIdx = hitTestPiece(p, e.clientX, e.clientY);
-if (hitIdx < 0) return;
+if (hitIdx < 0) {
+if (modalGroupCards.length > 1) {
+modalSwipe = {
+pointerId: e.pointerId,
+startX: e.clientX,
+startY: e.clientY
+};
+}
+return;
+}
 e.preventDefault();
 const gid = p.pieces[hitIdx].gid;
 p.dragGid = gid;
@@ -2638,7 +2802,10 @@ drawPuzzleBoard();
 function onPlayPointerUp(e) {
 if (!activePuzzle) return;
 const p = activePuzzle;
-if (p.dragGid < 0 || e.pointerId !== p.dragPointerId) return;
+if (p.dragGid < 0 || e.pointerId !== p.dragPointerId) {
+finishModalSwipe(e);
+return;
+}
 const gid = p.dragGid;
 p.dragGid = -1;
 p.dragPointerId = null;
@@ -2659,17 +2826,7 @@ if (result.mergedAny || result.lockedNow) {
 pushOverlappingPiecesAway(p, gid);
 triggerHighlight(p, gid);
 }
-state.progressMap.set(card.key, {
-cols: p.cols,
-rows: p.rows,
-pieces: p.pieces.map((item) => ({
-nx: item.nx,
-ny: item.ny,
-gid: item.gid,
-locked: !!item.locked
-}))
-});
-saveProgress();
+persistActivePuzzle();
 drawPuzzleBoard();
 if (result.mergedAny || result.lockedNow) {
 spawnSwapBurst(e.clientX, e.clientY, card.rarity);
@@ -2688,25 +2845,22 @@ if (rect.width > 0 && rect.height > 0) {
 p.boardRect = rect;
 }
 scatterPiecesOutside(p);
-state.progressMap.set(p.card.key, {
-cols: p.cols,
-rows: p.rows,
-pieces: p.pieces.map((item) => ({
-nx: item.nx,
-ny: item.ny,
-gid: item.gid,
-locked: !!item.locked
-}))
-});
-saveProgress();
+persistActivePuzzle();
 drawPuzzleBoard();
 }
 function closeDexModal() {
 modalSeqToken += 1;
-if (activePuzzle && activePuzzle.highlightTimer) {
+if (activePuzzle) {
+persistActivePuzzle();
+if (activePuzzle.highlightTimer) {
 clearTimeout(activePuzzle.highlightTimer);
 }
+}
 activePuzzle = null;
+modalSwipe = null;
+modalGroupCards = [];
+modalGroupIndex = 0;
+el.modalGroupPos.hidden = true;
 setPuzzleLockMode(false);
 el.dexModalScatter.hidden = true;
 el.puzzlePlayCanvas.hidden = true;
@@ -2717,14 +2871,22 @@ el.modalMedia.classList.remove("is-locked");
 el.dexModal.classList.remove("open");
 updateDexUI();
 }
-function openDexModal(card) {
-const unlocked = isCardUnlocked(card);
+function openDexModal(card, groupCards, startIndex) {
+const list = Array.isArray(groupCards) && groupCards.length > 0 ? groupCards : [card];
+modalGroupCards = list;
+modalGroupIndex = clamp(typeof startIndex === "number" ? startIndex : 0, 0, list.length - 1);
+const currentCard = modalGroupCards[modalGroupIndex];
+const unlocked = isCardUnlocked(currentCard);
 modalSeqToken += 1;
 const token = modalSeqToken;
-if (activePuzzle && activePuzzle.highlightTimer) {
+if (activePuzzle) {
+persistActivePuzzle();
+if (activePuzzle.highlightTimer) {
 clearTimeout(activePuzzle.highlightTimer);
 }
+}
 activePuzzle = null;
+modalSwipe = null;
 setPuzzleLockMode(false);
 el.dexModalScatter.hidden = true;
 el.puzzlePlayCanvas.hidden = true;
@@ -2738,7 +2900,7 @@ el.modalImg.onload = null;
 el.modalImg.onerror = null;
 el.modalImgFallback.hidden = true;
 if (unlocked) {
-applyModalTextData(card, true);
+applyModalTextData(currentCard, true);
 el.modalMedia.classList.remove("is-locked");
 el.modalMedia.classList.remove("is-puzzle");
 el.modalPuzzleCanvas.hidden = true;
@@ -2755,12 +2917,12 @@ el.modalImg.hidden = true;
 el.modalImgFallback.hidden = false;
 adjustModalScale();
 };
-el.modalImg.src = card.imgSrc;
+el.modalImg.src = currentCard.imgSrc;
 if (el.modalImg.complete && el.modalImg.naturalWidth > 0) {
 adjustModalScale();
 }
 } else {
-applyModalTextData(card, false);
+applyModalTextData(currentCard, false);
 el.modalMedia.classList.add("is-locked");
 el.modalMedia.classList.add("is-puzzle");
 el.modalImg.removeAttribute("src");
@@ -2779,10 +2941,10 @@ const cw = Math.min(natW, 640);
 const ch = Math.max(1, Math.round(cw * natH * inv(natW)));
 el.modalPuzzleCanvas.width = cw;
 el.modalPuzzleCanvas.height = ch;
-const grid = getPuzzleGrid(card.rarity, natW, natH);
+const grid = getPuzzleGrid(currentCard.rarity, natW, natH);
 const total = grid.cols * grid.rows;
-const edges = makeJigsawEdges(grid.cols, grid.rows, card.key + "|" + grid.cols + "x" + grid.rows);
-const saved = state.progressMap.get(card.key);
+const edges = makeJigsawEdges(grid.cols, grid.rows, currentCard.key + "|" + grid.cols + "x" + grid.rows);
+const saved = state.progressMap.get(currentCard.key);
 let pieces;
 let needsScatter = false;
 if (saved && saved.cols === grid.cols && saved.rows === grid.rows && isValidPiecesData(saved.pieces, total)) {
@@ -2799,7 +2961,7 @@ needsScatter = true;
 const zOrder = [];
 for (let i = 0; i < total; i += 1) zOrder.push(i);
 activePuzzle = {
-card,
+card: currentCard,
 img: loaderImg,
 cols: grid.cols,
 rows: grid.rows,
@@ -2827,17 +2989,7 @@ resizePlayCanvas();
 activePuzzle.boardRect = el.modalPuzzleCanvas.getBoundingClientRect();
 if (needsScatter) {
 scatterPiecesOutside(activePuzzle);
-state.progressMap.set(card.key, {
-cols: activePuzzle.cols,
-rows: activePuzzle.rows,
-pieces: activePuzzle.pieces.map((item) => ({
-nx: item.nx,
-ny: item.ny,
-gid: item.gid,
-locked: !!item.locked
-}))
-});
-saveProgress();
+persistActivePuzzle();
 }
 drawPuzzleBoard();
 }, 30);
@@ -2852,13 +3004,88 @@ el.modalMedia.classList.remove("is-puzzle");
 el.modalImgFallback.hidden = false;
 adjustModalScale();
 };
-loaderImg.src = card.imgSrc;
+loaderImg.src = currentCard.imgSrc;
 if (loaderImg.complete && loaderImg.naturalWidth > 0) {
 loaderImg.onload();
 }
 }
 el.dexModal.classList.add("open");
 setTimeout(adjustModalScale, 20);
+}
+function stepModalGroup(delta) {
+if (!el.dexModal.classList.contains("open")) return;
+if (modalGroupCards.length <= 1) return;
+const nextIdx = modalGroupIndex + delta;
+if (nextIdx < 0 || nextIdx >= modalGroupCards.length) return;
+openDexModal(modalGroupCards[nextIdx], modalGroupCards, nextIdx);
+}
+function finishModalSwipe(e) {
+if (!modalSwipe) return;
+if (e.pointerId !== modalSwipe.pointerId) return;
+const dx = e.clientX - modalSwipe.startX;
+const dy = e.clientY - modalSwipe.startY;
+modalSwipe = null;
+if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+if (dx < 0) {
+stepModalGroup(1);
+} else {
+stepModalGroup(-1);
+}
+}
+}
+function onModalPointerDown(e) {
+if (!el.dexModal.classList.contains("open")) return;
+if (modalGroupCards.length <= 1) return;
+if (e.button !== undefined && e.button !== 0) return;
+const t = e.target;
+if (t && t.closest) {
+if (t.closest("#modal-tags-viewport")) return;
+if (t.closest("#dex-modal-close")) return;
+if (t.closest("#dex-modal-scatter")) return;
+if (t.closest("a")) return;
+if (t.closest("#puzzle-play-canvas")) return;
+}
+modalSwipe = {
+pointerId: e.pointerId,
+startX: e.clientX,
+startY: e.clientY
+};
+}
+function onModalPointerUp(e) {
+finishModalSwipe(e);
+}
+function onDexGalleryPointerDown(e) {
+if (e.button !== undefined && e.button !== 0) return;
+if (state.dexTotalPages <= 1) return;
+dexSwipe = {
+pointerId: e.pointerId,
+startX: e.clientX,
+startY: e.clientY
+};
+}
+function onDexGalleryPointerUp(e) {
+if (!dexSwipe) return;
+if (e.pointerId !== dexSwipe.pointerId) return;
+const dx = e.clientX - dexSwipe.startX;
+const dy = e.clientY - dexSwipe.startY;
+dexSwipe = null;
+if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+suppressDexClickUntil = Date.now() + 300;
+if (dx < 0 && state.dexPage < state.dexTotalPages) {
+state.dexPage += 1;
+updateDexUI();
+el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
+} else if (dx > 0 && state.dexPage > 1) {
+state.dexPage -= 1;
+updateDexUI();
+el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+}
+}
+function onDexGalleryPointerCancel(e) {
+if (dexSwipe && e.pointerId === dexSwipe.pointerId) {
+dexSwipe = null;
+}
 }
 function collectAllTagsOrdered() {
 const present = new Set();
@@ -2885,12 +3112,11 @@ result.push(t);
 });
 return result;
 }
-function collectOwnedNamesOrdered() {
+function collectAllNamesOrdered() {
 const present = new Set();
 const extra = [];
 const ordered = state.uniqueCards.slice().sort((a, b) => a.sourceOrder - b.sourceOrder);
 ordered.forEach((card) => {
-if (!isCardUnlocked(card)) return;
 card.names.forEach((n) => {
 if (!present.has(n)) {
 present.add(n);
@@ -2968,7 +3194,7 @@ ctrlFrag.appendChild(btn);
 });
 el.dexControls.replaceChildren(ctrlFrag);
 const availTags = collectAllTagsOrdered();
-const availNames = collectOwnedNamesOrdered();
+const availNames = collectAllNamesOrdered();
 state.dexTags = state.dexTags.filter((t) => availTags.includes(t));
 state.dexNames = state.dexNames.filter((n) => availNames.includes(n));
 el.dexNameDrawer.classList.toggle("open", state.dexDrawer === "name");
@@ -3007,20 +3233,22 @@ activeFrag.appendChild(clearBtn);
 }
 el.dexActiveTags.replaceChildren(activeFrag);
 renderDexFilterLists(availTags, availNames);
-const filteredCards = state.uniqueCards.filter((card) => {
+const filteredGroups = state.dexGroups.filter((group) => {
+return group.cards.some((card) => {
 if (state.dexFilter !== "ALL" && card.rarity !== state.dexFilter) return false;
-const unlocked = isCardUnlocked(card);
-if (state.dexNames.length > 0 && !unlocked) return false;
 if (!matchesTagAndNameFilter(card, state.dexTags, state.dexNames)) return false;
 return true;
 });
-const totalPages = Math.max(1, Math.ceil(filteredCards.length * inv(DEX_PER_PAGE)));
+});
+const totalPages = Math.max(1, Math.ceil(filteredGroups.length * inv(DEX_PER_PAGE)));
+state.dexTotalPages = totalPages;
 if (state.dexPage > totalPages) state.dexPage = totalPages;
 if (state.dexPage < 1) state.dexPage = 1;
 const startIdx = (state.dexPage - 1) * DEX_PER_PAGE;
-const pageCards = filteredCards.slice(startIdx, startIdx + DEX_PER_PAGE);
+const pageGroups = filteredGroups.slice(startIdx, startIdx + DEX_PER_PAGE);
 const galFrag = document.createDocumentFragment();
-pageCards.forEach((card) => {
+pageGroups.forEach((group) => {
+const card = group.rep;
 const unlocked = isCardUnlocked(card);
 const ratio = getCardProgressRatio(card);
 const item = document.createElement("div");
@@ -3037,6 +3265,7 @@ img.className = "dex-thumb";
 img.loading = "lazy";
 img.decoding = "async";
 img.referrerPolicy = "no-referrer";
+img.draggable = false;
 img.alt = card.displayName;
 img.src = card.imgSrc;
 img.onerror = () => {
@@ -3059,12 +3288,21 @@ progBar.appendChild(progFill);
 progBox.appendChild(progBar);
 thumbWrap.appendChild(progBox);
 }
-item.addEventListener("click", () => openDexModal(card));
+if (group.cards.length > 1) {
+const badge = document.createElement("span");
+badge.className = "dex-count-badge";
+badge.textContent = "+" + (group.cards.length - 1);
+thumbWrap.appendChild(badge);
+}
+item.addEventListener("click", () => {
+if (Date.now() < suppressDexClickUntil) return;
+openDexModal(card, group.cards, 0);
+});
 const cap = document.createElement("div");
 cap.className = "dex-cap";
 const capMeta = document.createElement("div");
 capMeta.className = "dex-cap-meta";
-capMeta.textContent = "No," + card.no;
+capMeta.textContent = group.noLabel;
 const capName = document.createElement("div");
 capName.className = "dex-cap-name";
 capName.textContent = unlocked ? card.displayName : "???";
@@ -3074,7 +3312,7 @@ item.appendChild(thumbWrap);
 item.appendChild(cap);
 galFrag.appendChild(item);
 });
-if (pageCards.length === 0) {
+if (pageGroups.length === 0) {
 const empty = document.createElement("div");
 empty.className = "dex-empty";
 if (state.uniqueCards.length === 0) {
@@ -3085,7 +3323,7 @@ empty.textContent = "選択中の条件に一致するカードがありませ�
 galFrag.appendChild(empty);
 }
 el.dexGallery.replaceChildren(galFrag);
-renderDexPager(filteredCards.length, totalPages);
+renderDexPager(filteredGroups.length, totalPages);
 }
 function renderDexFilterLists(availTags, availNames) {
 const nameFrag = document.createDocumentFragment();
@@ -3101,7 +3339,7 @@ nameFrag.appendChild(btn);
 if (nameFrag.childNodes.length === 0) {
 const span = document.createElement("span");
 span.className = "dex-page-info";
-span.textContent = "獲得済みの名前がありません";
+span.textContent = "名前がありません";
 nameFrag.appendChild(span);
 }
 el.dexNameList.replaceChildren(nameFrag);
@@ -3208,6 +3446,14 @@ el.puzzlePlayCanvas.addEventListener("pointerdown", onPlayPointerDown);
 el.puzzlePlayCanvas.addEventListener("pointermove", onPlayPointerMove);
 el.puzzlePlayCanvas.addEventListener("pointerup", onPlayPointerUp);
 el.puzzlePlayCanvas.addEventListener("pointercancel", onPlayPointerUp);
+el.dexGallery.addEventListener("pointerdown", onDexGalleryPointerDown);
+window.addEventListener("pointerup", onDexGalleryPointerUp);
+window.addEventListener("pointercancel", onDexGalleryPointerCancel);
+el.dexModal.addEventListener("pointerdown", onModalPointerDown);
+window.addEventListener("pointerup", onModalPointerUp);
+window.addEventListener("pointercancel", () => {
+modalSwipe = null;
+});
 el.dexNameDrawerBtn.addEventListener("click", () => {
 state.dexDrawer = state.dexDrawer === "name" ? "none" : "name";
 updateDexUI();
