@@ -6,7 +6,7 @@
 --card-w: min(350px, 88vw);
 --card-pad: 12px;
 --card-inner-w: calc(var(--card-w) - 28px);
---dex-view-w: min(740px, 94vw);
+--dex-view-w: min(680px, 88vw);
 --dex-gap: 5px;
 --dex-w: calc((var(--dex-view-w) - var(--dex-gap) * 3) * 0.25);
 }
@@ -142,14 +142,9 @@ transition: background 0.16s ease, border-color 0.16s ease;
 background: rgba(30, 41, 59, 0.96);
 border-color: #38bdf8;
 }
-.admin-open-btn.is-nodup {
-border-color: #facc15;
-color: #fef08a;
-background: rgba(113, 63, 18, 0.65);
-}
 .status-banner {
 display: none;
-width: min(560px, 94vw);
+width: min(560px, 90vw);
 margin: 8px 0 10px;
 padding: 10px 12px;
 border-radius: 14px;
@@ -286,7 +281,7 @@ bottom: 0;
 height: 44px;
 }
 .gm-c-pink {
-background: #f58eb3;
+background: #94a3b8;
 }
 .gm-c-green {
 background: #39d65d;
@@ -395,7 +390,7 @@ top: 0;
 left: 0;
 right: 0;
 height: 29px;
-background: #f58eb3;
+background: #94a3b8;
 }
 .gm-drop-shine {
 position: absolute;
@@ -552,7 +547,7 @@ flex-direction: column;
 gap: 8px;
 overflow: hidden;
 border: 2px solid #cbd5e1;
-box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+box-shadow: none;
 color: #111827;
 }
 .card-header {
@@ -735,12 +730,56 @@ display: flex;
 flex-direction: column;
 gap: 4px;
 }
+.card-tags-person-row {
+position: relative;
+width: var(--card-inner-w);
+min-height: 16px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
 .card-tags-person {
 font-size: 10px;
 font-weight: 800;
 text-align: center;
 color: #1e293b;
 line-height: 1.2;
+padding: 0 24px;
+}
+.card-tags-arrow {
+position: absolute;
+top: 0;
+bottom: 0;
+display: flex;
+align-items: center;
+font-size: 10px;
+font-weight: 900;
+color: #475569;
+line-height: 1;
+padding: 0 2px;
+cursor: pointer;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+.card-tags-arrow-left {
+left: 0;
+}
+.card-tags-arrow-right {
+right: 0;
+}
+.card-tags-arrow.is-hidden-arrow {
+visibility: hidden;
+opacity: 0;
+pointer-events: none;
+}
+.card-tags-sizes {
+font-size: 10px;
+font-weight: 700;
+text-align: center;
+line-height: 1.2;
+color: #334155;
+min-width: 0;
+word-break: break-word;
 }
 .card-tags {
 display: flex;
@@ -802,17 +841,17 @@ border-color: #d4d4d8;
 .theme-R {
 background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6);
 border-color: #60a5fa;
-box-shadow: 0 12px 28px rgba(173, 216, 230, 0.35);
+box-shadow: none;
 }
 .theme-SR {
 background: linear-gradient(145deg, #dcfff4, aquamarine, #34d399);
 border-color: #10b981;
-box-shadow: 0 14px 32px rgba(127, 255, 212, 0.42);
+box-shadow: none;
 }
 .theme-SSR {
 background: linear-gradient(135deg, #fff6b7 0px, gold 110px, #eab308 210px, #fff2a6 290px, #ca8a04 380px);
 border-color: #fef08a;
-box-shadow: 0 0 28px rgba(255, 215, 0, 0.55), 0 16px 36px rgba(0, 0, 0, 0.6);
+box-shadow: none;
 }
 .theme-UR {
 background: linear-gradient(125deg, #ff9aa2, #ffdac1, #b5ead7, #c7ceea, #f7b2ff, #ff9aa2);
@@ -821,7 +860,7 @@ border-color: #ffffff;
 .card.theme-UR {
 border: 3px solid #ffffff;
 padding: 11px;
-box-shadow: 0 0 36px rgba(167, 139, 250, 0.72), 0 18px 40px rgba(0, 0, 0, 0.65);
+box-shadow: none;
 }
 .tag-chip.theme-N {
 background: #ffffff;
@@ -891,7 +930,7 @@ z-index: 10;
 display: flex;
 flex-direction: column;
 gap: 6px;
-padding: 8px 10px;
+padding: 8px 8px;
 border-radius: 14px;
 background: rgba(15, 23, 42, 0.82);
 border: 1px solid rgba(148, 163, 184, 0.22);
@@ -901,9 +940,9 @@ appearance: none;
 border: 1px solid rgba(148, 163, 184, 0.3);
 background: rgba(30, 41, 59, 0.85);
 color: #cbd5e1;
-font-size: 10px;
+font-size: 9.5px;
 font-weight: 800;
-padding: 4px 8px;
+padding: 4px 6px;
 border-radius: 9999px;
 cursor: pointer;
 white-space: nowrap;
@@ -971,9 +1010,9 @@ appearance: none;
 border: 1px solid rgba(248, 113, 113, 0.48);
 background: rgba(127, 29, 29, 0.38);
 color: #fecaca;
-font-size: 10px;
+font-size: 9.5px;
 font-weight: 800;
-padding: 4px 8px;
+padding: 4px 6px;
 border-radius: 9999px;
 cursor: pointer;
 white-space: nowrap;
@@ -1018,7 +1057,13 @@ background: #38bdf8;
 border-color: #e0f2fe;
 color: #090d16;
 }
+.dex-tag-opt.selected-desc {
+background: #f59e0b;
+border-color: #fef08a;
+color: #090d16;
+}
 .dex-gallery {
+width: var(--dex-view-w);
 display: grid;
 grid-template-columns: repeat(4, var(--dex-w));
 justify-content: center;
@@ -1030,6 +1075,8 @@ user-select: none;
 .dex-card {
 position: relative;
 width: var(--dex-w);
+min-width: 0;
+max-width: var(--dex-w);
 padding: 3px;
 border-radius: 10px;
 overflow: hidden;
@@ -1074,15 +1121,18 @@ border-radius: 7px 7px 0 0;
 background: #0f172a;
 overflow: hidden;
 display: flex;
+flex-direction: column;
 align-items: center;
 justify-content: center;
+gap: 3px;
+padding: 2px;
 }
 .dex-thumb {
 display: block;
 width: calc(var(--dex-w) - 6px);
 height: calc((var(--dex-w) - 6px) * 1.18);
 object-fit: cover;
-object-position: top center;
+object-position: center center;
 -webkit-user-drag: none;
 user-select: none;
 -webkit-user-select: none;
@@ -1092,6 +1142,15 @@ font-size: 18px;
 font-weight: 900;
 color: #475569;
 letter-spacing: 0.1em;
+line-height: 1.1;
+}
+.dex-thumb-awaken-hint {
+font-size: 8.5px;
+font-weight: 700;
+color: #94a3b8;
+text-align: center;
+line-height: 1.2;
+white-space: nowrap;
 }
 .dex-thumb-err {
 font-size: 10px;
@@ -1178,7 +1237,7 @@ display: none;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-gap: 8px;
+gap: 10px;
 padding: 8px;
 z-index: 70;
 overflow-y: auto;
@@ -1222,7 +1281,7 @@ padding: 8px 22px;
 border-radius: 9999px;
 cursor: pointer;
 }
-.dex-modal-evolve {
+.dex-modal-awaken {
 appearance: none;
 border: 1.5px solid #fef08a;
 background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899);
@@ -1233,7 +1292,7 @@ padding: 8px 20px;
 border-radius: 9999px;
 cursor: pointer;
 box-shadow: 0 0 12px rgba(250, 204, 21, 0.72), 0 2px 6px rgba(0, 0, 0, 0.35);
-animation: evoPulse 1.1s ease-in-out infinite alternate;
+animation: awakenPulse 1.1s ease-in-out infinite alternate;
 }
 .dex-modal-again {
 appearance: none;
@@ -1260,7 +1319,7 @@ z-index: 140;
 display: flex;
 }
 .admin-dialog {
-width: min(340px, 92vw);
+width: min(340px, 90vw);
 padding: 18px 16px;
 border-radius: 18px;
 background: #0f172a;
@@ -1307,33 +1366,6 @@ color: #fca5a5;
 text-align: center;
 min-height: 16px;
 }
-.admin-choice-group {
-display: flex;
-flex-direction: column;
-gap: 8px;
-}
-.admin-choice-btn {
-appearance: none;
-border: 1px solid rgba(148, 163, 184, 0.35);
-background: #1e293b;
-color: #e2e8f0;
-font-size: 13px;
-font-weight: 800;
-padding: 10px 14px;
-border-radius: 12px;
-cursor: pointer;
-text-align: center;
-}
-.admin-choice-btn.active {
-background: #38bdf8;
-border-color: #e0f2fe;
-color: #090d16;
-}
-.admin-choice-btn.active-nodup {
-background: #facc15;
-border-color: #fef08a;
-color: #090d16;
-}
 .admin-btn-row {
 display: flex;
 align-items: center;
@@ -1365,7 +1397,7 @@ to { transform: translateX(620px) rotate(24deg); opacity: 0.8; }
 from { transform: scale(0.5); opacity: 0.9; }
 to { transform: scale(1.85); opacity: 0; }
 }
-@keyframes evoPulse {
+@keyframes awakenPulse {
 from { transform: scale(0.96); box-shadow: 0 0 8px rgba(250, 204, 21, 0.72), 0 2px 6px rgba(0, 0, 0, 0.35); }
 to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3px 8px rgba(0, 0, 0, 0.45); }
 }
@@ -1383,7 +1415,7 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 <button type="button" class="nav-tab active" id="tab-gacha">ガチャ</button>
 <button type="button" class="nav-tab" id="tab-dex">一覧</button>
 </div>
-<button type="button" class="admin-open-btn" id="admin-open-btn">管理人モード</button>
+<button type="button" class="admin-open-btn" id="admin-open-btn" hidden="">管理人モード</button>
 </nav>
 <div class="status-banner" id="status-banner">
 <div id="status-text"></div>
@@ -1498,14 +1530,14 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 </div>
 <div class="modal-action-bar">
 <button type="button" class="dex-modal-again" id="dex-modal-again" hidden="">もう一回引く</button>
-<button type="button" class="dex-modal-evolve" id="dex-modal-evolve" hidden="">進化する</button>
+<button type="button" class="dex-modal-awaken" id="dex-modal-awaken" hidden="">覚醒する</button>
 <button type="button" class="dex-modal-close" id="dex-modal-close">戻る</button>
 </div>
 </div>
 <div class="admin-modal" id="admin-pass-modal">
 <div class="admin-dialog">
 <div class="admin-title">管理人認証</div>
-<div class="admin-desc">パスコードを入力してください</div>
+<div class="admin-desc">パスコードを入力すると全ての画像が取得済みになります</div>
 <input type="password" inputmode="numeric" autocomplete="off" class="admin-input" id="admin-pass-input" placeholder="パスコード">
 <div class="admin-err" id="admin-pass-err"></div>
 <div class="admin-btn-row">
@@ -1514,24 +1546,10 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 </div>
 </div>
 </div>
-<div class="admin-modal" id="admin-panel-modal">
-<div class="admin-dialog">
-<div class="admin-title">管理人モード</div>
-<div class="admin-desc">ガチャの重複設定を選択してください</div>
-<div class="admin-choice-group">
-<button type="button" class="admin-choice-btn active" id="admin-dup-on-btn">重複あり（通常）</button>
-<button type="button" class="admin-choice-btn" id="admin-dup-off-btn">重複なし（未獲得優先）</button>
-</div>
-<div class="admin-btn-row">
-<button type="button" class="admin-btn" id="admin-panel-close">閉じる</button>
-</div>
-</div>
-</div>
 <script>
 (() => {
 const DATA_URL = "data.html";
 const UNLOCKED_KEY = "gacha_dex_unlocked_v1";
-const ADMIN_MODE_KEY = "gacha_dex_admin_v1";
 const ADMIN_PASSCODE = "5284";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
 const DEX_PER_PAGE = 12;
@@ -1547,8 +1565,9 @@ nameOrder: [],
 cards: [],
 uniqueCards: [],
 dexGroups: [],
+currentDexCards: [],
+currentModalCard: null,
 unlockedSet: new Set(),
-allowDuplicates: true,
 dexFilter: "ALL",
 dexTags: [],
 dexNames: [],
@@ -1622,29 +1641,30 @@ modalTagsViewport: document.getElementById("modal-tags-viewport"),
 modalDay: document.getElementById("modal-day"),
 modalTitle: document.getElementById("modal-title"),
 dexModalAgain: document.getElementById("dex-modal-again"),
-dexModalEvolve: document.getElementById("dex-modal-evolve"),
+dexModalAwaken: document.getElementById("dex-modal-awaken"),
 dexModalClose: document.getElementById("dex-modal-close"),
 adminPassModal: document.getElementById("admin-pass-modal"),
 adminPassInput: document.getElementById("admin-pass-input"),
 adminPassErr: document.getElementById("admin-pass-err"),
 adminPassCancel: document.getElementById("admin-pass-cancel"),
-adminPassSubmit: document.getElementById("admin-pass-submit"),
-adminPanelModal: document.getElementById("admin-panel-modal"),
-adminDupOnBtn: document.getElementById("admin-dup-on-btn"),
-adminDupOffBtn: document.getElementById("admin-dup-off-btn"),
-adminPanelClose: document.getElementById("admin-panel-close")
+adminPassSubmit: document.getElementById("admin-pass-submit")
 };
 const ctx = el.canvas.getContext("2d", { alpha: true });
 let particles = [];
+let glassShards = [];
+let crackLines = [];
+let crackLife = 0;
 let animFrameId = null;
 let modalSeqToken = 0;
 let lockedModalViewportW = window.innerWidth;
 let lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 let suppressDexClickUntil = 0;
 let dexSwipe = null;
+let modalSwipe = null;
 let gachaPhase = "idle";
-let pendingEvolveCard = null;
+let pendingAwakenCard = null;
 let modalFromGacha = false;
+let isAwakening = false;
 let fxTimers = [];
 function clearFxTimers() {
 while (fxTimers.length > 0) {
@@ -1672,24 +1692,10 @@ if (typeof k === "string" && k) state.unlockedSet.add(k);
 }
 }
 } catch (e) {}
-try {
-const rawAdmin = localStorage.getItem(ADMIN_MODE_KEY);
-if (rawAdmin) {
-const obj = JSON.parse(rawAdmin);
-if (obj && typeof obj.allowDuplicates === "boolean") {
-state.allowDuplicates = obj.allowDuplicates;
-}
-}
-} catch (e) {}
 }
 function saveUnlocked() {
 try {
 localStorage.setItem(UNLOCKED_KEY, JSON.stringify(Array.from(state.unlockedSet)));
-} catch (e) {}
-}
-function saveAdminSetting() {
-try {
-localStorage.setItem(ADMIN_MODE_KEY, JSON.stringify({ allowDuplicates: state.allowDuplicates }));
 } catch (e) {}
 }
 function resizeCanvas() {
@@ -1751,40 +1757,39 @@ if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return
 if (y < 1800 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return null;
 return { y, m, d };
 }
+function getRefDate(dayStr) {
+const target = parseBirthDate(dayStr);
+if (target) return target;
+const now = new Date();
+return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+}
 function calcAge(birth, dayStr) {
 if (!birth) return null;
-const target = parseBirthDate(dayStr);
-let refY;
-let refM;
-let refD;
-if (target) {
-refY = target.y;
-refM = target.m;
-refD = target.d;
-} else {
-const now = new Date();
-refY = now.getFullYear();
-refM = now.getMonth() + 1;
-refD = now.getDate();
-}
-let age = refY - birth.y;
-if (refM < birth.m || (refM === birth.m && refD < birth.d)) {
+const ref = getRefDate(dayStr);
+let age = ref.y - birth.y;
+if (ref.m < birth.m || (ref.m === birth.m && ref.d < birth.d)) {
 age -= 1;
 }
 return age >= 0 ? age : null;
 }
-function getCardMinAge(card) {
-let minAge = null;
+function calcExactAgeMs(birth, dayStr) {
+if (!birth) return null;
+const ref = getRefDate(dayStr);
+const diff = Date.UTC(ref.y, ref.m - 1, ref.d) - Date.UTC(birth.y, birth.m - 1, birth.d);
+return diff >= 0 ? diff : null;
+}
+function getCardMinAgeExact(card) {
+let minVal = null;
 card.names.forEach((personName) => {
 const info = state.nameMap[personName];
 if (info && info.birth) {
-const age = calcAge(info.birth, card.day);
-if (age !== null && (minAge === null || age < minAge)) {
-minAge = age;
+const exact = calcExactAgeMs(info.birth, card.day);
+if (exact !== null && (minVal === null || exact < minVal)) {
+minVal = exact;
 }
 }
 });
-return minAge;
+return minVal;
 }
 function parseDaySortValue(dayStr) {
 const s = String(dayStr || "").trim().split(SLASH_CH).join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
@@ -1879,9 +1884,11 @@ const parts = splitSpaces(line);
 if (parts.length === 0) return;
 const personName = parts[0];
 const birth = parts.length >= 2 ? parseBirthDate(parts[1]) : null;
-const rawJob = parts.length >= 3 ? parts.slice(2).join(" ").trim() : "";
+const rawJob = parts.length >= 3 ? parts[2].trim() : "";
 const job = rawJob && rawJob !== "-" ? rawJob : "";
-nameMap[personName] = { birth, job };
+const rawSizes = parts.length >= 4 ? parts.slice(3).join(" ").trim() : "";
+const sizes = rawSizes && rawSizes !== "-" ? rawSizes : "";
+nameMap[personName] = { birth, job, sizes };
 if (!nameOrder.includes(personName)) {
 nameOrder.push(personName);
 }
@@ -2005,7 +2012,21 @@ rep: cards[0]
 });
 state.dexGroups = groups;
 }
-function findUnlockedNextEvolution(card) {
+function getAwakenPrevCard(card) {
+const gKey = card.groupKey || card.key;
+for (let i = 0; i < state.dexGroups.length; i += 1) {
+const group = state.dexGroups[i];
+if (group.groupKey === gKey) {
+const idx = group.cards.findIndex((c) => c.key === card.key);
+if (idx > 0) {
+return group.cards[idx - 1];
+}
+break;
+}
+}
+return null;
+}
+function findUnlockedNextAwaken(card) {
 const gKey = card.groupKey || card.key;
 for (let i = 0; i < state.dexGroups.length; i += 1) {
 const group = state.dexGroups[i];
@@ -2052,12 +2073,6 @@ function clearError() {
 el.statusText.textContent = "";
 el.statusBanner.classList.remove("show");
 }
-function updateGachaInfoUI() {
-el.adminOpenBtn.classList.toggle("is-nodup", !state.allowDuplicates);
-el.adminOpenBtn.textContent = state.allowDuplicates ? "管理人モード" : "管理人(重複なし)";
-el.adminDupOnBtn.classList.toggle("active", state.allowDuplicates);
-el.adminDupOffBtn.classList.toggle("active-nodup", !state.allowDuplicates);
-}
 function setView(viewName) {
 state.view = viewName === "dex" ? "dex" : "gacha";
 const isGacha = state.view === "gacha";
@@ -2065,15 +2080,14 @@ el.tabGacha.classList.toggle("active", isGacha);
 el.tabDex.classList.toggle("active", !isGacha);
 el.gachaView.hidden = !isGacha;
 el.dexView.hidden = isGacha;
-el.adminOpenBtn.hidden = !isGacha;
+el.adminOpenBtn.hidden = isGacha;
 if (!isGacha) {
 updateDexUI();
-} else {
-updateGachaInfoUI();
 }
 }
 async function loadAllData() {
 clearError();
+el.gachaHint.hidden = false;
 el.gachaHint.textContent = "データ読込中...";
 try {
 const dataUrl = new URL(DATA_URL, location.href).href;
@@ -2106,8 +2120,8 @@ state.nameMap = parsed.nameMap;
 state.nameOrder = parsed.nameOrder;
 state.cards = allCards;
 buildUniqueCards();
+el.gachaHint.hidden = false;
 el.gachaHint.textContent = "ガチャをタップして回す";
-updateGachaInfoUI();
 updateDexUI();
 } catch (err) {
 state.tagMap = {};
@@ -2117,10 +2131,15 @@ state.nameOrder = [];
 state.cards = [];
 state.uniqueCards = [];
 state.dexGroups = [];
+el.gachaHint.hidden = false;
 el.gachaHint.textContent = "読込エラー";
-updateGachaInfoUI();
 updateDexUI();
 showError(err && err.message ? err.message : "データの読み込みに失敗しました。");
+}
+}
+function ensureFxLoop() {
+if (!animFrameId) {
+animFrameId = requestAnimationFrame(tickFxCanvas);
 }
 }
 function drawStar(c, x, y, r) {
@@ -2144,6 +2163,90 @@ c.lineTo(x, y + r * 1.3);
 c.lineTo(x - r * 0.85, y);
 c.closePath();
 c.fill();
+}
+function spawnGlassCrack(rect) {
+const cx = rect.left + rect.width * 0.5;
+const cy = rect.top + rect.height * 0.5;
+const lines = [];
+const branchCount = 9;
+for (let i = 0; i < branchCount; i += 1) {
+const baseAngle = (Math.PI * 2 * i) * inv(branchCount) + (Math.random() - 0.5) * 0.35;
+const pts = [{ x: cx, y: cy }];
+let px = cx;
+let py = cy;
+const segs = 3 + Math.floor(Math.random() * 2);
+for (let s = 0; s < segs; s += 1) {
+const stepLen = 28 + Math.random() * 52;
+const ang = baseAngle + (Math.random() - 0.5) * 0.42;
+px += Math.cos(ang) * stepLen;
+py += Math.sin(ang) * stepLen;
+pts.push({ x: px, y: py });
+if (s === 1 && Math.random() < 0.7) {
+const subAng = ang + (Math.random() < 0.5 ? -0.65 : 0.65);
+lines.push([
+{ x: px, y: py },
+{ x: px + Math.cos(subAng) * (30 + Math.random() * 44), y: py + Math.sin(subAng) * (30 + Math.random() * 44) }
+]);
+}
+}
+lines.push(pts);
+}
+crackLines = lines;
+crackLife = 1;
+ensureFxLoop();
+}
+function spawnGlassShatter(rect) {
+const cx = rect.left + rect.width * 0.5;
+const cy = rect.top + rect.height * 0.5;
+const cols = 6;
+const rows = 8;
+const cw = rect.width * inv(cols);
+const ch = rect.height * inv(rows);
+const tintPalette = [
+"rgba(255, 255, 255, 0.88)",
+"rgba(224, 242, 254, 0.82)",
+"rgba(241, 245, 249, 0.86)",
+"rgba(186, 230, 253, 0.78)"
+];
+for (let r = 0; r < rows; r += 1) {
+for (let c = 0; c < cols; c += 1) {
+const x0 = rect.left + c * cw;
+const y0 = rect.top + r * ch;
+const x1 = x0 + cw;
+const y1 = y0 + ch;
+const mx = x0 + cw * (0.28 + Math.random() * 0.44);
+const my = y0 + ch * (0.28 + Math.random() * 0.44);
+const tris = [
+[{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: mx, y: my }],
+[{ x: x1, y: y0 }, { x: x1, y: y1 }, { x: mx, y: my }],
+[{ x: x1, y: y1 }, { x: x0, y: y1 }, { x: mx, y: my }],
+[{ x: x0, y: y1 }, { x: x0, y: y0 }, { x: mx, y: my }]
+];
+const picked = tris[Math.floor(Math.random() * tris.length)];
+const sx = (picked[0].x + picked[1].x + picked[2].x) * inv(3);
+const sy = (picked[0].y + picked[1].y + picked[2].y) * inv(3);
+const localPts = picked.map((p) => ({ x: p.x - sx, y: p.y - sy }));
+const dx = sx - cx;
+const dy = sy - cy;
+const dist = Math.max(12, Math.hypot(dx, dy));
+const force = 5 + Math.random() * 11 + dist * 0.03;
+glassShards.push({
+x: sx,
+y: sy,
+vx: dx * inv(dist) * force + (Math.random() - 0.5) * 4.5,
+vy: dy * inv(dist) * force - (2 + Math.random() * 4.5),
+rot: 0,
+vrot: (Math.random() - 0.5) * 0.34,
+pts: localPts,
+fill: tintPalette[Math.floor(Math.random() * tintPalette.length)],
+life: 1,
+decay: 0.017 + Math.random() * 0.014
+});
+}
+}
+crackLines = [];
+crackLife = 0;
+ensureFxLoop();
 }
 function spawnParticles(rarity, cx, cy, waveBoost) {
 const palettes = {
@@ -2183,13 +2286,59 @@ decay: (rarity === "UR" ? 0.008 : rarity === "SSR" ? 0.01 : rarity === "SR" ? 0.
 color: colors[Math.floor(Math.random() * colors.length)]
 });
 }
-if (!animFrameId) {
-animFrameId = requestAnimationFrame(tickParticles);
+ensureFxLoop();
 }
-}
-function tickParticles() {
+function tickFxCanvas() {
 ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
-const next = [];
+if (crackLife > 0 && crackLines.length > 0) {
+ctx.save();
+ctx.globalAlpha = Math.max(0, crackLife);
+ctx.strokeStyle = "#ffffff";
+ctx.lineWidth = 2.6;
+ctx.lineJoin = "round";
+ctx.shadowColor = "rgba(186, 230, 253, 0.95)";
+ctx.shadowBlur = 10;
+crackLines.forEach((pts) => {
+ctx.beginPath();
+pts.forEach((p, idx) => {
+if (idx === 0) ctx.moveTo(p.x, p.y);
+else ctx.lineTo(p.x, p.y);
+});
+ctx.stroke();
+});
+ctx.restore();
+}
+const nextShards = [];
+for (let i = 0; i < glassShards.length; i += 1) {
+const sh = glassShards[i];
+sh.x += sh.vx;
+sh.y += sh.vy;
+sh.vy += 0.42;
+sh.vx *= 0.985;
+sh.rot += sh.vrot;
+sh.life -= sh.decay;
+if (sh.life > 0) {
+nextShards.push(sh);
+ctx.save();
+ctx.translate(sh.x, sh.y);
+ctx.rotate(sh.rot);
+ctx.globalAlpha = Math.max(0, sh.life);
+ctx.beginPath();
+sh.pts.forEach((pt, idx) => {
+if (idx === 0) ctx.moveTo(pt.x, pt.y);
+else ctx.lineTo(pt.x, pt.y);
+});
+ctx.closePath();
+ctx.fillStyle = sh.fill;
+ctx.fill();
+ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+ctx.lineWidth = 1.4;
+ctx.stroke();
+ctx.restore();
+}
+}
+glassShards = nextShards;
+const nextParticles = [];
 for (let i = 0; i < particles.length; i += 1) {
 const p = particles[i];
 p.x += p.vx;
@@ -2198,7 +2347,7 @@ p.vy += p.kind === "streak" ? 0.07 : 0.11;
 p.vx *= 0.984;
 p.life -= p.decay;
 if (p.life > 0) {
-next.push(p);
+nextParticles.push(p);
 ctx.globalAlpha = Math.max(0, p.life);
 ctx.fillStyle = p.color;
 ctx.strokeStyle = p.color;
@@ -2220,9 +2369,9 @@ ctx.fill();
 }
 }
 ctx.globalAlpha = 1;
-particles = next;
-if (particles.length > 0) {
-animFrameId = requestAnimationFrame(tickParticles);
+particles = nextParticles;
+if (particles.length > 0 || glassShards.length > 0 || crackLife > 0) {
+animFrameId = requestAnimationFrame(tickFxCanvas);
 } else {
 ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
 animFrameId = null;
@@ -2230,6 +2379,9 @@ animFrameId = null;
 }
 function clearFxOverlays() {
 clearFxTimers();
+crackLines = [];
+crackLife = 0;
+glassShards = [];
 el.auraRings.forEach((ring) => {
 ring.style.opacity = "0";
 ring.style.animation = "none";
@@ -2441,10 +2593,42 @@ card.names.forEach((personName, idx) => {
 const slide = document.createElement("div");
 slide.className = "card-tags-slide";
 if (isMulti) {
+const personRow = document.createElement("div");
+personRow.className = "card-tags-person-row";
+const leftArrow = document.createElement("span");
+leftArrow.className = "card-tags-arrow card-tags-arrow-left" + (idx === 0 ? " is-hidden-arrow" : "");
+leftArrow.textContent = "<<";
+leftArrow.addEventListener("click", (e) => {
+e.stopPropagation();
+const w = viewport.clientWidth;
+if (w > 0 && idx > 0) {
+viewport.scrollTo({ left: (idx - 1) * w, behavior: "smooth" });
+}
+});
 const personLabel = document.createElement("div");
 personLabel.className = "card-tags-person";
 personLabel.textContent = personName;
-slide.appendChild(personLabel);
+const rightArrow = document.createElement("span");
+rightArrow.className = "card-tags-arrow card-tags-arrow-right" + (idx === card.names.length - 1 ? " is-hidden-arrow" : "");
+rightArrow.textContent = ">>";
+rightArrow.addEventListener("click", (e) => {
+e.stopPropagation();
+const w = viewport.clientWidth;
+if (w > 0 && idx < card.names.length - 1) {
+viewport.scrollTo({ left: (idx + 1) * w, behavior: "smooth" });
+}
+});
+personRow.appendChild(leftArrow);
+personRow.appendChild(personLabel);
+personRow.appendChild(rightArrow);
+slide.appendChild(personRow);
+}
+const info = state.nameMap[personName];
+if (info && info.sizes) {
+const sizeBox = document.createElement("div");
+sizeBox.className = "card-tags-sizes";
+sizeBox.textContent = info.sizes;
+slide.appendChild(sizeBox);
 }
 const tagBox = document.createElement("div");
 tagBox.className = "card-tags";
@@ -2509,15 +2693,18 @@ const unlocked = opts.forceUnlocked ? true : isCardUnlocked(card);
 const showAgain = !!opts.fromGacha;
 const showNew = !!(unlocked && opts.isNew);
 const triggerFx = !!opts.playFx;
-let evolveTarget = opts.evolveTarget || null;
-if (!showAgain && unlocked && !evolveTarget) {
-evolveTarget = findUnlockedNextEvolution(card);
+let awakenTarget = opts.awakenTarget || null;
+if (!showAgain && unlocked && !awakenTarget) {
+awakenTarget = findUnlockedNextAwaken(card);
 }
+state.currentModalCard = card;
 modalFromGacha = showAgain;
-pendingEvolveCard = evolveTarget;
+pendingAwakenCard = awakenTarget;
 modalSeqToken += 1;
 const token = modalSeqToken;
+if (!opts.keepCanvas) {
 clearFxOverlays();
+}
 lockedModalViewportW = window.innerWidth;
 lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 el.modalCardScaler.style.height = "auto";
@@ -2526,7 +2713,7 @@ el.modalImg.onload = null;
 el.modalImg.onerror = null;
 el.modalImgFallback.hidden = true;
 el.dexModalAgain.hidden = !showAgain;
-el.dexModalEvolve.hidden = !evolveTarget;
+el.dexModalAwaken.hidden = !awakenTarget;
 el.modalNewBadge.hidden = !showNew;
 if (unlocked) {
 applyModalTextData(card, true);
@@ -2568,30 +2755,68 @@ playRarityStageFx(opts.fxRarity || card.rarity, cx, cy);
 }
 }, 25);
 }
-function triggerEvolution() {
-if (!pendingEvolveCard) return;
-const nextCard = pendingEvolveCard;
+function triggerAwaken() {
+if (!pendingAwakenCard || isAwakening) return;
+isAwakening = true;
+const nextCard = pendingAwakenCard;
 const fromGacha = modalFromGacha;
-pendingEvolveCard = null;
-el.dexModalEvolve.hidden = true;
+const wasAlreadyUnlocked = state.unlockedSet.has(nextCard.key);
+if (fromGacha && !wasAlreadyUnlocked) {
+state.unlockedSet.add(nextCard.key);
+saveUnlocked();
+}
+pendingAwakenCard = null;
+el.dexModalAwaken.hidden = true;
+clearFxOverlays();
+const rect = el.modalCardEl.getBoundingClientRect();
+const baseT = el.modalCardHolder.style.transform || "scale(1)";
+el.fxFlash.style.background = "radial-gradient(circle, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.72) 480px, transparent 920px)";
+el.fxFlash.animate([
+{ opacity: 0.9, offset: 0 },
+{ opacity: 0, offset: 1 }
+], { duration: 220, easing: "ease-out" });
+spawnGlassCrack(rect);
+el.modalCardHolder.animate([
+{ transform: baseT + " translate(0px, 0px)", offset: 0 },
+{ transform: baseT + " translate(-5px, 2px)", offset: 0.25 },
+{ transform: baseT + " translate(5px, -3px)", offset: 0.5 },
+{ transform: baseT + " translate(-3px, 2px)", offset: 0.75 },
+{ transform: baseT + " translate(0px, 0px)", offset: 1 }
+], { duration: 200, easing: "ease-out" });
+scheduleFx(() => {
+const shatterRect = el.modalCardEl.getBoundingClientRect();
+el.fxFlash.animate([
+{ opacity: 1, offset: 0 },
+{ opacity: 0, offset: 1 }
+], { duration: 300, easing: "ease-out" });
+spawnGlassShatter(shatterRect);
 openCardModal(nextCard, {
 forceUnlocked: true,
 fromGacha,
-playFx: true,
-fxRarity: nextCard.rarity,
-isNew: fromGacha
+playFx: false,
+isNew: fromGacha && !wasAlreadyUnlocked,
+keepCanvas: true
 });
+scheduleFx(() => {
+const afterRect = el.modalCardHolder.getBoundingClientRect();
+const cx = afterRect.width > 0 ? afterRect.left + afterRect.width * 0.5 : window.innerWidth * 0.5;
+const cy = afterRect.height > 0 ? afterRect.top + afterRect.height * 0.45 : window.innerHeight * 0.45;
+playRarityStageFx(nextCard.rarity, cx, cy);
+isAwakening = false;
+}, 360);
+}, 220);
 }
 function closeDexModal() {
 modalSeqToken += 1;
-pendingEvolveCard = null;
+isAwakening = false;
+state.currentModalCard = null;
+pendingAwakenCard = null;
 modalFromGacha = false;
-el.dexModalEvolve.hidden = true;
+el.dexModalAwaken.hidden = true;
 el.modalNewBadge.hidden = true;
 clearFxOverlays();
 el.modalMedia.classList.remove("is-locked");
 el.dexModal.classList.remove("open");
-updateGachaInfoUI();
 if (state.view === "dex") {
 updateDexUI();
 }
@@ -2600,15 +2825,7 @@ function pickGachaDraw() {
 if (state.dexGroups.length === 0) {
 return { error: "カードデータがまだ読み込まれていません。" };
 }
-let pool = state.dexGroups;
-if (!state.allowDuplicates) {
-pool = state.dexGroups.filter((group) => {
-return group.cards.some((c) => !isCardUnlocked(c));
-});
-if (pool.length === 0) {
-return { error: "全ての画像を獲得済みです！管理人モードで「重複あり」にするか、一覧画面からリセットしてください。" };
-}
-}
+const pool = state.dexGroups;
 const group = pool[Math.floor(Math.random() * pool.length)];
 const cards = group.cards;
 let lockedIdx = -1;
@@ -2624,7 +2841,8 @@ state.unlockedSet.add(drawnCard.key);
 saveUnlocked();
 return {
 displayCard: drawnCard,
-evolveTarget: null,
+awakenTarget: null,
+capsuleRarity: drawnCard.rarity,
 fxRarity: drawnCard.rarity,
 isNew: true
 };
@@ -2632,19 +2850,19 @@ isNew: true
 if (lockedIdx > 0) {
 const prevCard = cards[lockedIdx - 1];
 const newCard = cards[lockedIdx];
-state.unlockedSet.add(newCard.key);
-saveUnlocked();
 return {
 displayCard: prevCard,
-evolveTarget: newCard,
-fxRarity: newCard.rarity,
+awakenTarget: newCard,
+capsuleRarity: prevCard.rarity,
+fxRarity: prevCard.rarity,
 isNew: false
 };
 }
 const repeatCard = cards[cards.length - 1];
 return {
 displayCard: repeatCard,
-evolveTarget: null,
+awakenTarget: null,
+capsuleRarity: repeatCard.rarity,
 fxRarity: repeatCard.rarity,
 isNew: false
 };
@@ -2687,7 +2905,7 @@ alert(result.error);
 return;
 }
 gachaPhase = "playing";
-el.gachaHint.textContent = "ガチャ回転中...";
+el.gachaHint.hidden = true;
 el.gmDial.getAnimations().forEach((a) => a.cancel());
 el.gachaMachine.getAnimations().forEach((a) => a.cancel());
 el.gmCapsulePile.getAnimations().forEach((a) => a.cancel());
@@ -2713,7 +2931,7 @@ el.gmCapsulePile.animate([
 { transform: "translateY(-5px)", offset: 0.65 },
 { transform: "translateY(0px)", offset: 1 }
 ], { duration: 680, easing: "ease-in-out" });
-const rClass = getRarityClass(result.fxRarity);
+const rClass = getRarityClass(result.capsuleRarity);
 el.gmDropCapsule.className = "gm-drop-capsule drop-rarity-" + rClass;
 el.gmDropCapsule.style.opacity = "0";
 scheduleFx(() => {
@@ -2726,7 +2944,7 @@ el.gmDropCapsule.animate([
 }, 520);
 scheduleFx(() => {
 el.bigCapsule.className = "big-capsule capsule-rarity-" + rClass;
-el.capsuleCoreGlow.style.background = getRarityGlow(result.fxRarity);
+el.capsuleCoreGlow.style.background = getRarityGlow(result.capsuleRarity);
 el.capsuleOverlay.classList.add("open");
 el.bigCapsule.animate([
 { transform: "scale(0.25) rotate(-18deg)", opacity: 0, offset: 0 },
@@ -2767,17 +2985,25 @@ resetCapsuleOverlayVisual();
 el.gmDropCapsule.getAnimations().forEach((a) => a.cancel());
 el.gmDropCapsule.style.opacity = "0";
 el.gachaHint.textContent = "ガチャをタップして回す";
+el.gachaHint.hidden = false;
 gachaPhase = "idle";
-updateGachaInfoUI();
 openCardModal(result.displayCard, {
 forceUnlocked: true,
 fromGacha: true,
-evolveTarget: result.evolveTarget,
+awakenTarget: result.awakenTarget,
 playFx: true,
 fxRarity: result.fxRarity,
 isNew: result.isNew
 });
 }, 2160);
+}
+function calcSwipeStep(absDx, dt) {
+const velocity = absDx * inv(Math.max(16, dt));
+const score = absDx + velocity * 150;
+if (score >= 520) return Math.max(4, Math.min(8, Math.round(score * inv(130))));
+if (score >= 360) return 3;
+if (score >= 220) return 2;
+return 1;
 }
 function onDexGalleryPointerDown(e) {
 if (e.button !== undefined && e.button !== 0) return;
@@ -2785,7 +3011,8 @@ if (state.dexTotalPages <= 1) return;
 dexSwipe = {
 pointerId: e.pointerId,
 startX: e.clientX,
-startY: e.clientY
+startY: e.clientY,
+startTime: Date.now()
 };
 }
 function onDexGalleryPointerUp(e) {
@@ -2793,15 +3020,17 @@ if (!dexSwipe) return;
 if (e.pointerId !== dexSwipe.pointerId) return;
 const dx = e.clientX - dexSwipe.startX;
 const dy = e.clientY - dexSwipe.startY;
+const dt = Date.now() - dexSwipe.startTime;
 dexSwipe = null;
-if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+const absDx = Math.abs(dx);
+if (absDx >= 44 && absDx > Math.abs(dy) * 1.25) {
 suppressDexClickUntil = Date.now() + 300;
-if (dx < 0 && state.dexPage < state.dexTotalPages) {
-state.dexPage += 1;
-updateDexUI();
-el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
-} else if (dx > 0 && state.dexPage > 1) {
-state.dexPage -= 1;
+const step = calcSwipeStep(absDx, dt);
+const nextPage = dx < 0
+? Math.min(state.dexTotalPages, state.dexPage + step)
+: Math.max(1, state.dexPage - step);
+if (nextPage !== state.dexPage) {
+state.dexPage = nextPage;
 updateDexUI();
 el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -2810,6 +3039,52 @@ el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
 function onDexGalleryPointerCancel(e) {
 if (dexSwipe && e.pointerId === dexSwipe.pointerId) {
 dexSwipe = null;
+}
+}
+function onModalPointerDown(e) {
+if (e.button !== undefined && e.button !== 0) return;
+if (modalFromGacha || isAwakening) return;
+if (state.currentDexCards.length <= 1) return;
+if (e.target && e.target.closest(".card-tags-viewport, .modal-action-bar, a, button")) return;
+modalSwipe = {
+pointerId: e.pointerId,
+startX: e.clientX,
+startY: e.clientY,
+startTime: Date.now()
+};
+}
+function onModalPointerUp(e) {
+if (!modalSwipe) return;
+if (e.pointerId !== modalSwipe.pointerId) return;
+const dx = e.clientX - modalSwipe.startX;
+const dy = e.clientY - modalSwipe.startY;
+const dt = Date.now() - modalSwipe.startTime;
+modalSwipe = null;
+const absDx = Math.abs(dx);
+if (absDx >= 44 && absDx > Math.abs(dy) * 1.25) {
+const list = state.currentDexCards;
+if (!state.currentModalCard || list.length <= 1) return;
+const curIdx = list.findIndex((c) => c.key === state.currentModalCard.key);
+if (curIdx < 0) return;
+const step = calcSwipeStep(absDx, dt);
+const targetIdx = dx < 0
+? Math.min(list.length - 1, curIdx + step)
+: Math.max(0, curIdx - step);
+if (targetIdx !== curIdx) {
+const targetCard = list[targetIdx];
+state.dexPage = Math.floor(targetIdx * inv(DEX_PER_PAGE)) + 1;
+openCardModal(targetCard, {
+forceUnlocked: false,
+fromGacha: false,
+playFx: false,
+isNew: false
+});
+}
+}
+}
+function onModalPointerCancel(e) {
+if (modalSwipe && e.pointerId === modalSwipe.pointerId) {
+modalSwipe = null;
 }
 }
 function collectUnlockedRaritiesOrdered() {
@@ -2924,8 +3199,8 @@ if (ra !== rb) return (ra - rb) * dir;
 return a.no - b.no;
 }
 if (key === "age") {
-const aa = getCardMinAge(a);
-const ab = getCardMinAge(b);
+const aa = getCardMinAgeExact(a);
+const ab = getCardMinAgeExact(b);
 if (aa === null && ab === null) return a.no - b.no;
 if (aa === null) return 1;
 if (ab === null) return -1;
@@ -3005,6 +3280,7 @@ if (!matchesTagAndNameFilter(card, state.dexTags, state.dexNames)) return false;
 return true;
 });
 const sortedCards = sortDexCards(filteredCards);
+state.currentDexCards = sortedCards;
 const totalPages = Math.max(1, Math.ceil(sortedCards.length * inv(DEX_PER_PAGE)));
 state.dexTotalPages = totalPages;
 if (state.dexPage > totalPages) state.dexPage = totalPages;
@@ -3044,6 +3320,13 @@ const lockBox = document.createElement("div");
 lockBox.className = "dex-thumb-locked";
 lockBox.textContent = "???";
 thumbWrap.appendChild(lockBox);
+const prevCard = getAwakenPrevCard(card);
+if (prevCard) {
+const awakenHint = document.createElement("div");
+awakenHint.className = "dex-thumb-awaken-hint";
+awakenHint.textContent = "No," + prevCard.no + "覚醒後";
+thumbWrap.appendChild(awakenHint);
+}
 }
 item.addEventListener("click", () => {
 if (Date.now() < suppressDexClickUntil) return;
@@ -3149,20 +3432,22 @@ tagFrag.appendChild(span);
 el.dexTagList.replaceChildren(tagFrag);
 const sortFrag = document.createDocumentFragment();
 const sortOptions = [
-{ key: "no", ascLabel: "No,(昇順)", descLabel: "No,(降順)" },
-{ key: "rarity", ascLabel: "レア度(低い順)", descLabel: "レア度(高い順)" },
-{ key: "age", ascLabel: "年齢(若い順)", descLabel: "年齢(高い順)" }
+{ key: "no", label: "No," },
+{ key: "rarity", label: "レア度" },
+{ key: "age", label: "年齢" }
 ];
 sortOptions.forEach((opt) => {
 const btn = document.createElement("button");
 btn.type = "button";
 const active = state.dexSortKey === opt.key;
-btn.className = "dex-tag-opt" + (active ? " selected" : "");
 if (active && state.dexSortDir === "desc") {
-btn.textContent = opt.descLabel;
+btn.className = "dex-tag-opt selected-desc";
+} else if (active) {
+btn.className = "dex-tag-opt selected";
 } else {
-btn.textContent = opt.ascLabel;
+btn.className = "dex-tag-opt";
 }
+btn.textContent = opt.label;
 btn.addEventListener("click", () => {
 if (state.dexSortKey === opt.key) {
 state.dexSortDir = state.dexSortDir === "asc" ? "desc" : "asc";
@@ -3254,21 +3539,26 @@ function submitAdminPass() {
 const val = el.adminPassInput.value.trim();
 if (val === ADMIN_PASSCODE) {
 closeAdminPassModal();
-updateGachaInfoUI();
-el.adminPanelModal.classList.add("open");
+if (state.uniqueCards.length === 0) {
+alert("カードデータがまだ読み込まれていません。");
+return;
+}
+state.uniqueCards.forEach((card) => {
+state.unlockedSet.add(card.key);
+});
+saveUnlocked();
+updateDexUI();
+alert("全ての画像を取得済みにしました。");
 } else {
 el.adminPassErr.textContent = "パスコードが違います";
 el.adminPassInput.value = "";
 el.adminPassInput.focus();
 }
 }
-function closeAdminPanelModal() {
-el.adminPanelModal.classList.remove("open");
-}
 el.tabGacha.addEventListener("click", () => setView("gacha"));
 el.tabDex.addEventListener("click", () => setView("dex"));
 el.gachaMachineBtn.addEventListener("click", startGachaRoll);
-el.dexModalEvolve.addEventListener("click", triggerEvolution);
+el.dexModalAwaken.addEventListener("click", triggerAwaken);
 el.dexModalAgain.addEventListener("click", () => {
 closeDexModal();
 setView("gacha");
@@ -3278,6 +3568,9 @@ el.dexModalClose.addEventListener("click", closeDexModal);
 el.dexModal.addEventListener("click", (e) => {
 if (e.target === el.dexModal) closeDexModal();
 });
+el.dexModal.addEventListener("pointerdown", onModalPointerDown);
+window.addEventListener("pointerup", onModalPointerUp);
+window.addEventListener("pointercancel", onModalPointerCancel);
 el.modalMedia.addEventListener("contextmenu", (e) => {
 if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
@@ -3315,7 +3608,6 @@ state.dexSortKey = "no";
 state.dexSortDir = "asc";
 state.dexDrawer = "none";
 state.dexPage = 1;
-updateGachaInfoUI();
 updateDexUI();
 alert("リセットしました。");
 }
@@ -3329,23 +3621,8 @@ if (e.key === "Enter") submitAdminPass();
 el.adminPassModal.addEventListener("click", (e) => {
 if (e.target === el.adminPassModal) closeAdminPassModal();
 });
-el.adminDupOnBtn.addEventListener("click", () => {
-state.allowDuplicates = true;
-saveAdminSetting();
-updateGachaInfoUI();
-});
-el.adminDupOffBtn.addEventListener("click", () => {
-state.allowDuplicates = false;
-saveAdminSetting();
-updateGachaInfoUI();
-});
-el.adminPanelClose.addEventListener("click", closeAdminPanelModal);
-el.adminPanelModal.addEventListener("click", (e) => {
-if (e.target === el.adminPanelModal) closeAdminPanelModal();
-});
 el.retryBtn.addEventListener("click", loadAllData);
 loadSaveData();
-updateGachaInfoUI();
 updateDexUI();
 loadAllData();
 })();
