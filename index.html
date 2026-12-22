@@ -1,6 +1,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VIJIN Puzzle</title>
+<title>VIJIN Gacha</title>
 <style>
 :root {
 --card-w: min(350px, 88vw);
@@ -15,17 +15,6 @@ box-sizing: border-box;
 margin: 0;
 padding: 0;
 }
-html.is-puzzle-playing,
-body.is-puzzle-playing {
-overflow: hidden !important;
-overscroll-behavior: none !important;
-overscroll-behavior-x: none !important;
-overscroll-behavior-y: none !important;
-user-select: none !important;
--webkit-user-select: none !important;
--webkit-touch-callout: none !important;
-touch-action: none;
-}
 body {
 min-height: 100vh;
 min-height: 100svh;
@@ -36,7 +25,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 overflow-x: hidden;
-padding: 12px 10px 18px;
+padding: 12px 10px 24px;
 }
 [hidden] {
 display: none !important;
@@ -45,14 +34,14 @@ display: none !important;
 position: fixed;
 inset: 0;
 pointer-events: none;
-z-index: 85;
+z-index: 125;
 }
 .fx-flash {
 position: fixed;
 inset: 0;
 pointer-events: none;
 opacity: 0;
-z-index: 80;
+z-index: 120;
 will-change: opacity;
 }
 .fx-clear {
@@ -63,7 +52,7 @@ align-items: center;
 justify-content: center;
 pointer-events: none;
 opacity: 0;
-z-index: 90;
+z-index: 130;
 will-change: transform, opacity;
 }
 .fx-clear-text {
@@ -83,7 +72,7 @@ width: 1100px;
 height: 1100px;
 pointer-events: none;
 opacity: 0;
-z-index: 62;
+z-index: 72;
 will-change: opacity;
 -webkit-mask-image: radial-gradient(circle, #000 40px, rgba(0, 0, 0, 0.55) 260px, transparent 540px);
 mask-image: radial-gradient(circle, #000 40px, rgba(0, 0, 0, 0.55) 260px, transparent 540px);
@@ -99,7 +88,7 @@ width: min(360px, 86vw);
 pointer-events: none;
 opacity: 0;
 filter: blur(22px);
-z-index: 63;
+z-index: 73;
 will-change: opacity;
 }
 .aura-ring {
@@ -112,12 +101,76 @@ border-radius: 9999px;
 pointer-events: none;
 opacity: 0;
 will-change: transform, opacity;
-z-index: 65;
+z-index: 75;
+}
+.app-nav {
+position: relative;
+width: var(--dex-view-w);
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+margin-bottom: 12px;
+min-height: 36px;
+z-index: 25;
+}
+.nav-tabs {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 4px;
+border-radius: 9999px;
+background: rgba(15, 23, 42, 0.85);
+border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.nav-tab {
+appearance: none;
+border: none;
+background: transparent;
+color: #cbd5e1;
+font-size: 12px;
+font-weight: 800;
+padding: 6px 18px;
+border-radius: 9999px;
+cursor: pointer;
+transition: background 0.16s ease, color 0.16s ease;
+}
+.nav-tab.active {
+background: #38bdf8;
+color: #090d16;
+}
+.admin-open-btn {
+position: absolute;
+right: 0;
+top: 0;
+bottom: 0;
+margin: auto 0;
+height: 32px;
+appearance: none;
+border: 1px solid rgba(148, 163, 184, 0.42);
+background: rgba(15, 23, 42, 0.88);
+color: #e2e8f0;
+font-size: 10px;
+font-weight: 800;
+padding: 0 12px;
+border-radius: 9999px;
+cursor: pointer;
+white-space: nowrap;
+transition: background 0.16s ease, border-color 0.16s ease;
+}
+.admin-open-btn:hover {
+background: rgba(30, 41, 59, 0.96);
+border-color: #38bdf8;
+}
+.admin-open-btn.is-nodup {
+border-color: #facc15;
+color: #fef08a;
+background: rgba(113, 63, 18, 0.65);
 }
 .status-banner {
 display: none;
 width: min(560px, 94vw);
-margin: 12px 0;
+margin: 8px 0 12px;
 padding: 12px 14px;
 border-radius: 14px;
 background: rgba(127, 29, 29, 0.45);
@@ -144,6 +197,377 @@ font-weight: 800;
 background: #f87171;
 color: #090d16;
 cursor: pointer;
+}
+.gacha-view {
+position: relative;
+width: var(--dex-view-w);
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 14px;
+padding-top: 8px;
+z-index: 10;
+}
+.gacha-stage-wrap {
+position: relative;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 12px;
+}
+.gacha-machine-btn {
+position: relative;
+appearance: none;
+border: none;
+background: transparent;
+padding: 0;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+outline: none;
+}
+.gacha-machine {
+position: relative;
+width: 260px;
+height: 432px;
+display: flex;
+flex-direction: column;
+align-items: center;
+filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.65));
+transform-origin: center bottom;
+will-change: transform;
+}
+.gm-cap {
+position: relative;
+width: 260px;
+height: 30px;
+background: linear-gradient(180deg, #f02442, #dc1835);
+border-radius: 26px 26px 0 0;
+z-index: 4;
+}
+.gm-window {
+position: relative;
+width: 260px;
+height: 186px;
+background: linear-gradient(180deg, #d7f0fb, #eaf7fd);
+border-left: 4px solid #d7eef8;
+border-right: 4px solid #d7eef8;
+overflow: hidden;
+z-index: 2;
+}
+.gm-window-gloss {
+position: absolute;
+top: 10px;
+left: 14px;
+width: 22px;
+height: 150px;
+border-radius: 9999px;
+background: linear-gradient(180deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.08));
+pointer-events: none;
+z-index: 6;
+}
+.gm-capsule-pile {
+position: absolute;
+inset: 0;
+z-index: 3;
+}
+.gm-cap-ball {
+position: absolute;
+border-radius: 9999px;
+overflow: hidden;
+border: 2px solid rgba(255, 255, 255, 0.8);
+box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.14);
+will-change: transform;
+}
+.gm-cap-top {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 44px;
+background: radial-gradient(circle at 26px 14px, #ffffff 0px, #e3e8f6 18px, #cfd7ee 46px);
+}
+.gm-cap-shine {
+position: absolute;
+top: 7px;
+left: 10px;
+width: 24px;
+height: 10px;
+border-radius: 9999px;
+background: rgba(255, 255, 255, 0.92);
+transform: rotate(-18deg);
+}
+.gm-cap-bot {
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0;
+height: 44px;
+}
+.gm-c-pink {
+background: #f58eb3;
+}
+.gm-c-green {
+background: #39d65d;
+}
+.gm-c-blue {
+background: #4678dc;
+}
+.gm-c-yellow {
+background: #f8be4c;
+}
+.gm-body {
+position: relative;
+width: 260px;
+height: 216px;
+background: linear-gradient(180deg, #e51937, #d61532);
+border-radius: 0 0 26px 26px;
+z-index: 4;
+}
+.gm-dial-outer {
+position: absolute;
+top: 22px;
+left: 82px;
+width: 96px;
+height: 96px;
+border-radius: 9999px;
+background: #c8cee5;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+.gm-dial {
+position: relative;
+width: 82px;
+height: 82px;
+border-radius: 9999px;
+background: #ffffff;
+display: flex;
+align-items: center;
+justify-content: center;
+will-change: transform;
+}
+.gm-dial-slot {
+position: absolute;
+width: 74px;
+height: 11px;
+background: #cbd2e8;
+border-radius: 9999px;
+}
+.gm-dial-slot-a {
+transform: rotate(45deg) translateY(-10px);
+}
+.gm-dial-slot-b {
+transform: rotate(45deg) translateY(10px);
+}
+.gm-coin {
+position: absolute;
+top: 20px;
+right: 26px;
+width: 44px;
+height: 44px;
+border-radius: 9999px;
+background: #f1f5f9;
+border: 4px solid #cbd2e8;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 3px 6px rgba(0, 0, 0, 0.24);
+}
+.gm-coin-bar {
+width: 7px;
+height: 22px;
+background: #0f172a;
+border-radius: 3px;
+}
+.gm-chute {
+position: absolute;
+bottom: 24px;
+left: 70px;
+width: 120px;
+height: 84px;
+background: #6d0000;
+border-radius: 34px 34px 10px 10px;
+box-shadow: inset 0 10px 16px rgba(0, 0, 0, 0.55);
+overflow: hidden;
+display: flex;
+align-items: flex-end;
+justify-content: center;
+}
+.gm-drop-capsule {
+position: relative;
+width: 58px;
+height: 58px;
+border-radius: 9999px;
+overflow: hidden;
+border: 3px solid rgba(255, 255, 255, 0.9);
+margin-bottom: 6px;
+opacity: 0;
+transform: translateY(-76px) scale(0.75);
+box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+will-change: transform, opacity;
+}
+.gm-drop-top {
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 29px;
+background: radial-gradient(circle at 18px 10px, #ffffff 0px, #e3e8f6 14px, #c5cee8 34px);
+}
+.gm-drop-bot {
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0;
+height: 29px;
+background: #f58eb3;
+}
+.gacha-hint {
+font-size: 13px;
+font-weight: 800;
+letter-spacing: 0.04em;
+color: #e2e8f0;
+text-align: center;
+padding: 6px 16px;
+border-radius: 9999px;
+background: rgba(15, 23, 42, 0.78);
+border: 1px solid rgba(148, 163, 184, 0.28);
+}
+.gacha-sub-info {
+font-size: 11px;
+font-weight: 700;
+color: #94a3b8;
+text-align: center;
+}
+.gacha-nodup-pill {
+font-size: 11px;
+font-weight: 800;
+color: #fef08a;
+background: rgba(113, 63, 18, 0.65);
+border: 1px solid #facc15;
+padding: 4px 12px;
+border-radius: 9999px;
+}
+.capsule-overlay {
+position: fixed;
+inset: 0;
+background: rgba(5, 7, 13, 0.86);
+display: none;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 22px;
+z-index: 95;
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.capsule-overlay.open {
+display: flex;
+}
+.capsule-stage {
+position: relative;
+width: 220px;
+height: 220px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.capsule-core-glow {
+position: absolute;
+inset: -40px;
+border-radius: 9999px;
+opacity: 0;
+filter: blur(20px);
+pointer-events: none;
+will-change: transform, opacity;
+}
+.big-capsule {
+position: relative;
+width: 164px;
+height: 164px;
+transform-origin: center center;
+will-change: transform, opacity;
+}
+.big-cap-half {
+position: absolute;
+left: 0;
+right: 0;
+height: 82px;
+overflow: hidden;
+will-change: transform, opacity;
+}
+.big-cap-top {
+top: 0;
+border-radius: 9999px 9999px 0 0;
+background: radial-gradient(circle at 52px 28px, #ffffff 0px, #e6ebf8 32px, #c2cbe6 96px);
+border: 4px solid rgba(255, 255, 255, 0.92);
+border-bottom: 2px solid rgba(15, 23, 42, 0.25);
+box-shadow: inset 0 6px 14px rgba(255, 255, 255, 0.8);
+z-index: 2;
+}
+.big-cap-shine {
+position: absolute;
+top: 16px;
+left: 26px;
+width: 56px;
+height: 20px;
+border-radius: 9999px;
+background: rgba(255, 255, 255, 0.9);
+transform: rotate(-18deg);
+}
+.big-cap-bot {
+bottom: 0;
+border-radius: 0 0 9999px 9999px;
+border: 4px solid rgba(255, 255, 255, 0.92);
+border-top: 2px solid rgba(15, 23, 42, 0.25);
+box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.22);
+z-index: 1;
+}
+.big-cap-seam {
+position: absolute;
+left: -2px;
+right: -2px;
+top: 79px;
+height: 6px;
+border-radius: 9999px;
+background: #ffffff;
+box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+z-index: 3;
+will-change: opacity, transform;
+}
+.capsule-rarity-n .big-cap-bot,
+.drop-rarity-n .gm-drop-bot {
+background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+}
+.capsule-rarity-r .big-cap-bot,
+.drop-rarity-r .gm-drop-bot {
+background: linear-gradient(180deg, #7dd3fc, #2563eb);
+}
+.capsule-rarity-sr .big-cap-bot,
+.drop-rarity-sr .gm-drop-bot {
+background: linear-gradient(180deg, #6ee7b7, #059669);
+}
+.capsule-rarity-ssr .big-cap-bot,
+.drop-rarity-ssr .gm-drop-bot {
+background: linear-gradient(180deg, #fef08a, #eab308);
+}
+.capsule-rarity-ur .big-cap-bot,
+.drop-rarity-ur .gm-drop-bot {
+background: linear-gradient(125deg, #ff7eb3, #ffd86f, #7afcff, #b28dff);
+}
+.capsule-tap-label {
+font-size: 16px;
+font-weight: 900;
+letter-spacing: 0.08em;
+color: #f8fafc;
+text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+padding: 8px 20px;
+border-radius: 9999px;
+background: rgba(15, 23, 42, 0.84);
+border: 1px solid rgba(255, 255, 255, 0.35);
 }
 .card-reveal-veil {
 position: absolute;
@@ -179,7 +603,7 @@ width: var(--card-inner-w);
 .card-name-row {
 position: relative;
 width: var(--card-inner-w);
-min-height: 20px;
+min-height: 22px;
 display: flex;
 align-items: center;
 justify-content: center;
@@ -197,6 +621,31 @@ line-height: 1.3;
 color: #52525b;
 letter-spacing: 0.02em;
 white-space: nowrap;
+}
+.card-evo-badge {
+position: absolute;
+right: 0;
+top: 0;
+bottom: 0;
+margin: auto 0;
+height: 20px;
+appearance: none;
+border: 1.5px solid #fef08a;
+background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899);
+color: #ffffff;
+font-size: 9px;
+font-weight: 900;
+letter-spacing: 0.03em;
+padding: 0 8px;
+border-radius: 9999px;
+display: flex;
+align-items: center;
+justify-content: center;
+white-space: nowrap;
+cursor: pointer;
+box-shadow: 0 0 12px rgba(250, 204, 21, 0.85), 0 2px 6px rgba(0, 0, 0, 0.35);
+animation: evoPulse 1.1s ease-in-out infinite alternate;
+z-index: 5;
 }
 .card-name-wrap {
 width: var(--card-inner-w);
@@ -216,7 +665,7 @@ line-height: 1.25;
 color: #0f172a;
 min-width: 0;
 word-break: break-word;
-padding: 0 42px;
+padding: 0 58px;
 }
 .card-job {
 font-size: 10px;
@@ -252,27 +701,10 @@ user-select: none;
 user-select: none;
 -webkit-user-drag: none;
 }
-#dex-modal .card-media.is-puzzle {
-border-radius: 0 !important;
-cursor: grab;
-touch-action: none;
-background: #0f172a !important;
-}
-.puzzle-play-canvas {
-position: fixed;
-inset: 0;
-z-index: 73;
-touch-action: none;
-cursor: grab;
-}
-.puzzle-play-canvas.is-dragging {
-cursor: grabbing;
-}
 #dex-modal .card-media br {
 display: none !important;
 }
-#dex-modal .card-media img:not([hidden]),
-#dex-modal .card-media canvas:not([hidden]) {
+#dex-modal .card-media img:not([hidden]) {
 display: block !important;
 width: calc(var(--card-inner-w) - 4px) !important;
 max-width: none !important;
@@ -286,6 +718,19 @@ border: none !important;
 outline: none !important;
 vertical-align: top !important;
 box-shadow: none !important;
+}
+#dex-modal .card-media .card-locked-box:not([hidden]) {
+display: flex !important;
+width: calc(var(--card-inner-w) - 4px);
+min-height: 220px;
+align-items: center;
+justify-content: center;
+background: #0f172a;
+color: #64748b;
+font-size: 30px;
+font-weight: 900;
+letter-spacing: 0.14em;
+line-height: 1;
 }
 #dex-modal .card-media .card-img-fallback:not([hidden]) {
 display: flex !important;
@@ -693,20 +1138,11 @@ object-position: top center;
 user-select: none;
 -webkit-user-select: none;
 }
-.dex-count-badge {
-position: absolute;
-top: 4px;
-right: 4px;
-padding: 1px 5px;
-border-radius: 9999px;
-background: rgba(15, 23, 42, 0.88);
-border: 1px solid rgba(248, 250, 252, 0.48);
-color: #f8fafc;
-font-size: 9px;
-font-weight: 800;
-line-height: 1.2;
-z-index: 3;
-pointer-events: none;
+.dex-thumb-locked {
+font-size: 18px;
+font-weight: 900;
+color: #475569;
+letter-spacing: 0.1em;
 }
 .dex-thumb-err {
 font-size: 10px;
@@ -749,30 +1185,6 @@ text-align: center;
 white-space: nowrap;
 overflow: hidden;
 text-overflow: ellipsis;
-}
-.dex-progress-box {
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-gap: 6px;
-width: calc(var(--dex-w) - 6px);
-padding: 8px;
-}
-.dex-progress-bar {
-position: relative;
-width: calc(var(--dex-w) - 34px);
-max-width: 90px;
-height: 7px;
-border-radius: 9999px;
-background: rgba(148, 163, 184, 0.26);
-overflow: hidden;
-}
-.dex-progress-fill {
-position: absolute;
-inset: 0;
-background: linear-gradient(90deg, #38bdf8, #818cf8);
-transform-origin: left center;
 }
 .dex-pager {
 display: flex;
@@ -819,28 +1231,12 @@ align-items: center;
 justify-content: center;
 gap: 8px;
 padding: 8px;
-z-index: 60;
+z-index: 70;
 overflow-y: auto;
 touch-action: pan-y;
 }
 .dex-modal.open {
 display: flex;
-}
-.dex-modal.is-puzzle-playing {
-overflow: hidden !important;
-overscroll-behavior: none !important;
-overscroll-behavior-x: none !important;
-overscroll-behavior-y: none !important;
-user-select: none !important;
--webkit-user-select: none !important;
--webkit-touch-callout: none !important;
-touch-action: none;
-}
-.dex-modal.is-puzzle-playing * {
-user-select: none !important;
--webkit-user-select: none !important;
--webkit-touch-callout: none !important;
--webkit-user-drag: none;
 }
 .modal-card-scaler {
 align-self: stretch;
@@ -848,7 +1244,7 @@ display: flex;
 justify-content: center;
 align-items: flex-start;
 will-change: height;
-z-index: 70;
+z-index: 80;
 }
 .modal-card-holder {
 position: relative;
@@ -857,34 +1253,14 @@ flex: 0 0 auto;
 margin: 0 auto;
 transform-origin: top center;
 }
-.modal-puzzle-bar {
+.modal-action-bar {
 position: relative;
 display: flex;
 align-items: center;
 justify-content: center;
 gap: 8px;
 flex-wrap: wrap;
-z-index: 78;
-}
-.modal-group-pos {
-font-size: 11px;
-font-weight: 800;
-color: #e2e8f0;
-padding: 4px 10px;
-border-radius: 9999px;
-background: rgba(15, 23, 42, 0.88);
-border: 1px solid rgba(148, 163, 184, 0.35);
-}
-.dex-modal-scatter {
-appearance: none;
-border: 1px solid rgba(56, 189, 248, 0.55);
-background: rgba(14, 116, 144, 0.92);
-color: #f8fafc;
-font-size: 12px;
-font-weight: 800;
-padding: 8px 18px;
-border-radius: 9999px;
-cursor: pointer;
+z-index: 88;
 }
 .dex-modal-close {
 appearance: none;
@@ -897,6 +1273,128 @@ padding: 8px 22px;
 border-radius: 9999px;
 cursor: pointer;
 }
+.dex-modal-again {
+appearance: none;
+border: 1px solid rgba(56, 189, 248, 0.65);
+background: rgba(14, 116, 144, 0.94);
+color: #f8fafc;
+font-size: 12px;
+font-weight: 800;
+padding: 8px 20px;
+border-radius: 9999px;
+cursor: pointer;
+}
+.admin-modal {
+position: fixed;
+inset: 0;
+background: rgba(5, 7, 13, 0.84);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 16px;
+z-index: 140;
+}
+.admin-modal.open {
+display: flex;
+}
+.admin-dialog {
+width: min(340px, 92vw);
+padding: 18px 16px;
+border-radius: 18px;
+background: #0f172a;
+border: 1px solid rgba(148, 163, 184, 0.35);
+box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+display: flex;
+flex-direction: column;
+gap: 12px;
+}
+.admin-title {
+font-size: 15px;
+font-weight: 900;
+color: #f8fafc;
+text-align: center;
+}
+.admin-desc {
+font-size: 11px;
+color: #94a3b8;
+text-align: center;
+line-height: 1.4;
+}
+.admin-input {
+width: calc(var(--card-w) - 64px);
+max-width: 300px;
+align-self: center;
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid rgba(148, 163, 184, 0.45);
+background: #020617;
+color: #f8fafc;
+font-size: 15px;
+font-weight: 700;
+text-align: center;
+letter-spacing: 0.08em;
+outline: none;
+}
+.admin-input:focus {
+border-color: #38bdf8;
+}
+.admin-err {
+font-size: 11px;
+font-weight: 700;
+color: #fca5a5;
+text-align: center;
+min-height: 16px;
+}
+.admin-choice-group {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.admin-choice-btn {
+appearance: none;
+border: 1px solid rgba(148, 163, 184, 0.35);
+background: #1e293b;
+color: #e2e8f0;
+font-size: 13px;
+font-weight: 800;
+padding: 10px 14px;
+border-radius: 12px;
+cursor: pointer;
+text-align: center;
+}
+.admin-choice-btn.active {
+background: #38bdf8;
+border-color: #e0f2fe;
+color: #090d16;
+}
+.admin-choice-btn.active-nodup {
+background: #facc15;
+border-color: #fef08a;
+color: #090d16;
+}
+.admin-btn-row {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+padding-top: 4px;
+}
+.admin-btn {
+appearance: none;
+border: 1px solid rgba(148, 163, 184, 0.4);
+background: #1e293b;
+color: #f8fafc;
+font-size: 12px;
+font-weight: 800;
+padding: 8px 20px;
+border-radius: 9999px;
+cursor: pointer;
+}
+.admin-btn-primary {
+border-color: #38bdf8;
+background: #38bdf8;
+color: #090d16;
+}
 @keyframes sheenSweep {
 from { transform: translateX(0px) rotate(24deg); opacity: 0.2; }
 to { transform: translateX(620px) rotate(24deg); opacity: 0.8; }
@@ -905,21 +1403,85 @@ to { transform: translateX(620px) rotate(24deg); opacity: 0.8; }
 from { transform: scale(0.5); opacity: 0.9; }
 to { transform: scale(1.85); opacity: 0; }
 }
+@keyframes evoPulse {
+from { transform: scale(0.96); box-shadow: 0 0 8px rgba(250, 204, 21, 0.72), 0 2px 6px rgba(0, 0, 0, 0.35); }
+to { transform: scale(1.06); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3px 8px rgba(0, 0, 0, 0.45); }
+}
+@keyframes capsuleFloat {
+from { transform: translateY(0px) rotate(-3deg); }
+to { transform: translateY(-10px) rotate(3deg); }
+}
+.capsule-overlay.is-waiting .big-capsule {
+animation: capsuleFloat 0.9s ease-in-out infinite alternate;
+}
 </style>
 <canvas id="fx-canvas"></canvas>
 <div class="fx-flash" id="fx-flash"></div>
-<div class="fx-clear" id="fx-clear" aria-hidden="true"><span class="fx-clear-text">CLEAR</span></div>
+<div class="fx-clear" id="fx-clear" aria-hidden="true"><span class="fx-clear-text" id="fx-clear-text">GET</span></div>
 <div class="fx-rays" id="fx-rays"></div>
 <div class="fx-pillar" id="fx-pillar"></div>
 <div class="aura-ring" id="aura-ring-1"></div>
 <div class="aura-ring" id="aura-ring-2"></div>
 <div class="aura-ring" id="aura-ring-3"></div>
 <div class="aura-ring" id="aura-ring-4"></div>
+<nav class="app-nav">
+<div class="nav-tabs">
+<button type="button" class="nav-tab active" id="tab-gacha">ガチャ</button>
+<button type="button" class="nav-tab" id="tab-dex">一覧</button>
+</div>
+<button type="button" class="admin-open-btn" id="admin-open-btn">管理人モード</button>
+</nav>
 <div class="status-banner" id="status-banner">
 <div id="status-text"></div>
 <button type="button" class="retry-btn" id="retry-btn">再読込する</button>
 </div>
-<section class="dex-view" id="dex-view">
+<section class="gacha-view" id="gacha-view">
+<div class="gacha-stage-wrap">
+<button type="button" class="gacha-machine-btn" id="gacha-machine-btn" aria-label="ガチャガチャを引く">
+<div class="gacha-machine" id="gacha-machine">
+<div class="gm-cap"></div>
+<div class="gm-window">
+<div class="gm-capsule-pile" id="gm-capsule-pile">
+<div class="gm-cap-ball" style="left:110px;top:14px;width:86px;height:86px;transform:rotate(28deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-yellow"></div></div>
+<div class="gm-cap-ball" style="left:22px;top:24px;width:88px;height:88px;transform:rotate(-20deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-pink"></div></div>
+<div class="gm-cap-ball" style="left:146px;top:38px;width:88px;height:88px;transform:rotate(-35deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-green"></div></div>
+<div class="gm-cap-ball" style="left:-14px;top:52px;width:78px;height:78px;transform:rotate(-10deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-blue"></div></div>
+<div class="gm-cap-ball" style="left:58px;top:68px;width:86px;height:86px;transform:rotate(140deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-green"></div></div>
+<div class="gm-cap-ball" style="left:156px;top:92px;width:86px;height:86px;transform:rotate(-78deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-blue"></div></div>
+<div class="gm-cap-ball" style="left:-20px;top:94px;width:82px;height:82px;transform:rotate(-88deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-yellow"></div></div>
+<div class="gm-cap-ball" style="left:82px;top:102px;width:86px;height:86px;transform:rotate(-26deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-pink"></div></div>
+<div class="gm-cap-ball" style="left:24px;top:128px;width:80px;height:80px;transform:rotate(20deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-blue"></div></div>
+<div class="gm-cap-ball" style="left:110px;top:138px;width:78px;height:78px;transform:rotate(-60deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-green"></div></div>
+<div class="gm-cap-ball" style="left:-4px;top:136px;width:76px;height:76px;transform:rotate(25deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-pink"></div></div>
+<div class="gm-cap-ball" style="left:168px;top:144px;width:76px;height:76px;transform:rotate(120deg);"><div class="gm-cap-top"><div class="gm-cap-shine"></div></div><div class="gm-cap-bot gm-c-yellow"></div></div>
+</div>
+<div class="gm-window-gloss"></div>
+</div>
+<div class="gm-body">
+<div class="gm-dial-outer">
+<div class="gm-dial" id="gm-dial">
+<div class="gm-dial-slot gm-dial-slot-a"></div>
+<div class="gm-dial-slot gm-dial-slot-b"></div>
+</div>
+</div>
+<div class="gm-coin">
+<div class="gm-coin-bar"></div>
+</div>
+<div class="gm-chute">
+<div class="gm-drop-capsule" id="gm-drop-capsule">
+<div class="gm-drop-top"></div>
+<div class="gm-drop-bot"></div>
+</div>
+</div>
+</div>
+</div>
+</button>
+<div class="gacha-hint" id="gacha-hint">ガチャをタップして回す</div>
+<div class="gacha-sub-info" id="gacha-sub-info">読込中...</div>
+<div class="gacha-nodup-pill" id="gacha-nodup-pill" hidden="">管理人設定: 重複なし</div>
+</div>
+</section>
+<section class="dex-view" id="dex-view" hidden="">
 <div class="dex-bar">
 <div class="dex-head">
 <div class="dex-title-wrap">
@@ -943,8 +1505,18 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="dex-gallery" id="dex-gallery"></div>
 <div class="dex-pager" id="dex-pager"></div>
 </section>
+<div class="capsule-overlay" id="capsule-overlay">
+<div class="capsule-stage">
+<div class="capsule-core-glow" id="capsule-core-glow"></div>
+<div class="big-capsule" id="big-capsule">
+<div class="big-cap-half big-cap-top" id="big-cap-top"><div class="big-cap-shine"></div></div>
+<div class="big-cap-seam" id="big-cap-seam"></div>
+<div class="big-cap-half big-cap-bot" id="big-cap-bot"></div>
+</div>
+</div>
+<div class="capsule-tap-label" id="capsule-tap-label">タップして開ける</div>
+</div>
 <div class="dex-modal" id="dex-modal">
-<canvas id="puzzle-play-canvas" class="puzzle-play-canvas" hidden=""></canvas>
 <div class="modal-card-scaler" id="modal-card-scaler">
 <div class="modal-card-holder" id="modal-card-holder">
 <div class="card-reveal-veil" id="card-reveal-veil"></div>
@@ -953,12 +1525,13 @@ to { transform: scale(1.85); opacity: 0; }
 <div class="card-name-row">
 <span class="card-no" id="modal-no">No,1</span>
 <h2 class="card-name" id="modal-name">NAME</h2>
+<button type="button" class="card-evo-badge" id="modal-evo-badge" hidden="">進化可能</button>
 </div>
 <div class="card-name-wrap">
 <div class="card-job" id="modal-job" hidden=""></div>
 </div>
 </header>
-<div class="card-media" id="modal-media"><canvas id="modal-puzzle-canvas" hidden=""></canvas><img id="modal-img" alt="card image" draggable="false" hidden=""><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
+<div class="card-media" id="modal-media"><img id="modal-img" alt="card image" draggable="false" hidden=""><div class="card-locked-box" id="modal-locked-box" hidden="">???</div><div class="card-img-fallback" id="modal-img-fallback" hidden="">画像を読み込めませんでした</div></div>
 <div class="card-tags-wrap">
 <div class="card-tags-viewport" id="modal-tags-viewport"></div>
 </div>
@@ -969,32 +1542,49 @@ to { transform: scale(1.85); opacity: 0; }
 </article>
 </div>
 </div>
-<div class="modal-puzzle-bar">
-<span class="modal-group-pos" id="modal-group-pos" hidden="">1 / 1</span>
-<button type="button" class="dex-modal-scatter" id="dex-modal-scatter" hidden="">散らす</button>
+<div class="modal-action-bar">
+<button type="button" class="dex-modal-again" id="dex-modal-again" hidden="">もう一回引く</button>
 <button type="button" class="dex-modal-close" id="dex-modal-close">戻る</button>
+</div>
+</div>
+<div class="admin-modal" id="admin-pass-modal">
+<div class="admin-dialog">
+<div class="admin-title">管理人認証</div>
+<div class="admin-desc">パスコードを入力してください</div>
+<input type="password" inputmode="numeric" autocomplete="off" class="admin-input" id="admin-pass-input" placeholder="パスコード">
+<div class="admin-err" id="admin-pass-err"></div>
+<div class="admin-btn-row">
+<button type="button" class="admin-btn" id="admin-pass-cancel">キャンセル</button>
+<button type="button" class="admin-btn admin-btn-primary" id="admin-pass-submit">認証</button>
+</div>
+</div>
+</div>
+<div class="admin-modal" id="admin-panel-modal">
+<div class="admin-dialog">
+<div class="admin-title">管理人モード</div>
+<div class="admin-desc">ガチャの重複設定を選択してください</div>
+<div class="admin-choice-group">
+<button type="button" class="admin-choice-btn active" id="admin-dup-on-btn">重複あり（通常）</button>
+<button type="button" class="admin-choice-btn" id="admin-dup-off-btn">重複なし（未獲得優先）</button>
+</div>
+<div class="admin-btn-row">
+<button type="button" class="admin-btn" id="admin-panel-close">閉じる</button>
+</div>
 </div>
 </div>
 <script>
 (() => {
 const DATA_URL = "data.html";
-const PROGRESS_KEY = "puzzle_dex_progress_v2";
-const UNLOCKED_KEY = "puzzle_dex_unlocked_v1";
+const UNLOCKED_KEY = "gacha_dex_unlocked_v1";
+const ADMIN_MODE_KEY = "gacha_dex_admin_v1";
+const ADMIN_PASSCODE = "1145141919810";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
-const PUZZLE_GRID_BY_RARITY = {
-N: { cols: 5, rows: 7 },
-R: { cols: 6, rows: 8 },
-SR: { cols: 7, rows: 9 },
-SSR: { cols: 8, rows: 11 },
-UR: { cols: 10, rows: 10 }
-};
 const DEX_PER_PAGE = 12;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
 const inv = (n) => Math.pow(n, -1);
-const mod = (a, b) => a - Math.floor(a * inv(b)) * b;
-const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
 const state = {
+view: "gacha",
 tagMap: {},
 tagOrder: [],
 nameMap: {},
@@ -1002,8 +1592,8 @@ nameOrder: [],
 cards: [],
 uniqueCards: [],
 dexGroups: [],
-progressMap: new Map(),
 unlockedSet: new Set(),
+allowDuplicates: true,
 dexFilter: "ALL",
 dexTags: [],
 dexNames: [],
@@ -1015,6 +1605,7 @@ const el = {
 canvas: document.getElementById("fx-canvas"),
 fxFlash: document.getElementById("fx-flash"),
 fxClear: document.getElementById("fx-clear"),
+fxClearText: document.getElementById("fx-clear-text"),
 fxRays: document.getElementById("fx-rays"),
 fxPillar: document.getElementById("fx-pillar"),
 auraRings: [
@@ -1023,9 +1614,28 @@ document.getElementById("aura-ring-2"),
 document.getElementById("aura-ring-3"),
 document.getElementById("aura-ring-4")
 ],
+tabGacha: document.getElementById("tab-gacha"),
+tabDex: document.getElementById("tab-dex"),
+adminOpenBtn: document.getElementById("admin-open-btn"),
 statusBanner: document.getElementById("status-banner"),
 statusText: document.getElementById("status-text"),
 retryBtn: document.getElementById("retry-btn"),
+gachaView: document.getElementById("gacha-view"),
+gachaMachineBtn: document.getElementById("gacha-machine-btn"),
+gachaMachine: document.getElementById("gacha-machine"),
+gmCapsulePile: document.getElementById("gm-capsule-pile"),
+gmDial: document.getElementById("gm-dial"),
+gmDropCapsule: document.getElementById("gm-drop-capsule"),
+gachaHint: document.getElementById("gacha-hint"),
+gachaSubInfo: document.getElementById("gacha-sub-info"),
+gachaNoDupPill: document.getElementById("gacha-nodup-pill"),
+capsuleOverlay: document.getElementById("capsule-overlay"),
+capsuleCoreGlow: document.getElementById("capsule-core-glow"),
+bigCapsule: document.getElementById("big-capsule"),
+bigCapTop: document.getElementById("big-cap-top"),
+bigCapBot: document.getElementById("big-cap-bot"),
+bigCapSeam: document.getElementById("big-cap-seam"),
+capsuleTapLabel: document.getElementById("capsule-tap-label"),
 dexView: document.getElementById("dex-view"),
 dexSummary: document.getElementById("dex-summary"),
 dexControls: document.getElementById("dex-controls"),
@@ -1040,335 +1650,57 @@ dexTagList: document.getElementById("dex-tag-list"),
 dexGallery: document.getElementById("dex-gallery"),
 dexPager: document.getElementById("dex-pager"),
 dexModal: document.getElementById("dex-modal"),
-puzzlePlayCanvas: document.getElementById("puzzle-play-canvas"),
 modalCardScaler: document.getElementById("modal-card-scaler"),
 modalCardHolder: document.getElementById("modal-card-holder"),
 cardRevealVeil: document.getElementById("card-reveal-veil"),
 modalCardEl: document.getElementById("modal-card-el"),
 modalNo: document.getElementById("modal-no"),
 modalName: document.getElementById("modal-name"),
+modalEvoBadge: document.getElementById("modal-evo-badge"),
 modalJob: document.getElementById("modal-job"),
 modalMedia: document.getElementById("modal-media"),
-modalPuzzleCanvas: document.getElementById("modal-puzzle-canvas"),
 modalImg: document.getElementById("modal-img"),
+modalLockedBox: document.getElementById("modal-locked-box"),
 modalImgFallback: document.getElementById("modal-img-fallback"),
 modalTagsViewport: document.getElementById("modal-tags-viewport"),
 modalDay: document.getElementById("modal-day"),
 modalTitle: document.getElementById("modal-title"),
-modalGroupPos: document.getElementById("modal-group-pos"),
-dexModalScatter: document.getElementById("dex-modal-scatter"),
-dexModalClose: document.getElementById("dex-modal-close")
+dexModalAgain: document.getElementById("dex-modal-again"),
+dexModalClose: document.getElementById("dex-modal-close"),
+adminPassModal: document.getElementById("admin-pass-modal"),
+adminPassInput: document.getElementById("admin-pass-input"),
+adminPassErr: document.getElementById("admin-pass-err"),
+adminPassCancel: document.getElementById("admin-pass-cancel"),
+adminPassSubmit: document.getElementById("admin-pass-submit"),
+adminPanelModal: document.getElementById("admin-panel-modal"),
+adminDupOnBtn: document.getElementById("admin-dup-on-btn"),
+adminDupOffBtn: document.getElementById("admin-dup-off-btn"),
+adminPanelClose: document.getElementById("admin-panel-close")
 };
 const ctx = el.canvas.getContext("2d", { alpha: true });
-const slotCtx = el.modalPuzzleCanvas.getContext("2d", { alpha: true });
-const playCtx = el.puzzlePlayCanvas.getContext("2d", { alpha: true });
 let particles = [];
 let animFrameId = null;
 let modalSeqToken = 0;
-let activePuzzle = null;
-let puzzleLockActive = false;
 let lockedModalViewportW = window.innerWidth;
 let lockedModalMaxH = Math.max(240, window.innerHeight - 96);
-let modalGroupCards = [];
-let modalGroupIndex = 0;
 let suppressDexClickUntil = 0;
 let dexSwipe = null;
-let modalSwipe = null;
-function onPuzzleTouchGuard(e) {
-if (!activePuzzle) return;
-const t = e.target;
-if (t && t.closest && (t.closest("#dex-modal-close") || t.closest("#dex-modal-scatter"))) return;
-if (e.cancelable) e.preventDefault();
+let gachaPhase = "idle";
+let pendingDraw = null;
+let pendingEvolveCard = null;
+let fxTimers = [];
+function clearFxTimers() {
+while (fxTimers.length > 0) {
+clearTimeout(fxTimers.pop());
 }
-function setPuzzleLockMode(locked) {
-const next = !!locked;
-document.documentElement.classList.toggle("is-puzzle-playing", next);
-document.body.classList.toggle("is-puzzle-playing", next);
-el.dexModal.classList.toggle("is-puzzle-playing", next);
-if (next && !puzzleLockActive) {
-puzzleLockActive = true;
-document.addEventListener("touchstart", onPuzzleTouchGuard, { passive: false });
-document.addEventListener("touchmove", onPuzzleTouchGuard, { passive: false });
-} else if (!next && puzzleLockActive) {
-puzzleLockActive = false;
-document.removeEventListener("touchstart", onPuzzleTouchGuard, { passive: false });
-document.removeEventListener("touchmove", onPuzzleTouchGuard, { passive: false });
 }
+function scheduleFx(fn, ms) {
+const id = setTimeout(fn, ms);
+fxTimers.push(id);
+return id;
 }
 function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
-}
-function isBorderPieceIdx(idx, cols, rows) {
-const r = Math.floor(idx * inv(cols));
-const c = idx - r * cols;
-return r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
-}
-function getPuzzleGrid(rarity, natW, natH) {
-const base = PUZZLE_GRID_BY_RARITY[rarity] || { cols: 5, rows: 7 };
-if (natW > natH && base.rows > base.cols) {
-return { cols: base.rows, rows: base.cols };
-}
-return { cols: base.cols, rows: base.rows };
-}
-function hashSeed(s) {
-let h = 2166136261;
-for (let i = 0; i < s.length; i += 1) {
-h = h ^ s.charCodeAt(i);
-h = Math.imul(h, 16777619) >>> 0;
-}
-return h >>> 0;
-}
-function makeRng(seed) {
-let st = seed >>> 0;
-return () => {
-st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
-return st * inv(4294967296);
-};
-}
-function makeJigsawEdges(cols, rows, seedKey) {
-const rng = makeRng(hashSeed(seedKey));
-const hEdges = [];
-for (let r = 0; r <= rows; r += 1) {
-const row = [];
-for (let c = 0; c < cols; c += 1) {
-if (r === 0 || r === rows) {
-row.push(0);
-} else {
-row.push(rng() >= 0.5 ? 1 : -1);
-}
-}
-hEdges.push(row);
-}
-const vEdges = [];
-for (let r = 0; r < rows; r += 1) {
-const row = [];
-for (let c = 0; c <= cols; c += 1) {
-if (c === 0 || c === cols) {
-row.push(0);
-} else {
-row.push(rng() >= 0.5 ? 1 : -1);
-}
-}
-vEdges.push(row);
-}
-return { hEdges, vEdges };
-}
-function traceJigsawEdge(c, x1, y1, x2, y2, dir, tabSize, moveFirst) {
-if (moveFirst) c.moveTo(x1, y1);
-if (dir === 0) {
-c.lineTo(x2, y2);
-return;
-}
-const dx = x2 - x1;
-const dy = y2 - y1;
-const len = Math.hypot(dx, dy);
-if (len <= 0) {
-c.lineTo(x2, y2);
-return;
-}
-const invLen = inv(len);
-const ux = dx * invLen;
-const uy = dy * invLen;
-const nx = uy * dir * tabSize;
-const ny = -ux * dir * tabSize;
-const px = (t, n) => x1 + dx * t + nx * n;
-const py = (t, n) => y1 + dy * t + ny * n;
-c.lineTo(px(0.35, 0), py(0.35, 0));
-c.bezierCurveTo(px(0.4, 0), py(0.4, 0), px(0.39, 0.22), py(0.39, 0.22), px(0.35, 0.35), py(0.35, 0.35));
-c.bezierCurveTo(px(0.28, 0.58), py(0.28, 0.58), px(0.26, 1), py(0.26, 1), px(0.5, 1), py(0.5, 1));
-c.bezierCurveTo(px(0.74, 1), py(0.74, 1), px(0.72, 0.58), py(0.72, 0.58), px(0.65, 0.35), py(0.65, 0.35));
-c.bezierCurveTo(px(0.61, 0.22), py(0.61, 0.22), px(0.6, 0), py(0.6, 0), px(0.65, 0), py(0.65, 0));
-c.lineTo(x2, y2);
-}
-function traceJigsawCell(c, edges, r, cIdx, x, y, tileW, tileH, tabSize) {
-const x1 = x + tileW;
-const y1 = y + tileH;
-const topDir = -edges.hEdges[r][cIdx];
-const rightDir = edges.vEdges[r][cIdx + 1];
-const bottomDir = edges.hEdges[r + 1][cIdx];
-const leftDir = -edges.vEdges[r][cIdx];
-c.beginPath();
-traceJigsawEdge(c, x, y, x1, y, topDir, tabSize, true);
-traceJigsawEdge(c, x1, y, x1, y1, rightDir, tabSize, false);
-traceJigsawEdge(c, x1, y1, x, y1, bottomDir, tabSize, false);
-traceJigsawEdge(c, x, y1, x, y, leftDir, tabSize, false);
-c.closePath();
-}
-function buildInitialPieces(cols, rows) {
-const total = cols * rows;
-const pieces = new Array(total);
-for (let i = 0; i < total; i += 1) {
-pieces[i] = {
-nx: 0,
-ny: 0,
-gid: i,
-locked: false
-};
-}
-return pieces;
-}
-function scatterPiecesOutside(p) {
-const rect = p.boardRect;
-if (!rect || rect.width <= 0 || rect.height <= 0) return;
-const bx = rect.left;
-const by = rect.top;
-const bw = rect.width;
-const bh = rect.height;
-const cols = p.cols;
-const rows = p.rows;
-const tileW = bw * inv(cols);
-const tileH = bh * inv(rows);
-const vw = window.innerWidth;
-const vh = window.innerHeight;
-const margin = 6;
-const lockedGids = new Set();
-for (let i = 0; i < p.pieces.length; i += 1) {
-if (p.pieces[i].locked) {
-lockedGids.add(p.pieces[i].gid);
-}
-}
-const groupMap = new Map();
-for (let i = 0; i < p.pieces.length; i += 1) {
-const pc = p.pieces[i];
-if (lockedGids.has(pc.gid)) continue;
-let arr = groupMap.get(pc.gid);
-if (!arr) {
-arr = [];
-groupMap.set(pc.gid, arr);
-}
-arr.push(i);
-}
-const groups = Array.from(groupMap.values());
-for (let i = groups.length - 1; i > 0; i -= 1) {
-const j = Math.floor(Math.random() * (i + 1));
-const tmp = groups[i];
-groups[i] = groups[j];
-groups[j] = tmp;
-}
-const spaceTop = by - margin;
-const spaceRight = vw - margin - (bx + bw);
-const spaceBottom = vh - margin - (by + bh);
-const spaceLeft = bx - margin;
-for (let i = 0; i < groups.length; i += 1) {
-const idxs = groups[i];
-let gMinX = Infinity;
-let gMinY = Infinity;
-let gMaxX = -Infinity;
-let gMaxY = -Infinity;
-for (let k = 0; k < idxs.length; k += 1) {
-const pc = p.pieces[idxs[k]];
-const px0 = bx + pc.nx * bw;
-const py0 = by + pc.ny * bh;
-if (px0 < gMinX) gMinX = px0;
-if (py0 < gMinY) gMinY = py0;
-if (px0 + tileW > gMaxX) gMaxX = px0 + tileW;
-if (py0 + tileH > gMaxY) gMaxY = py0 + tileH;
-}
-const gw = Math.max(tileW, gMaxX - gMinX);
-const gh = Math.max(tileH, gMaxY - gMinY);
-const maxX = Math.max(margin, vw - gw - margin);
-const maxY = Math.max(margin, vh - gh - margin);
-const side = mod(i, 4);
-let tx = margin;
-let ty = margin;
-if (side === 0) {
-tx = margin + Math.random() * Math.max(0, maxX - margin);
-if (spaceTop > gh + 6) {
-ty = margin + Math.random() * Math.max(0, by - gh - 4 - margin);
-} else if (spaceTop > 6) {
-ty = margin + Math.random() * Math.max(0, spaceTop - 6);
-} else {
-ty = margin + Math.random() * Math.max(0, Math.min(tileH * 0.4, maxY - margin));
-}
-} else if (side === 1) {
-ty = margin + Math.random() * Math.max(0, maxY - margin);
-if (bx + bw + 4 <= maxX) {
-tx = bx + bw + 4 + Math.random() * Math.max(0, maxX - (bx + bw + 4));
-} else if (spaceRight > 6) {
-tx = Math.min(maxX, bx + bw + Math.random() * Math.max(0, spaceRight - 6));
-} else {
-tx = Math.max(margin, maxX - Math.random() * Math.max(0, Math.min(tileW * 0.4, maxX - margin)));
-}
-} else if (side === 2) {
-tx = margin + Math.random() * Math.max(0, maxX - margin);
-if (by + bh + 4 <= maxY) {
-ty = by + bh + 4 + Math.random() * Math.max(0, maxY - (by + bh + 4));
-} else if (spaceBottom > 6) {
-ty = Math.min(maxY, by + bh + Math.random() * Math.max(0, spaceBottom - 6));
-} else {
-ty = Math.max(margin, maxY - Math.random() * Math.max(0, Math.min(tileH * 0.4, maxY - margin)));
-}
-} else {
-ty = margin + Math.random() * Math.max(0, maxY - margin);
-if (bx - gw - 4 >= margin) {
-tx = margin + Math.random() * Math.max(0, bx - gw - 4 - margin);
-} else if (spaceLeft > 6) {
-tx = margin + Math.random() * Math.max(0, spaceLeft - 6);
-} else {
-tx = Math.max(margin, Math.min(maxX, margin + Math.random() * Math.max(0, Math.min(tileW * 0.4, maxX - margin))));
-}
-}
-tx = clamp(tx, margin, maxX);
-ty = clamp(ty, margin, maxY);
-const dnx = (tx - gMinX) * inv(bw);
-const dny = (ty - gMinY) * inv(bh);
-for (let k = 0; k < idxs.length; k += 1) {
-p.pieces[idxs[k]].nx += dnx;
-p.pieces[idxs[k]].ny += dny;
-}
-}
-}
-function isValidPiecesData(pieces, total) {
-if (!Array.isArray(pieces) || pieces.length !== total) return false;
-for (let i = 0; i < total; i += 1) {
-const p = pieces[i];
-if (!p || !Number.isFinite(p.nx) || !Number.isFinite(p.ny) || !Number.isInteger(p.gid)) return false;
-}
-return true;
-}
-function countTotalLinks(cols, rows) {
-return (cols - 1) * rows + cols * (rows - 1);
-}
-function countMergedLinks(pieces, cols, rows) {
-let links = 0;
-for (let r = 0; r < rows; r += 1) {
-for (let c = 0; c < cols; c += 1) {
-const idx = r * cols + c;
-const gid = pieces[idx].gid;
-if (c + 1 < cols && pieces[idx + 1].gid === gid) links += 1;
-if (r + 1 < rows && pieces[idx + cols].gid === gid) links += 1;
-}
-}
-return links;
-}
-function countLockedPieces(pieces) {
-let count = 0;
-for (let i = 0; i < pieces.length; i += 1) {
-if (pieces[i].locked) count += 1;
-}
-return count;
-}
-function calcPuzzleRatio(pieces, cols, rows) {
-const total = cols * rows;
-const lockedCount = countLockedPieces(pieces);
-if (lockedCount === total) return 1;
-const totalLinks = Math.max(1, countTotalLinks(cols, rows));
-const mergedLinks = countMergedLinks(pieces, cols, rows);
-const ratio = Math.max(lockedCount * inv(total), mergedLinks * inv(totalLinks));
-return Math.max(0, Math.min(0.99, ratio));
-}
-function isPuzzleSolved(pieces) {
-if (!pieces || pieces.length === 0) return false;
-const g0 = pieces[0].gid;
-for (let i = 0; i < pieces.length; i += 1) {
-if (pieces[i].gid !== g0 || !pieces[i].locked) return false;
-}
-return true;
-}
-function getCardProgressRatio(card) {
-const entry = state.progressMap.get(card.key);
-if (!entry || !Array.isArray(entry.pieces) || entry.cols <= 0 || entry.rows <= 0) return 0;
-return calcPuzzleRatio(entry.pieces, entry.cols, entry.rows);
 }
 function loadSaveData() {
 state.unlockedSet.clear();
@@ -1383,22 +1715,12 @@ if (typeof k === "string" && k) state.unlockedSet.add(k);
 }
 }
 } catch (e) {}
-state.progressMap.clear();
 try {
-const raw = localStorage.getItem(PROGRESS_KEY);
-if (raw) {
-const obj = JSON.parse(raw);
-if (obj && typeof obj === "object") {
-Object.keys(obj).forEach((k) => {
-const val = obj[k];
-if (val && val.cols > 0 && val.rows > 0 && isValidPiecesData(val.pieces, val.cols * val.rows)) {
-state.progressMap.set(k, {
-cols: val.cols,
-rows: val.rows,
-pieces: val.pieces
-});
-}
-});
+const rawAdmin = localStorage.getItem(ADMIN_MODE_KEY);
+if (rawAdmin) {
+const obj = JSON.parse(rawAdmin);
+if (obj && typeof obj.allowDuplicates === "boolean") {
+state.allowDuplicates = obj.allowDuplicates;
 }
 }
 } catch (e) {}
@@ -1408,27 +1730,10 @@ try {
 localStorage.setItem(UNLOCKED_KEY, JSON.stringify(Array.from(state.unlockedSet)));
 } catch (e) {}
 }
-function saveProgress() {
+function saveAdminSetting() {
 try {
-const obj = {};
-state.progressMap.forEach((v, k) => {
-if (v && Array.isArray(v.pieces) && v.pieces.length > 0) {
-obj[k] = v;
-}
-});
-localStorage.setItem(PROGRESS_KEY, JSON.stringify(obj));
+localStorage.setItem(ADMIN_MODE_KEY, JSON.stringify({ allowDuplicates: state.allowDuplicates }));
 } catch (e) {}
-}
-function resizePlayCanvas() {
-if (!el.dexModal.classList.contains("open") || !activePuzzle) return;
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const vw = window.innerWidth;
-const vh = window.innerHeight;
-el.puzzlePlayCanvas.width = Math.max(1, Math.round(vw * dpr));
-el.puzzlePlayCanvas.height = Math.max(1, Math.round(vh * dpr));
-el.puzzlePlayCanvas.style.width = vw + "px";
-el.puzzlePlayCanvas.style.height = vh + "px";
-playCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 function resizeCanvas() {
 el.canvas.width = window.innerWidth;
@@ -1441,14 +1746,7 @@ lockedModalViewportW = window.innerWidth;
 lockedModalMaxH = Math.max(240, window.innerHeight - 96);
 adjustModalScale();
 }
-if (activePuzzle) {
-resizePlayCanvas();
-drawPuzzleBoard();
-}
 });
-window.addEventListener("scroll", () => {
-if (activePuzzle) drawPuzzleBoard();
-}, true);
 resizeCanvas();
 function safeUrl(raw, baseUrl) {
 if (!raw) return "#";
@@ -1729,22 +2027,11 @@ cards.sort((a, b) => {
 if (a.no !== b.no) return a.no - b.no;
 return a.divOrder - b.divOrder;
 });
-const rep = cards[0];
-const minNo = rep.no;
-const maxNo = cards[cards.length - 1].no;
-const noLabel = cards.length > 1 ? "No," + minNo + "〜" + maxNo : "No," + minNo;
 groups.push({
 groupKey: gKey,
 cards,
-rep,
-minNo,
-maxNo,
-noLabel
+rep: cards[0]
 });
-});
-groups.sort((a, b) => {
-if (a.minNo !== b.minNo) return a.minNo - b.minNo;
-return a.rep.sourceOrder - b.rep.sourceOrder;
 });
 state.dexGroups = groups;
 }
@@ -1778,8 +2065,40 @@ function clearError() {
 el.statusText.textContent = "";
 el.statusBanner.classList.remove("show");
 }
+function updateGachaInfoUI() {
+const total = state.uniqueCards.length;
+let unlockedCount = 0;
+state.uniqueCards.forEach((c) => {
+if (isCardUnlocked(c)) unlockedCount += 1;
+});
+if (total === 0) {
+el.gachaSubInfo.textContent = "データが読み込まれていません";
+} else {
+el.gachaSubInfo.textContent = "獲得済み: " + unlockedCount + " / " + total + " 枚";
+}
+el.gachaNoDupPill.hidden = state.allowDuplicates;
+el.adminOpenBtn.classList.toggle("is-nodup", !state.allowDuplicates);
+el.adminOpenBtn.textContent = state.allowDuplicates ? "管理人モード" : "管理人(重複なし)";
+el.adminDupOnBtn.classList.toggle("active", state.allowDuplicates);
+el.adminDupOffBtn.classList.toggle("active-nodup", !state.allowDuplicates);
+}
+function setView(viewName) {
+state.view = viewName === "dex" ? "dex" : "gacha";
+const isGacha = state.view === "gacha";
+el.tabGacha.classList.toggle("active", isGacha);
+el.tabDex.classList.toggle("active", !isGacha);
+el.gachaView.hidden = !isGacha;
+el.dexView.hidden = isGacha;
+el.adminOpenBtn.hidden = !isGacha;
+if (!isGacha) {
+updateDexUI();
+} else {
+updateGachaInfoUI();
+}
+}
 async function loadAllData() {
 clearError();
+el.gachaSubInfo.textContent = "データ読込中...";
 try {
 const dataUrl = new URL(DATA_URL, location.href).href;
 const res = await fetch(dataUrl, { cache: "no-store" });
@@ -1811,6 +2130,7 @@ state.nameMap = parsed.nameMap;
 state.nameOrder = parsed.nameOrder;
 state.cards = allCards;
 buildUniqueCards();
+updateGachaInfoUI();
 updateDexUI();
 } catch (err) {
 state.tagMap = {};
@@ -1820,6 +2140,7 @@ state.nameOrder = [];
 state.cards = [];
 state.uniqueCards = [];
 state.dexGroups = [];
+updateGachaInfoUI();
 updateDexUI();
 showError(err && err.message ? err.message : "データの読み込みに失敗しました。");
 }
@@ -1888,33 +2209,6 @@ if (!animFrameId) {
 animFrameId = requestAnimationFrame(tickParticles);
 }
 }
-function spawnSwapBurst(cx, cy, rarity) {
-const colors = rarity === "UR"
-? ["#ffffff", "#ff7eb3", "#7afcff", "#ffd86f"]
-: rarity === "SSR"
-? ["#ffffff", "#fef08a", "#ffd700"]
-: rarity === "SR"
-? ["#ffffff", "#a7f3d0", "#34d399"]
-: ["#e0f2fe", "#7dd3fc", "#38bdf8", "#ffffff"];
-for (let i = 0; i < 12; i += 1) {
-const angle = Math.random() * Math.PI * 2;
-const speed = 1.6 + Math.random() * 3.8;
-particles.push({
-kind: i > 7 ? "diamond" : "dot",
-x: cx,
-y: cy,
-vx: Math.cos(angle) * speed,
-vy: Math.sin(angle) * speed - 0.9,
-size: 2.0 + Math.random() * 2.4,
-life: 0.85,
-decay: 0.032 + Math.random() * 0.02,
-color: colors[Math.floor(Math.random() * colors.length)]
-});
-}
-if (!animFrameId) {
-animFrameId = requestAnimationFrame(tickParticles);
-}
-}
 function tickParticles() {
 ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
 const next = [];
@@ -1957,6 +2251,7 @@ animFrameId = null;
 }
 }
 function clearFxOverlays() {
+clearFxTimers();
 el.auraRings.forEach((ring) => {
 ring.style.opacity = "0";
 ring.style.animation = "none";
@@ -1973,7 +2268,8 @@ el.cardRevealVeil.getAnimations().forEach((a) => a.cancel());
 el.cardRevealVeil.style.opacity = "0";
 el.modalCardHolder.getAnimations().forEach((a) => a.cancel());
 }
-function playClearBannerFx() {
+function playClearBannerFx(labelText) {
+el.fxClearText.textContent = labelText || "GET";
 el.fxClear.getAnimations().forEach((a) => a.cancel());
 el.fxClear.style.opacity = "0";
 el.fxClear.animate([
@@ -2023,7 +2319,7 @@ el.auraRings[0].style.border = "4px solid #34d399";
 el.auraRings[1].style.border = "3px solid #a7f3d0";
 void el.auraRings[0].offsetWidth;
 el.auraRings[0].style.animation = "ringPulse 0.9s ease-out forwards";
-setTimeout(() => {
+scheduleFx(() => {
 el.auraRings[1].style.animation = "ringPulse 1.05s ease-out forwards";
 }, 160);
 el.fxPillar.style.background = "linear-gradient(180deg, rgba(167, 243, 208, 0.12), rgba(52, 211, 153, 0.52), rgba(167, 243, 208, 0.1))";
@@ -2038,7 +2334,7 @@ el.fxFlash.animate([
 { opacity: 0, offset: 1 }
 ], { duration: 640, easing: "ease-out" });
 spawnParticles("SR", cx, cy, 1);
-setTimeout(() => spawnParticles("SR", cx, cy, 0.45), 220);
+scheduleFx(() => spawnParticles("SR", cx, cy, 0.45), 220);
 return;
 }
 if (rarity === "SSR") {
@@ -2046,7 +2342,7 @@ const ssrBorders = ["5px solid #fef08a", "4px solid #ffd700", "3px solid #f59e0b
 ssrBorders.forEach((b, idx) => {
 el.auraRings[idx].style.border = b;
 void el.auraRings[idx].offsetWidth;
-setTimeout(() => {
+scheduleFx(() => {
 el.auraRings[idx].style.animation = "ringPulse 1.15s ease-out forwards";
 }, idx * 150);
 });
@@ -2070,16 +2366,17 @@ el.fxFlash.animate([
 { opacity: 0.52, offset: 0.48 },
 { opacity: 0, offset: 1 }
 ], { duration: 920, easing: "ease-out" });
+const baseT = el.modalCardHolder.style.transform || "scale(1)";
 el.modalCardHolder.animate([
-{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 0 },
-{ transform: el.modalCardHolder.style.transform + " translate(-4px, 2px)", offset: 0.2 },
-{ transform: el.modalCardHolder.style.transform + " translate(4px, -2px)", offset: 0.4 },
-{ transform: el.modalCardHolder.style.transform + " translate(-2px, 1px)", offset: 0.7 },
-{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 1 }
+{ transform: baseT + " translate(0px, 0px)", offset: 0 },
+{ transform: baseT + " translate(-4px, 2px)", offset: 0.2 },
+{ transform: baseT + " translate(4px, -2px)", offset: 0.4 },
+{ transform: baseT + " translate(-2px, 1px)", offset: 0.7 },
+{ transform: baseT + " translate(0px, 0px)", offset: 1 }
 ], { duration: 360, easing: "ease-out" });
 spawnParticles("SSR", cx, cy, 1);
-setTimeout(() => spawnParticles("SSR", cx, cy, 0.6), 280);
-setTimeout(() => spawnParticles("SSR", cx, cy, 0.4), 560);
+scheduleFx(() => spawnParticles("SSR", cx, cy, 0.6), 280);
+scheduleFx(() => spawnParticles("SSR", cx, cy, 0.4), 560);
 return;
 }
 if (rarity === "UR") {
@@ -2087,7 +2384,7 @@ const urBorders = ["5px solid #ffffff", "4px solid #ff7eb3", "4px solid #7afcff"
 urBorders.forEach((b, idx) => {
 el.auraRings[idx].style.border = b;
 void el.auraRings[idx].offsetWidth;
-setTimeout(() => {
+scheduleFx(() => {
 el.auraRings[idx].style.animation = "ringPulse 1.35s ease-out forwards";
 }, idx * 140);
 });
@@ -2114,19 +2411,20 @@ el.fxFlash.animate([
 { opacity: 0.55, offset: 0.74 },
 { opacity: 0, offset: 1 }
 ], { duration: 1250, easing: "ease-out" });
+const baseT = el.modalCardHolder.style.transform || "scale(1)";
 el.modalCardHolder.animate([
-{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 0 },
-{ transform: el.modalCardHolder.style.transform + " translate(-6px, 3px)", offset: 0.15 },
-{ transform: el.modalCardHolder.style.transform + " translate(6px, -4px)", offset: 0.32 },
-{ transform: el.modalCardHolder.style.transform + " translate(-5px, 3px)", offset: 0.48 },
-{ transform: el.modalCardHolder.style.transform + " translate(4px, -2px)", offset: 0.66 },
-{ transform: el.modalCardHolder.style.transform + " translate(-2px, 1px)", offset: 0.84 },
-{ transform: el.modalCardHolder.style.transform + " translate(0px, 0px)", offset: 1 }
+{ transform: baseT + " translate(0px, 0px)", offset: 0 },
+{ transform: baseT + " translate(-6px, 3px)", offset: 0.15 },
+{ transform: baseT + " translate(6px, -4px)", offset: 0.32 },
+{ transform: baseT + " translate(-5px, 3px)", offset: 0.48 },
+{ transform: baseT + " translate(4px, -2px)", offset: 0.66 },
+{ transform: baseT + " translate(-2px, 1px)", offset: 0.84 },
+{ transform: baseT + " translate(0px, 0px)", offset: 1 }
 ], { duration: 520, easing: "ease-out" });
 spawnParticles("UR", cx, cy, 1);
-setTimeout(() => spawnParticles("UR", cx, cy, 0.7), 260);
-setTimeout(() => spawnParticles("UR", cx, cy, 0.55), 540);
-setTimeout(() => spawnParticles("UR", cx, cy, 0.4), 840);
+scheduleFx(() => spawnParticles("UR", cx, cy, 0.7), 260);
+scheduleFx(() => spawnParticles("UR", cx, cy, 0.55), 540);
+scheduleFx(() => spawnParticles("UR", cx, cy, 0.4), 840);
 }
 }
 function adjustModalScale() {
@@ -2140,10 +2438,6 @@ el.modalCardHolder.style.transform = "scale(" + ratio.toFixed(3) + ")";
 } else {
 el.modalCardScaler.style.height = "auto";
 el.modalCardHolder.style.transform = "scale(1)";
-}
-if (activePuzzle) {
-resizePlayCanvas();
-drawPuzzleBoard();
 }
 }
 function setupTagCarouselDrag(viewport) {
@@ -2225,14 +2519,6 @@ p.classList.add("is-hidden-meta");
 }
 el.modalJob.classList.remove("is-hidden-meta");
 }
-function updateModalGroupPos() {
-if (modalGroupCards.length > 1) {
-el.modalGroupPos.textContent = (modalGroupIndex + 1) + " / " + modalGroupCards.length;
-el.modalGroupPos.hidden = false;
-} else {
-el.modalGroupPos.hidden = true;
-}
-}
 function applyModalTextData(card, showMeta) {
 const headerMeta = formatCardHeaderMeta(card);
 el.modalCardEl.className = "card theme-" + card.rarity;
@@ -2252,645 +2538,33 @@ el.modalTitle.textContent = card.title;
 el.modalTitle.title = card.title;
 el.modalTitle.href = card.link;
 setCardMetaVisibility(showMeta);
-updateModalGroupPos();
 }
-function hasSameGroupNeighbor(pieces, cols, rows, r1, c1, r2, c2) {
-if (r2 < 0 || r2 >= rows || c2 < 0 || c2 >= cols) return false;
-const idx1 = r1 * cols + c1;
-const idx2 = r2 * cols + c2;
-return pieces[idx1].gid === pieces[idx2].gid;
-}
-function drawBoardSlotBg(boardW, boardH, cols, rows, edges) {
-slotCtx.clearRect(0, 0, el.modalPuzzleCanvas.width, el.modalPuzzleCanvas.height);
-slotCtx.fillStyle = "#090d16";
-slotCtx.fillRect(0, 0, el.modalPuzzleCanvas.width, el.modalPuzzleCanvas.height);
-if (boardW <= 0 || boardH <= 0 || !edges) return;
-const cw = el.modalPuzzleCanvas.width;
-const ch = el.modalPuzzleCanvas.height;
-const tw = cw * inv(cols);
-const th = ch * inv(rows);
-const slotTabSize = Math.min(tw, th) * 0.22;
-slotCtx.strokeStyle = "rgba(148, 163, 184, 0.38)";
-slotCtx.lineWidth = Math.max(1.8, Math.min(2.8, Math.min(tw, th) * 0.045));
-slotCtx.lineCap = "round";
-slotCtx.lineJoin = "round";
-for (let r = 1; r < rows; r += 1) {
-const y = r * th;
-for (let c = 0; c < cols; c += 1) {
-const x1 = c * tw;
-const x2 = x1 + tw;
-slotCtx.beginPath();
-traceJigsawEdge(slotCtx, x1, y, x2, y, -edges.hEdges[r][c], slotTabSize, true);
-slotCtx.stroke();
-}
-}
-for (let c = 1; c < cols; c += 1) {
-const x = c * tw;
-for (let r = 0; r < rows; r += 1) {
-const y1 = r * th;
-const y2 = y1 + th;
-slotCtx.beginPath();
-traceJigsawEdge(slotCtx, x, y1, x, y2, edges.vEdges[r][c], slotTabSize, true);
-slotCtx.stroke();
-}
-}
-}
-function drawPuzzleBoard() {
-if (!activePuzzle) return;
-const p = activePuzzle;
-const rect = el.modalPuzzleCanvas.getBoundingClientRect();
-if (rect.width <= 0 || rect.height <= 0) return;
-p.boardRect = rect;
-const vw = window.innerWidth;
-const vh = window.innerHeight;
-playCtx.clearRect(0, 0, vw, vh);
-const cols = p.cols;
-const rows = p.rows;
-const bx = rect.left;
-const by = rect.top;
-const bw = rect.width;
-const bh = rect.height;
-const tileW = bw * inv(cols);
-const tileH = bh * inv(rows);
-const natW = p.img.naturalWidth || bw;
-const natH = p.img.naturalHeight || bh;
-const srcTileW = natW * inv(cols);
-const srcTileH = natH * inv(rows);
-const tabSize = Math.min(tileW, tileH) * 0.22;
-const padX = tabSize + 1.5;
-const padY = tabSize + 1.5;
-const scaleX = srcTileW * inv(tileW);
-const scaleY = srcTileH * inv(tileH);
-const srcPadX = padX * scaleX;
-const srcPadY = padY * scaleY;
-drawBoardSlotBg(bw, bh, cols, rows, p.edges);
-const drawList = p.zOrder;
-const lineThin = Math.max(1.0, Math.min(1.6, Math.min(tileW, tileH) * 0.03));
-const now = Date.now();
-const hasHighlight = p.highlightGid >= 0 && now < p.highlightUntil;
-playCtx.lineCap = "round";
-playCtx.lineJoin = "round";
-for (let i = 0; i < drawList.length; i += 1) {
-const pieceIdx = drawList[i];
-const piece = p.pieces[pieceIdx];
-const isDraggingGid = p.dragGid >= 0 && piece.gid === p.dragGid;
-const isHighlightedGid = hasHighlight && piece.gid === p.highlightGid;
-const pr = Math.floor(pieceIdx * inv(cols));
-const pc = pieceIdx - pr * cols;
-const dx = bx + piece.nx * bw;
-const dy = by + piece.ny * bh;
-const sx = pc * srcTileW;
-const sy = pr * srcTileH;
-const rawSx = sx - srcPadX;
-const rawSy = sy - srcPadY;
-const rawSw = srcTileW + srcPadX * 2;
-const rawSh = srcTileH + srcPadY * 2;
-const clampedSx = Math.max(0, rawSx);
-const clampedSy = Math.max(0, rawSy);
-const clampedSr = Math.min(natW, rawSx + rawSw);
-const clampedSb = Math.min(natH, rawSy + rawSh);
-const drawDx = dx - padX + (clampedSx - rawSx) * inv(scaleX);
-const drawDy = dy - padY + (clampedSy - rawSy) * inv(scaleY);
-const drawDw = (clampedSr - clampedSx) * inv(scaleX);
-const drawDh = (clampedSb - clampedSy) * inv(scaleY);
-playCtx.save();
-traceJigsawCell(playCtx, p.edges, pr, pc, dx, dy, tileW, tileH, tabSize);
-playCtx.clip();
-if (drawDw > 0 && drawDh > 0) {
-playCtx.drawImage(p.img, clampedSx, clampedSy, clampedSr - clampedSx, clampedSb - clampedSy, drawDx, drawDy, drawDw, drawDh);
-}
-if (isDraggingGid) {
-playCtx.fillStyle = "rgba(56, 189, 248, 0.16)";
-playCtx.fillRect(dx - padX, dy - padY, tileW + padX * 2, tileH + padY * 2);
-} else if (isHighlightedGid) {
-playCtx.fillStyle = "rgba(250, 204, 21, 0.28)";
-playCtx.fillRect(dx - padX, dy - padY, tileW + padX * 2, tileH + padY * 2);
-}
-playCtx.restore();
-const x1 = dx + tileW;
-const y1 = dy + tileH;
-const strokeEdge = (ex1, ey1, ex2, ey2, dir) => {
-playCtx.beginPath();
-traceJigsawEdge(playCtx, ex1, ey1, ex2, ey2, dir, tabSize, true);
-if (isDraggingGid) {
-playCtx.strokeStyle = "#38bdf8";
-playCtx.lineWidth = lineThin + 1.2;
-playCtx.stroke();
-} else if (isHighlightedGid) {
-playCtx.strokeStyle = "#facc15";
-playCtx.lineWidth = lineThin + 2.4;
-playCtx.stroke();
-playCtx.strokeStyle = "#ffffff";
-playCtx.lineWidth = lineThin + 0.6;
-playCtx.stroke();
-} else {
-playCtx.strokeStyle = "rgba(15, 23, 42, 0.52)";
-playCtx.lineWidth = lineThin + 0.9;
-playCtx.stroke();
-playCtx.strokeStyle = "rgba(255, 255, 255, 0.62)";
-playCtx.lineWidth = lineThin;
-playCtx.stroke();
-}
-};
-if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr - 1, pc)) {
-strokeEdge(dx, dy, x1, dy, -p.edges.hEdges[pr][pc]);
-}
-if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr, pc + 1)) {
-strokeEdge(x1, dy, x1, y1, p.edges.vEdges[pr][pc + 1]);
-}
-if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr + 1, pc)) {
-strokeEdge(x1, y1, dx, y1, p.edges.hEdges[pr + 1][pc]);
-}
-if (!hasSameGroupNeighbor(p.pieces, cols, rows, pr, pc, pr, pc - 1)) {
-strokeEdge(dx, y1, dx, dy, -p.edges.vEdges[pr][pc]);
-}
-}
-}
-function bringGroupToFront(p, gid) {
-const back = [];
-const front = [];
-for (let i = 0; i < p.zOrder.length; i += 1) {
-const idx = p.zOrder[i];
-if (p.pieces[idx].gid === gid) {
-front.push(idx);
-} else {
-back.push(idx);
-}
-}
-p.zOrder = back.concat(front);
-}
-function sendLockedGroupToBack(p) {
-const locked = [];
-const free = [];
-for (let i = 0; i < p.zOrder.length; i += 1) {
-const idx = p.zOrder[i];
-if (p.pieces[idx].locked) {
-locked.push(idx);
-} else {
-free.push(idx);
-}
-}
-p.zOrder = locked.concat(free);
-}
-function triggerHighlight(p, gid) {
-if (p.highlightTimer) {
-clearTimeout(p.highlightTimer);
-p.highlightTimer = null;
-}
-p.highlightGid = gid;
-p.highlightUntil = Date.now() + 560;
-const token = modalSeqToken;
-p.highlightTimer = setTimeout(() => {
-if (token !== modalSeqToken || !activePuzzle) return;
-if (activePuzzle.highlightGid === gid) {
-activePuzzle.highlightGid = -1;
-activePuzzle.highlightUntil = 0;
-activePuzzle.highlightTimer = null;
-drawPuzzleBoard();
-}
-}, 580);
-}
-function pushOverlappingPiecesAway(p, targetGid) {
-const rect = p.boardRect;
-if (!rect || rect.width <= 0 || rect.height <= 0) return;
-const bx = rect.left;
-const by = rect.top;
-const bw = rect.width;
-const bh = rect.height;
-const tileW = bw * inv(p.cols);
-const tileH = bh * inv(p.rows);
-const pad = Math.min(tileW, tileH) * 0.25;
-const vw = window.innerWidth;
-const vh = window.innerHeight;
-const margin = 6;
-const minVX = margin;
-const minVY = margin;
-const maxVX = vw - margin;
-const maxVY = vh - margin;
-const pieces = p.pieces;
-let tMinX = Infinity;
-let tMinY = Infinity;
-let tMaxX = -Infinity;
-let tMaxY = -Infinity;
-let hasTarget = false;
-const otherGroups = new Map();
-for (let i = 0; i < pieces.length; i += 1) {
-const pc = pieces[i];
-const px = bx + pc.nx * bw;
-const py = by + pc.ny * bh;
-if (pc.gid === targetGid) {
-hasTarget = true;
-if (px < tMinX) tMinX = px;
-if (py < tMinY) tMinY = py;
-if (px + tileW > tMaxX) tMaxX = px + tileW;
-if (py + tileH > tMaxY) tMaxY = py + tileH;
-} else if (!pc.locked) {
-let arr = otherGroups.get(pc.gid);
-if (!arr) {
-arr = [];
-otherGroups.set(pc.gid, arr);
-}
-arr.push(i);
-}
-}
-if (!hasTarget) return;
-const tCx = (tMinX + tMaxX) * 0.5;
-const tCy = (tMinY + tMaxY) * 0.5;
-let fallbackIndex = 0;
-otherGroups.forEach((idxs) => {
-let oMinX = Infinity;
-let oMinY = Infinity;
-let oMaxX = -Infinity;
-let oMaxY = -Infinity;
-for (let i = 0; i < idxs.length; i += 1) {
-const pc = pieces[idxs[i]];
-const px = bx + pc.nx * bw;
-const py = by + pc.ny * bh;
-if (px < oMinX) oMinX = px;
-if (py < oMinY) oMinY = py;
-if (px + tileW > oMaxX) oMaxX = px + tileW;
-if (py + tileH > oMaxY) oMaxY = py + tileH;
-}
-const overlapX = Math.min(tMaxX + pad, oMaxX) - Math.max(tMinX - pad, oMinX);
-const overlapY = Math.min(tMaxY + pad, oMaxY) - Math.max(tMinY - pad, oMinY);
-if (overlapX <= 0 || overlapY <= 0) return;
-const oCx = (oMinX + oMaxX) * 0.5;
-const oCy = (oMinY + oMaxY) * 0.5;
-let dx = oCx - tCx;
-let dy = oCy - tCy;
-let len = Math.hypot(dx, dy);
-if (len < 1) {
-const angle = fallbackIndex * 2.39996;
-fallbackIndex += 1;
-dx = Math.cos(angle);
-dy = Math.sin(angle);
-len = 1;
-}
-const ux = dx * inv(len);
-const uy = dy * inv(len);
-const pushX = Math.abs(ux) > 0.001 ? overlapX * inv(Math.abs(ux)) : 9999;
-const pushY = Math.abs(uy) > 0.001 ? overlapY * inv(Math.abs(uy)) : 9999;
-const dist = Math.min(pushX, pushY) + 8;
-let shiftX = ux * dist;
-let shiftY = uy * dist;
-const newMinX = oMinX + shiftX;
-const newMaxX = oMaxX + shiftX;
-const newMinY = oMinY + shiftY;
-const newMaxY = oMaxY + shiftY;
-if (newMinX < minVX) shiftX += minVX - newMinX;
-if (newMaxX > maxVX) shiftX -= newMaxX - maxVX;
-if (newMinY < minVY) shiftY += minVY - newMinY;
-if (newMaxY > maxVY) shiftY -= newMaxY - maxVY;
-const dnx = shiftX * inv(bw);
-const dny = shiftY * inv(bh);
-for (let i = 0; i < idxs.length; i += 1) {
-pieces[idxs[i]].nx += dnx;
-pieces[idxs[i]].ny += dny;
-}
-});
-}
-function hitTestPiece(p, clientX, clientY) {
-if (!p.boardRect || p.boardRect.width <= 0 || p.boardRect.height <= 0) return -1;
-const bx = p.boardRect.left;
-const by = p.boardRect.top;
-const bw = p.boardRect.width;
-const bh = p.boardRect.height;
-const tileW = bw * inv(p.cols);
-const tileH = bh * inv(p.rows);
-const pad = Math.min(tileW, tileH) * 0.14;
-for (let i = p.zOrder.length - 1; i >= 0; i -= 1) {
-const pieceIdx = p.zOrder[i];
-const piece = p.pieces[pieceIdx];
-if (piece.locked) continue;
-const dx = bx + piece.nx * bw;
-const dy = by + piece.ny * bh;
-if (clientX >= dx - pad && clientX <= dx + tileW + pad && clientY >= dy - pad && clientY <= dy + tileH + pad) {
-return pieceIdx;
-}
-}
-return -1;
-}
-function mergeGroupsAndSnap(p, movingGid) {
-const cols = p.cols;
-const rows = p.rows;
-const pieces = p.pieces;
-const stepX = inv(cols);
-const stepY = inv(rows);
-const tolX = stepX * 0.3;
-const tolY = stepY * 0.3;
-let mergedAny = false;
-let changed = true;
-const checkPair = (aIdx, bIdx, dCol, dRow) => {
-const pa = pieces[aIdx];
-const pb = pieces[bIdx];
-if (pa.gid === pb.gid) return false;
-const isAGroup = pa.gid === movingGid;
-const isBGroup = pb.gid === movingGid;
-if (!isAGroup && !isBGroup) return false;
-const targetDx = dCol * stepX;
-const targetDy = dRow * stepY;
-const diffX = (pb.nx - pa.nx) - targetDx;
-const diffY = (pb.ny - pa.ny) - targetDy;
-if (Math.abs(diffX) <= tolX && Math.abs(diffY) <= tolY) {
-const otherGid = isAGroup ? pb.gid : pa.gid;
-const movingLocked = isAGroup ? pa.locked : pb.locked;
-const otherLocked = isAGroup ? pb.locked : pa.locked;
-let shiftX = 0;
-let shiftY = 0;
-if (otherLocked && !movingLocked) {
-shiftX = isAGroup ? diffX : -diffX;
-shiftY = isAGroup ? diffY : -diffY;
-for (let k = 0; k < pieces.length; k += 1) {
-if (pieces[k].gid === movingGid) {
-pieces[k].nx += shiftX;
-pieces[k].ny += shiftY;
-pieces[k].locked = true;
-}
-}
-} else {
-shiftX = isAGroup ? -diffX : diffX;
-shiftY = isAGroup ? -diffY : diffY;
-for (let k = 0; k < pieces.length; k += 1) {
-if (pieces[k].gid === otherGid) {
-pieces[k].nx += shiftX;
-pieces[k].ny += shiftY;
-if (movingLocked) {
-pieces[k].locked = true;
-}
-}
-}
-}
-for (let k = 0; k < pieces.length; k += 1) {
-if (pieces[k].gid === otherGid) {
-pieces[k].gid = movingGid;
-}
-}
-return true;
-}
-return false;
-};
-while (changed) {
-changed = false;
-for (let r = 0; r < rows; r += 1) {
-for (let c = 0; c < cols; c += 1) {
-const idx = r * cols + c;
-if (c + 1 < cols && checkPair(idx, idx + 1, 1, 0)) {
-changed = true;
-mergedAny = true;
-}
-if (r + 1 < rows && checkPair(idx, idx + cols, 0, 1)) {
-changed = true;
-mergedAny = true;
-}
-}
-}
-}
-let lockedNow = false;
-let hasLocked = false;
-for (let i = 0; i < pieces.length; i += 1) {
-if (pieces[i].gid === movingGid && pieces[i].locked) {
-hasLocked = true;
-break;
-}
-}
-if (!hasLocked) {
-let snapErrX = 0;
-let snapErrY = 0;
-let canSnap = false;
-for (let i = 0; i < pieces.length; i += 1) {
-if (pieces[i].gid !== movingGid) continue;
-if (!isBorderPieceIdx(i, cols, rows)) continue;
-const pr = Math.floor(i * inv(cols));
-const pc = i - pr * cols;
-const correctNx = pc * stepX;
-const correctNy = pr * stepY;
-const errX = correctNx - pieces[i].nx;
-const errY = correctNy - pieces[i].ny;
-if (Math.abs(errX) <= tolX && Math.abs(errY) <= tolY) {
-snapErrX = errX;
-snapErrY = errY;
-canSnap = true;
-break;
-}
-}
-if (canSnap) {
-for (let k = 0; k < pieces.length; k += 1) {
-if (pieces[k].gid === movingGid) {
-pieces[k].nx += snapErrX;
-pieces[k].ny += snapErrY;
-pieces[k].locked = true;
-}
-}
-lockedNow = true;
-}
-} else {
-lockedNow = true;
-}
-if (lockedNow) {
-sendLockedGroupToBack(p);
-}
-return { mergedAny, lockedNow };
-}
-function persistActivePuzzle() {
-if (!activePuzzle) return;
-const p = activePuzzle;
-state.progressMap.set(p.card.key, {
-cols: p.cols,
-rows: p.rows,
-pieces: p.pieces.map((item) => ({
-nx: item.nx,
-ny: item.ny,
-gid: item.gid,
-locked: !!item.locked
-}))
-});
-saveProgress();
-}
-function handlePuzzleComplete(card) {
-if (!activePuzzle) return;
-if (activePuzzle.highlightTimer) {
-clearTimeout(activePuzzle.highlightTimer);
-}
-activePuzzle = null;
-setPuzzleLockMode(false);
-el.dexModalScatter.hidden = true;
-el.puzzlePlayCanvas.hidden = true;
-el.puzzlePlayCanvas.classList.remove("is-dragging");
-el.modalMedia.classList.remove("is-puzzle");
-el.modalMedia.classList.remove("is-locked");
-state.progressMap.delete(card.key);
-state.unlockedSet.add(card.key);
-saveProgress();
-saveUnlocked();
-setCardMetaVisibility(true);
-el.modalImg.onload = () => {
-el.modalPuzzleCanvas.hidden = true;
-el.modalImg.hidden = false;
-el.modalImgFallback.hidden = true;
-adjustModalScale();
-};
-el.modalImg.onerror = () => {
-el.modalPuzzleCanvas.hidden = true;
-el.modalImg.hidden = true;
-el.modalImgFallback.hidden = false;
-adjustModalScale();
-};
-el.modalImg.src = card.imgSrc;
-if (el.modalImg.complete && el.modalImg.naturalWidth > 0) {
-el.modalPuzzleCanvas.hidden = true;
-el.modalImg.hidden = false;
-el.modalImgFallback.hidden = true;
-adjustModalScale();
-}
-const rect = el.modalCardHolder.getBoundingClientRect();
-const cx = rect.width > 0 ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
-const cy = rect.height > 0 ? rect.top + rect.height * 0.45 : window.innerHeight * 0.45;
-playRarityStageFx(card.rarity, cx, cy);
-playClearBannerFx();
-updateDexUI();
-}
-function onPlayPointerDown(e) {
-if (!activePuzzle) return;
-if (e.button !== undefined && e.button !== 0) return;
-const p = activePuzzle;
-const hitIdx = hitTestPiece(p, e.clientX, e.clientY);
-if (hitIdx < 0) {
-if (modalGroupCards.length > 1) {
-modalSwipe = {
-pointerId: e.pointerId,
-startX: e.clientX,
-startY: e.clientY
-};
-}
+function showEvoBadge(show, animateIn) {
+if (!show) {
+el.modalEvoBadge.hidden = true;
+el.modalEvoBadge.getAnimations().forEach((a) => a.cancel());
 return;
 }
-e.preventDefault();
-const gid = p.pieces[hitIdx].gid;
-p.dragGid = gid;
-p.dragPointerId = e.pointerId;
-p.dragStartX = e.clientX;
-p.dragStartY = e.clientY;
-p.dragBasePos = [];
-for (let i = 0; i < p.pieces.length; i += 1) {
-if (p.pieces[i].gid === gid) {
-p.dragBasePos.push({ idx: i, nx: p.pieces[i].nx, ny: p.pieces[i].ny });
+el.modalEvoBadge.hidden = false;
+if (animateIn) {
+el.modalEvoBadge.getAnimations().forEach((a) => a.cancel());
+el.modalEvoBadge.animate([
+{ transform: "scale(0.2)", opacity: 0, offset: 0 },
+{ transform: "scale(1.22)", opacity: 1, offset: 0.6 },
+{ transform: "scale(1)", opacity: 1, offset: 1 }
+], { duration: 420, easing: "ease-out" });
 }
 }
-bringGroupToFront(p, gid);
-el.puzzlePlayCanvas.classList.add("is-dragging");
-try {
-el.puzzlePlayCanvas.setPointerCapture(e.pointerId);
-} catch (err) {}
-drawPuzzleBoard();
-}
-function onPlayPointerMove(e) {
-if (!activePuzzle) return;
-const p = activePuzzle;
-if (p.dragGid < 0 || e.pointerId !== p.dragPointerId) return;
-e.preventDefault();
-const rect = p.boardRect;
-if (!rect || rect.width <= 0 || rect.height <= 0) return;
-const dnx = (e.clientX - p.dragStartX) * inv(rect.width);
-const dny = (e.clientY - p.dragStartY) * inv(rect.height);
-for (let i = 0; i < p.dragBasePos.length; i += 1) {
-const entry = p.dragBasePos[i];
-p.pieces[entry.idx].nx = entry.nx + dnx;
-p.pieces[entry.idx].ny = entry.ny + dny;
-}
-drawPuzzleBoard();
-}
-function onPlayPointerUp(e) {
-if (!activePuzzle) return;
-const p = activePuzzle;
-if (p.dragGid < 0 || e.pointerId !== p.dragPointerId) {
-finishModalSwipe(e);
-return;
-}
-const gid = p.dragGid;
-p.dragGid = -1;
-p.dragPointerId = null;
-p.dragBasePos = [];
-el.puzzlePlayCanvas.classList.remove("is-dragging");
-try {
-el.puzzlePlayCanvas.releasePointerCapture(e.pointerId);
-} catch (err) {}
-const result = mergeGroupsAndSnap(p, gid);
-const card = p.card;
-if (isPuzzleSolved(p.pieces)) {
-drawPuzzleBoard();
-spawnSwapBurst(e.clientX, e.clientY, card.rarity);
-handlePuzzleComplete(card);
-return;
-}
-if (result.mergedAny || result.lockedNow) {
-pushOverlappingPiecesAway(p, gid);
-triggerHighlight(p, gid);
-}
-persistActivePuzzle();
-drawPuzzleBoard();
-if (result.mergedAny || result.lockedNow) {
-spawnSwapBurst(e.clientX, e.clientY, card.rarity);
-}
-updateDexUI();
-}
-function scatterActivePuzzle() {
-if (!activePuzzle) return;
-const p = activePuzzle;
-p.dragGid = -1;
-p.dragPointerId = null;
-p.dragBasePos = [];
-el.puzzlePlayCanvas.classList.remove("is-dragging");
-const rect = el.modalPuzzleCanvas.getBoundingClientRect();
-if (rect.width > 0 && rect.height > 0) {
-p.boardRect = rect;
-}
-scatterPiecesOutside(p);
-persistActivePuzzle();
-drawPuzzleBoard();
-}
-function closeDexModal() {
-modalSeqToken += 1;
-if (activePuzzle) {
-persistActivePuzzle();
-if (activePuzzle.highlightTimer) {
-clearTimeout(activePuzzle.highlightTimer);
-}
-}
-activePuzzle = null;
-modalSwipe = null;
-modalGroupCards = [];
-modalGroupIndex = 0;
-el.modalGroupPos.hidden = true;
-setPuzzleLockMode(false);
-el.dexModalScatter.hidden = true;
-el.puzzlePlayCanvas.hidden = true;
-el.puzzlePlayCanvas.classList.remove("is-dragging");
-clearFxOverlays();
-el.modalMedia.classList.remove("is-puzzle");
-el.modalMedia.classList.remove("is-locked");
-el.dexModal.classList.remove("open");
-updateDexUI();
-}
-function openDexModal(card, groupCards, startIndex) {
-const list = Array.isArray(groupCards) && groupCards.length > 0 ? groupCards : [card];
-modalGroupCards = list;
-modalGroupIndex = clamp(typeof startIndex === "number" ? startIndex : 0, 0, list.length - 1);
-const currentCard = modalGroupCards[modalGroupIndex];
-const unlocked = isCardUnlocked(currentCard);
+function openCardModal(card, options) {
+const opts = options || {};
+const unlocked = opts.forceUnlocked ? true : isCardUnlocked(card);
+const showAgain = !!opts.fromGacha;
+const evolveTarget = opts.evolveTarget || null;
+const triggerFx = !!opts.playFx;
+const fxLabel = opts.fxLabel || "GET";
+pendingEvolveCard = evolveTarget;
 modalSeqToken += 1;
 const token = modalSeqToken;
-if (activePuzzle) {
-persistActivePuzzle();
-if (activePuzzle.highlightTimer) {
-clearTimeout(activePuzzle.highlightTimer);
-}
-}
-activePuzzle = null;
-modalSwipe = null;
-setPuzzleLockMode(false);
-el.dexModalScatter.hidden = true;
-el.puzzlePlayCanvas.hidden = true;
-el.puzzlePlayCanvas.classList.remove("is-dragging");
 clearFxOverlays();
 lockedModalViewportW = window.innerWidth;
 lockedModalMaxH = Math.max(240, window.innerHeight - 96);
@@ -2899,11 +2573,12 @@ el.modalCardHolder.style.transform = "scale(1)";
 el.modalImg.onload = null;
 el.modalImg.onerror = null;
 el.modalImgFallback.hidden = true;
+el.dexModalAgain.hidden = !showAgain;
+showEvoBadge(false, false);
 if (unlocked) {
-applyModalTextData(currentCard, true);
+applyModalTextData(card, true);
 el.modalMedia.classList.remove("is-locked");
-el.modalMedia.classList.remove("is-puzzle");
-el.modalPuzzleCanvas.hidden = true;
+el.modalLockedBox.hidden = true;
 el.modalImg.hidden = false;
 el.modalImg.decoding = "async";
 el.modalImg.referrerPolicy = "no-referrer";
@@ -2917,142 +2592,255 @@ el.modalImg.hidden = true;
 el.modalImgFallback.hidden = false;
 adjustModalScale();
 };
-el.modalImg.src = currentCard.imgSrc;
+el.modalImg.src = card.imgSrc;
 if (el.modalImg.complete && el.modalImg.naturalWidth > 0) {
 adjustModalScale();
 }
 } else {
-applyModalTextData(currentCard, false);
+applyModalTextData(card, false);
 el.modalMedia.classList.add("is-locked");
-el.modalMedia.classList.add("is-puzzle");
 el.modalImg.removeAttribute("src");
 el.modalImg.hidden = true;
-el.modalPuzzleCanvas.width = 322;
-el.modalPuzzleCanvas.height = 420;
-el.modalPuzzleCanvas.hidden = false;
-const loaderImg = new Image();
-loaderImg.decoding = "async";
-loaderImg.referrerPolicy = "no-referrer";
-loaderImg.onload = () => {
-if (token !== modalSeqToken) return;
-const natW = loaderImg.naturalWidth || 322;
-const natH = loaderImg.naturalHeight || 420;
-const cw = Math.min(natW, 640);
-const ch = Math.max(1, Math.round(cw * natH * inv(natW)));
-el.modalPuzzleCanvas.width = cw;
-el.modalPuzzleCanvas.height = ch;
-const grid = getPuzzleGrid(currentCard.rarity, natW, natH);
-const total = grid.cols * grid.rows;
-const edges = makeJigsawEdges(grid.cols, grid.rows, currentCard.key + "|" + grid.cols + "x" + grid.rows);
-const saved = state.progressMap.get(currentCard.key);
-let pieces;
-let needsScatter = false;
-if (saved && saved.cols === grid.cols && saved.rows === grid.rows && isValidPiecesData(saved.pieces, total)) {
-pieces = saved.pieces.map((item) => ({
-nx: item.nx,
-ny: item.ny,
-gid: item.gid,
-locked: !!item.locked
-}));
-} else {
-pieces = buildInitialPieces(grid.cols, grid.rows);
-needsScatter = true;
-}
-const zOrder = [];
-for (let i = 0; i < total; i += 1) zOrder.push(i);
-activePuzzle = {
-card: currentCard,
-img: loaderImg,
-cols: grid.cols,
-rows: grid.rows,
-edges,
-pieces,
-zOrder,
-boardRect: null,
-dragGid: -1,
-dragPointerId: null,
-dragStartX: 0,
-dragStartY: 0,
-dragBasePos: [],
-highlightGid: -1,
-highlightUntil: 0,
-highlightTimer: null
-};
-sendLockedGroupToBack(activePuzzle);
-setPuzzleLockMode(true);
-el.dexModalScatter.hidden = false;
-el.puzzlePlayCanvas.hidden = false;
-adjustModalScale();
-setTimeout(() => {
-if (token !== modalSeqToken || !activePuzzle) return;
-resizePlayCanvas();
-activePuzzle.boardRect = el.modalPuzzleCanvas.getBoundingClientRect();
-if (needsScatter) {
-scatterPiecesOutside(activePuzzle);
-persistActivePuzzle();
-}
-drawPuzzleBoard();
-}, 30);
-};
-loaderImg.onerror = () => {
-if (token !== modalSeqToken) return;
-setPuzzleLockMode(false);
-el.dexModalScatter.hidden = true;
-el.modalPuzzleCanvas.hidden = true;
-el.puzzlePlayCanvas.hidden = true;
-el.modalMedia.classList.remove("is-puzzle");
-el.modalImgFallback.hidden = false;
-adjustModalScale();
-};
-loaderImg.src = currentCard.imgSrc;
-if (loaderImg.complete && loaderImg.naturalWidth > 0) {
-loaderImg.onload();
-}
+el.modalLockedBox.hidden = false;
 }
 el.dexModal.classList.add("open");
-setTimeout(adjustModalScale, 20);
+setTimeout(() => {
+if (token !== modalSeqToken) return;
+adjustModalScale();
+if (triggerFx) {
+const rect = el.modalCardHolder.getBoundingClientRect();
+const cx = rect.width > 0 ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
+const cy = rect.height > 0 ? rect.top + rect.height * 0.45 : window.innerHeight * 0.45;
+playRarityStageFx(opts.fxRarity || card.rarity, cx, cy);
+playClearBannerFx(fxLabel);
 }
-function stepModalGroup(delta) {
-if (!el.dexModal.classList.contains("open")) return;
-if (modalGroupCards.length <= 1) return;
-const nextIdx = modalGroupIndex + delta;
-if (nextIdx < 0 || nextIdx >= modalGroupCards.length) return;
-openDexModal(modalGroupCards[nextIdx], modalGroupCards, nextIdx);
+if (evolveTarget) {
+scheduleFx(() => {
+if (token !== modalSeqToken || !pendingEvolveCard) return;
+showEvoBadge(true, true);
+}, triggerFx ? 360 : 80);
 }
-function finishModalSwipe(e) {
-if (!modalSwipe) return;
-if (e.pointerId !== modalSwipe.pointerId) return;
-const dx = e.clientX - modalSwipe.startX;
-const dy = e.clientY - modalSwipe.startY;
-modalSwipe = null;
-if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-if (dx < 0) {
-stepModalGroup(1);
-} else {
-stepModalGroup(-1);
+}, 25);
+}
+function triggerEvolution() {
+if (!pendingEvolveCard) return;
+const nextCard = pendingEvolveCard;
+pendingEvolveCard = null;
+showEvoBadge(false, false);
+openCardModal(nextCard, {
+forceUnlocked: true,
+fromGacha: true,
+playFx: true,
+fxRarity: nextCard.rarity,
+fxLabel: "EVOLVE"
+});
+}
+function closeDexModal() {
+modalSeqToken += 1;
+pendingEvolveCard = null;
+showEvoBadge(false, false);
+clearFxOverlays();
+el.modalMedia.classList.remove("is-locked");
+el.dexModal.classList.remove("open");
+updateGachaInfoUI();
+if (state.view === "dex") {
+updateDexUI();
 }
 }
+function pickGachaDraw() {
+if (state.dexGroups.length === 0) {
+return { error: "カードデータがまだ読み込まれていません。" };
 }
-function onModalPointerDown(e) {
-if (!el.dexModal.classList.contains("open")) return;
-if (modalGroupCards.length <= 1) return;
-if (e.button !== undefined && e.button !== 0) return;
-const t = e.target;
-if (t && t.closest) {
-if (t.closest("#modal-tags-viewport")) return;
-if (t.closest("#dex-modal-close")) return;
-if (t.closest("#dex-modal-scatter")) return;
-if (t.closest("a")) return;
-if (t.closest("#puzzle-play-canvas")) return;
+let pool = state.dexGroups;
+if (!state.allowDuplicates) {
+pool = state.dexGroups.filter((group) => {
+return group.cards.some((c) => !isCardUnlocked(c));
+});
+if (pool.length === 0) {
+return { error: "全ての画像を獲得済みです！管理人モードで「重複あり」にするか、一覧画面からリセットしてください。" };
 }
-modalSwipe = {
-pointerId: e.pointerId,
-startX: e.clientX,
-startY: e.clientY
+}
+const group = pool[Math.floor(Math.random() * pool.length)];
+const cards = group.cards;
+let lockedIdx = -1;
+for (let i = 0; i < cards.length; i += 1) {
+if (!isCardUnlocked(cards[i])) {
+lockedIdx = i;
+break;
+}
+}
+if (lockedIdx === 0) {
+const drawnCard = cards[0];
+state.unlockedSet.add(drawnCard.key);
+saveUnlocked();
+return {
+displayCard: drawnCard,
+evolveTarget: null,
+fxRarity: drawnCard.rarity,
+fxLabel: "NEW"
 };
 }
-function onModalPointerUp(e) {
-finishModalSwipe(e);
+if (lockedIdx > 0) {
+const prevCard = cards[lockedIdx - 1];
+const newCard = cards[lockedIdx];
+state.unlockedSet.add(newCard.key);
+saveUnlocked();
+return {
+displayCard: prevCard,
+evolveTarget: newCard,
+fxRarity: newCard.rarity,
+fxLabel: "EVOLVE"
+};
+}
+const repeatCard = cards[cards.length - 1];
+return {
+displayCard: repeatCard,
+evolveTarget: null,
+fxRarity: repeatCard.rarity,
+fxLabel: "GET"
+};
+}
+function getRarityClass(rarity) {
+const r = String(rarity || "N").toLowerCase();
+if (r === "r" || r === "sr" || r === "ssr" || r === "ur") return r;
+return "n";
+}
+function getRarityGlow(rarity) {
+if (rarity === "UR") return "radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 126, 179, 0.72), rgba(122, 252, 255, 0.65), transparent 140px)";
+if (rarity === "SSR") return "radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(254, 240, 138, 0.85), rgba(245, 158, 11, 0.5), transparent 140px)";
+if (rarity === "SR") return "radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(110, 231, 183, 0.78), transparent 130px)";
+if (rarity === "R") return "radial-gradient(circle, rgba(255, 255, 255, 0.88), rgba(125, 211, 252, 0.72), transparent 130px)";
+return "radial-gradient(circle, rgba(255, 255, 255, 0.75), rgba(203, 213, 225, 0.45), transparent 120px)";
+}
+function resetCapsuleOverlayVisual() {
+el.bigCapsule.getAnimations().forEach((a) => a.cancel());
+el.bigCapTop.getAnimations().forEach((a) => a.cancel());
+el.bigCapBot.getAnimations().forEach((a) => a.cancel());
+el.bigCapSeam.getAnimations().forEach((a) => a.cancel());
+el.capsuleCoreGlow.getAnimations().forEach((a) => a.cancel());
+el.bigCapTop.style.transform = "translateY(0px) rotate(0deg)";
+el.bigCapTop.style.opacity = "1";
+el.bigCapBot.style.transform = "translateY(0px) rotate(0deg)";
+el.bigCapBot.style.opacity = "1";
+el.bigCapSeam.style.opacity = "1";
+el.bigCapSeam.style.transform = "scaleX(1)";
+el.capsuleCoreGlow.style.opacity = "0";
+el.capsuleOverlay.classList.remove("is-waiting");
+el.capsuleOverlay.classList.remove("open");
+}
+function startGachaRoll() {
+if (gachaPhase !== "idle") return;
+if (el.dexModal.classList.contains("open")) {
+closeDexModal();
+}
+const result = pickGachaDraw();
+if (result.error) {
+alert(result.error);
+return;
+}
+pendingDraw = result;
+gachaPhase = "spinning";
+el.gachaHint.textContent = "ガチャ回転中...";
+el.gmDial.getAnimations().forEach((a) => a.cancel());
+el.gachaMachine.getAnimations().forEach((a) => a.cancel());
+el.gmCapsulePile.getAnimations().forEach((a) => a.cancel());
+el.gmDropCapsule.getAnimations().forEach((a) => a.cancel());
+el.gmDial.animate([
+{ transform: "rotate(0deg)", offset: 0 },
+{ transform: "rotate(180deg)", offset: 0.45 },
+{ transform: "rotate(360deg)", offset: 0.85 },
+{ transform: "rotate(360deg)", offset: 1 }
+], { duration: 780, easing: "cubic-bezier(0.25, 0.8, 0.35, 1)" });
+el.gachaMachine.animate([
+{ transform: "translate(0px, 0px) rotate(0deg)", offset: 0 },
+{ transform: "translate(-4px, 2px) rotate(-1.2deg)", offset: 0.18 },
+{ transform: "translate(5px, -1px) rotate(1.4deg)", offset: 0.36 },
+{ transform: "translate(-4px, 2px) rotate(-1.1deg)", offset: 0.56 },
+{ transform: "translate(3px, 1px) rotate(0.9deg)", offset: 0.76 },
+{ transform: "translate(0px, 0px) rotate(0deg)", offset: 1 }
+], { duration: 760, easing: "ease-out" });
+el.gmCapsulePile.animate([
+{ transform: "translateY(0px)", offset: 0 },
+{ transform: "translateY(-8px)", offset: 0.2 },
+{ transform: "translateY(3px)", offset: 0.42 },
+{ transform: "translateY(-5px)", offset: 0.65 },
+{ transform: "translateY(0px)", offset: 1 }
+], { duration: 740, easing: "ease-in-out" });
+const rClass = getRarityClass(result.fxRarity);
+el.gmDropCapsule.className = "gm-drop-capsule drop-rarity-" + rClass;
+el.gmDropCapsule.style.opacity = "0";
+scheduleFx(() => {
+el.gmDropCapsule.animate([
+{ transform: "translateY(-76px) scale(0.75)", opacity: 0, offset: 0 },
+{ transform: "translateY(-8px) scale(1)", opacity: 1, offset: 0.48 },
+{ transform: "translateY(-24px) scale(1.04)", opacity: 1, offset: 0.7 },
+{ transform: "translateY(0px) scale(1)", opacity: 1, offset: 1 }
+], { duration: 520, easing: "ease-out", fill: "forwards" });
+}, 560);
+scheduleFx(() => {
+el.gachaHint.textContent = "カプセルが出た！";
+el.bigCapsule.className = "big-capsule capsule-rarity-" + rClass;
+el.capsuleCoreGlow.style.background = getRarityGlow(result.fxRarity);
+el.capsuleTapLabel.textContent = "タップして開ける";
+el.capsuleOverlay.classList.add("open");
+el.capsuleOverlay.classList.add("is-waiting");
+el.bigCapsule.animate([
+{ transform: "scale(0.25) rotate(-18deg)", opacity: 0, offset: 0 },
+{ transform: "scale(1.12) rotate(6deg)", opacity: 1, offset: 0.65 },
+{ transform: "scale(1) rotate(0deg)", opacity: 1, offset: 1 }
+], { duration: 420, easing: "ease-out" });
+gachaPhase = "capsule_wait";
+}, 1180);
+}
+function openCapsuleNow() {
+if (gachaPhase !== "capsule_wait" || !pendingDraw) return;
+gachaPhase = "opening";
+el.capsuleOverlay.classList.remove("is-waiting");
+el.capsuleTapLabel.textContent = "OPEN!";
+const draw = pendingDraw;
+el.bigCapsule.animate([
+{ transform: "scale(1) translate(0px, 0px)", offset: 0 },
+{ transform: "scale(1.06) translate(-6px, 0px)", offset: 0.2 },
+{ transform: "scale(1.08) translate(6px, 0px)", offset: 0.42 },
+{ transform: "scale(1.12) translate(0px, -4px)", offset: 0.68 },
+{ transform: "scale(1.1) translate(0px, 0px)", offset: 1 }
+], { duration: 360, easing: "ease-in-out" });
+scheduleFx(() => {
+el.bigCapTop.animate([
+{ transform: "translateY(0px) rotate(0deg)", opacity: 1, offset: 0 },
+{ transform: "translateY(-130px) rotate(-26deg)", opacity: 0, offset: 1 }
+], { duration: 460, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "forwards" });
+el.bigCapBot.animate([
+{ transform: "translateY(0px) rotate(0deg)", opacity: 1, offset: 0 },
+{ transform: "translateY(115px) rotate(18deg)", opacity: 0, offset: 1 }
+], { duration: 460, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "forwards" });
+el.bigCapSeam.animate([
+{ opacity: 1, transform: "scaleX(1)", offset: 0 },
+{ opacity: 0, transform: "scaleX(2.4)", offset: 1 }
+], { duration: 280, easing: "ease-out", fill: "forwards" });
+el.capsuleCoreGlow.animate([
+{ opacity: 0, transform: "scale(0.5)", offset: 0 },
+{ opacity: 1, transform: "scale(1.6)", offset: 0.45 },
+{ opacity: 0, transform: "scale(2.2)", offset: 1 }
+], { duration: 520, easing: "ease-out" });
+}, 320);
+scheduleFx(() => {
+resetCapsuleOverlayVisual();
+el.gmDropCapsule.getAnimations().forEach((a) => a.cancel());
+el.gmDropCapsule.style.opacity = "0";
+el.gachaHint.textContent = "ガチャをタップして回す";
+pendingDraw = null;
+gachaPhase = "idle";
+updateGachaInfoUI();
+openCardModal(draw.displayCard, {
+forceUnlocked: true,
+fromGacha: true,
+evolveTarget: draw.evolveTarget,
+playFx: true,
+fxRarity: draw.fxRarity,
+fxLabel: draw.fxLabel
+});
+}, 780);
 }
 function onDexGalleryPointerDown(e) {
 if (e.button !== undefined && e.button !== 0) return;
@@ -3178,7 +2966,11 @@ return selectedTags.every((t) => effList.includes(t));
 return selectedNames.every((n) => card.names.includes(n));
 }
 function updateDexUI() {
-el.dexSummary.textContent = "一覧";
+let unlockedTotal = 0;
+state.uniqueCards.forEach((c) => {
+if (isCardUnlocked(c)) unlockedTotal += 1;
+});
+el.dexSummary.textContent = "一覧 (" + unlockedTotal + " / " + state.uniqueCards.length + ")";
 const ctrlFrag = document.createDocumentFragment();
 ["ALL", ...RARITY_ORDER].forEach((f) => {
 const btn = document.createElement("button");
@@ -3233,24 +3025,20 @@ activeFrag.appendChild(clearBtn);
 }
 el.dexActiveTags.replaceChildren(activeFrag);
 renderDexFilterLists(availTags, availNames);
-const filteredGroups = state.dexGroups.filter((group) => {
-return group.cards.some((card) => {
+const filteredCards = state.uniqueCards.filter((card) => {
 if (state.dexFilter !== "ALL" && card.rarity !== state.dexFilter) return false;
 if (!matchesTagAndNameFilter(card, state.dexTags, state.dexNames)) return false;
 return true;
 });
-});
-const totalPages = Math.max(1, Math.ceil(filteredGroups.length * inv(DEX_PER_PAGE)));
+const totalPages = Math.max(1, Math.ceil(filteredCards.length * inv(DEX_PER_PAGE)));
 state.dexTotalPages = totalPages;
 if (state.dexPage > totalPages) state.dexPage = totalPages;
 if (state.dexPage < 1) state.dexPage = 1;
 const startIdx = (state.dexPage - 1) * DEX_PER_PAGE;
-const pageGroups = filteredGroups.slice(startIdx, startIdx + DEX_PER_PAGE);
+const pageCards = filteredCards.slice(startIdx, startIdx + DEX_PER_PAGE);
 const galFrag = document.createDocumentFragment();
-pageGroups.forEach((group) => {
-const card = group.rep;
+pageCards.forEach((card) => {
 const unlocked = isCardUnlocked(card);
-const ratio = getCardProgressRatio(card);
 const item = document.createElement("div");
 if (unlocked) {
 item.className = "dex-card theme-" + card.rarity;
@@ -3277,32 +3065,24 @@ thumbWrap.appendChild(errBox);
 };
 thumbWrap.appendChild(img);
 } else {
-const progBox = document.createElement("div");
-progBox.className = "dex-progress-box";
-const progBar = document.createElement("div");
-progBar.className = "dex-progress-bar";
-const progFill = document.createElement("div");
-progFill.className = "dex-progress-fill";
-progFill.style.transform = "scaleX(" + ratio.toFixed(3) + ")";
-progBar.appendChild(progFill);
-progBox.appendChild(progBar);
-thumbWrap.appendChild(progBox);
-}
-if (group.cards.length > 1) {
-const badge = document.createElement("span");
-badge.className = "dex-count-badge";
-badge.textContent = "+" + (group.cards.length - 1);
-thumbWrap.appendChild(badge);
+const lockBox = document.createElement("div");
+lockBox.className = "dex-thumb-locked";
+lockBox.textContent = "???";
+thumbWrap.appendChild(lockBox);
 }
 item.addEventListener("click", () => {
 if (Date.now() < suppressDexClickUntil) return;
-openDexModal(card, group.cards, 0);
+openCardModal(card, {
+forceUnlocked: false,
+fromGacha: false,
+playFx: false
+});
 });
 const cap = document.createElement("div");
 cap.className = "dex-cap";
 const capMeta = document.createElement("div");
 capMeta.className = "dex-cap-meta";
-capMeta.textContent = group.noLabel;
+capMeta.textContent = "No," + card.no;
 const capName = document.createElement("div");
 capName.className = "dex-cap-name";
 capName.textContent = unlocked ? card.displayName : "???";
@@ -3312,7 +3092,7 @@ item.appendChild(thumbWrap);
 item.appendChild(cap);
 galFrag.appendChild(item);
 });
-if (pageGroups.length === 0) {
+if (pageCards.length === 0) {
 const empty = document.createElement("div");
 empty.className = "dex-empty";
 if (state.uniqueCards.length === 0) {
@@ -3323,7 +3103,7 @@ empty.textContent = "選択中の条件に一致するカードがありませ�
 galFrag.appendChild(empty);
 }
 el.dexGallery.replaceChildren(galFrag);
-renderDexPager(filteredGroups.length, totalPages);
+renderDexPager(filteredCards.length, totalPages);
 }
 function renderDexFilterLists(availTags, availNames) {
 const nameFrag = document.createDocumentFragment();
@@ -3424,14 +3204,44 @@ el.dexView.scrollIntoView({ behavior: "smooth", block: "start" });
 frag.appendChild(nextBtn);
 el.dexPager.replaceChildren(frag);
 }
-document.addEventListener("selectstart", (e) => {
-if (activePuzzle) e.preventDefault();
+function openAdminPassModal() {
+el.adminPassInput.value = "";
+el.adminPassErr.textContent = "";
+el.adminPassModal.classList.add("open");
+setTimeout(() => el.adminPassInput.focus(), 40);
+}
+function closeAdminPassModal() {
+el.adminPassModal.classList.remove("open");
+el.adminPassErr.textContent = "";
+}
+function submitAdminPass() {
+const val = el.adminPassInput.value.trim();
+if (val === ADMIN_PASSCODE) {
+closeAdminPassModal();
+updateGachaInfoUI();
+el.adminPanelModal.classList.add("open");
+} else {
+el.adminPassErr.textContent = "パスコードが違います";
+el.adminPassInput.value = "";
+el.adminPassInput.focus();
+}
+}
+function closeAdminPanelModal() {
+el.adminPanelModal.classList.remove("open");
+}
+el.tabGacha.addEventListener("click", () => setView("gacha"));
+el.tabDex.addEventListener("click", () => setView("dex"));
+el.gachaMachineBtn.addEventListener("click", startGachaRoll);
+el.capsuleOverlay.addEventListener("click", openCapsuleNow);
+el.modalEvoBadge.addEventListener("click", triggerEvolution);
+el.dexModalAgain.addEventListener("click", () => {
+closeDexModal();
+setView("gacha");
+setTimeout(startGachaRoll, 80);
 });
-document.addEventListener("dragstart", (e) => {
-if (activePuzzle) e.preventDefault();
-});
-document.addEventListener("contextmenu", (e) => {
-if (activePuzzle) e.preventDefault();
+el.dexModalClose.addEventListener("click", closeDexModal);
+el.dexModal.addEventListener("click", (e) => {
+if (e.target === el.dexModal) closeDexModal();
 });
 el.modalMedia.addEventListener("contextmenu", (e) => {
 if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
@@ -3439,21 +3249,9 @@ if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 el.modalMedia.addEventListener("dragstart", (e) => {
 if (el.modalMedia.classList.contains("is-locked")) e.preventDefault();
 });
-el.puzzlePlayCanvas.addEventListener("contextmenu", (e) => {
-if (activePuzzle) e.preventDefault();
-});
-el.puzzlePlayCanvas.addEventListener("pointerdown", onPlayPointerDown);
-el.puzzlePlayCanvas.addEventListener("pointermove", onPlayPointerMove);
-el.puzzlePlayCanvas.addEventListener("pointerup", onPlayPointerUp);
-el.puzzlePlayCanvas.addEventListener("pointercancel", onPlayPointerUp);
 el.dexGallery.addEventListener("pointerdown", onDexGalleryPointerDown);
 window.addEventListener("pointerup", onDexGalleryPointerUp);
 window.addEventListener("pointercancel", onDexGalleryPointerCancel);
-el.dexModal.addEventListener("pointerdown", onModalPointerDown);
-window.addEventListener("pointerup", onModalPointerUp);
-window.addEventListener("pointercancel", () => {
-modalSwipe = null;
-});
 el.dexNameDrawerBtn.addEventListener("click", () => {
 state.dexDrawer = state.dexDrawer === "name" ? "none" : "name";
 updateDexUI();
@@ -3463,26 +3261,44 @@ state.dexDrawer = state.dexDrawer === "tag" ? "none" : "tag";
 updateDexUI();
 });
 el.resetBtn.addEventListener("click", () => {
-if (window.confirm("解放済みとパズルの進行データをリセットしますか？")) {
+if (window.confirm("獲得済みの画像データをリセットしますか？")) {
 closeDexModal();
-state.progressMap.clear();
 state.unlockedSet.clear();
-saveProgress();
 saveUnlocked();
 state.dexTags = [];
 state.dexNames = [];
 state.dexPage = 1;
+updateGachaInfoUI();
 updateDexUI();
 alert("リセットしました。");
 }
 });
-el.retryBtn.addEventListener("click", loadAllData);
-el.dexModalScatter.addEventListener("click", scatterActivePuzzle);
-el.dexModalClose.addEventListener("click", closeDexModal);
-el.dexModal.addEventListener("click", (e) => {
-if (e.target === el.dexModal && !activePuzzle) closeDexModal();
+el.adminOpenBtn.addEventListener("click", openAdminPassModal);
+el.adminPassCancel.addEventListener("click", closeAdminPassModal);
+el.adminPassSubmit.addEventListener("click", submitAdminPass);
+el.adminPassInput.addEventListener("keydown", (e) => {
+if (e.key === "Enter") submitAdminPass();
 });
+el.adminPassModal.addEventListener("click", (e) => {
+if (e.target === el.adminPassModal) closeAdminPassModal();
+});
+el.adminDupOnBtn.addEventListener("click", () => {
+state.allowDuplicates = true;
+saveAdminSetting();
+updateGachaInfoUI();
+});
+el.adminDupOffBtn.addEventListener("click", () => {
+state.allowDuplicates = false;
+saveAdminSetting();
+updateGachaInfoUI();
+});
+el.adminPanelClose.addEventListener("click", closeAdminPanelModal);
+el.adminPanelModal.addEventListener("click", (e) => {
+if (e.target === el.adminPanelModal) closeAdminPanelModal();
+});
+el.retryBtn.addEventListener("click", loadAllData);
 loadSaveData();
+updateGachaInfoUI();
 updateDexUI();
 loadAllData();
 })();
