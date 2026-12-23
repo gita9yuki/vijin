@@ -1331,7 +1331,7 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 <button type="button" class="nav-tab active" id="tab-gacha">ガチャ</button>
 <button type="button" class="nav-tab" id="tab-dex">一覧</button>
 </div>
-<button type="button" class="admin-open-btn" id="admin-open-btn">管理人モード</button>
+<button type="button" class="admin-open-btn" id="admin-open-btn">シークレットモード</button>
 </nav>
 <div class="status-banner" id="status-banner">
 <div id="status-text"></div>
@@ -1453,8 +1453,8 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 </div>
 <div class="admin-modal" id="admin-pass-modal">
 <div class="admin-dialog">
-<div class="admin-title">管理人認証</div>
-<div class="admin-desc">パスコードを入力すると管理人モードが有効になります</div>
+<div class="admin-title">パスコード認証</div>
+<div class="admin-desc">6桁のパスコードを入力してください</div>
 <input type="password" inputmode="numeric" autocomplete="off" class="admin-input" id="admin-pass-input" placeholder="パスコード">
 <div class="admin-err" id="admin-pass-err"></div>
 <div class="admin-btn-row">
@@ -1465,11 +1465,11 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 </div>
 <div class="admin-modal" id="admin-panel-modal">
 <div class="admin-dialog">
-<div class="admin-title">管理人モード</div>
+<div class="admin-title">シークレットモード</div>
 <div class="admin-desc">有効中：ガチャは未入手を優先し、一覧の詳細画面から個別にリセットできます</div>
 <div class="admin-btn-col">
 <button type="button" class="admin-btn admin-btn-primary" id="admin-unlock-all">全ての画像を取得済みにする</button>
-<button type="button" class="admin-btn admin-btn-danger" id="admin-exit-mode">管理人モードを終了</button>
+<button type="button" class="admin-btn admin-btn-danger" id="admin-exit-mode">シークレットモードを終了</button>
 <button type="button" class="admin-btn" id="admin-panel-close">閉じる</button>
 </div>
 </div>
@@ -1614,7 +1614,7 @@ function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
 }
 function updateAdminBtnUI() {
-el.adminOpenBtn.textContent = state.adminMode ? "管理人中" : "管理人モード";
+el.adminOpenBtn.textContent = state.adminMode ? "シークレットモード" : "シークレットモード";
 el.adminOpenBtn.classList.toggle("is-on", state.adminMode);
 }
 function loadSaveData() {
