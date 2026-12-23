@@ -1331,7 +1331,7 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 <button type="button" class="nav-tab active" id="tab-gacha">ガチャ</button>
 <button type="button" class="nav-tab" id="tab-dex">一覧</button>
 </div>
-<button type="button" class="admin-open-btn" id="admin-open-btn">シークレットモード</button>
+<button type="button" class="admin-open-btn" id="admin-open-btn">シークレット</button>
 </nav>
 <div class="status-banner" id="status-banner">
 <div id="status-text"></div>
@@ -1465,7 +1465,7 @@ to { transform: scale(1.05); box-shadow: 0 0 18px rgba(254, 240, 138, 0.98), 0 3
 </div>
 <div class="admin-modal" id="admin-panel-modal">
 <div class="admin-dialog">
-<div class="admin-title">シークレットモード</div>
+<div class="admin-title">シークレット</div>
 <div class="admin-desc">有効中：ガチャは未入手を優先し、一覧の詳細画面から個別にリセットできます</div>
 <div class="admin-btn-col">
 <button type="button" class="admin-btn admin-btn-primary" id="admin-unlock-all">全ての画像を取得済みにする</button>
@@ -1614,7 +1614,7 @@ function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
 }
 function updateAdminBtnUI() {
-el.adminOpenBtn.textContent = state.adminMode ? "シークレットモード" : "シークレットモード";
+el.adminOpenBtn.textContent = state.adminMode ? "シークレット" : "シークレット";
 el.adminOpenBtn.classList.toggle("is-on", state.adminMode);
 }
 function loadSaveData() {
