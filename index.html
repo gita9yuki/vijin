@@ -1614,7 +1614,7 @@ function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
 }
 function updateAdminBtnUI() {
-el.adminOpenBtn.textContent = state.adminMode ? "ゲスト" : "管理人";
+el.adminOpenBtn.textContent = state.adminMode ? "管理人" : "ゲスト";
 el.adminOpenBtn.classList.toggle("is-on", state.adminMode);
 }
 function loadSaveData() {
