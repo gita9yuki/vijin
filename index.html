@@ -772,20 +772,20 @@ padding-bottom: 2px;
 width: var(--card-inner-w);
 display: grid;
 grid-template-columns: repeat(4, minmax(0, 1fr));
-background: #ffffff;
-border-top: 1px solid #64748b;
-border-left: 1px solid #64748b;
+background: transparent;
+border-top: 1px solid rgba(15, 23, 42, 0.35);
+border-left: 1px solid rgba(15, 23, 42, 0.35);
 margin: 1px 0 3px;
 }
 .card-sns-icon-cell {
 height: 44px;
 padding: 4px;
-border-right: 1px solid #64748b;
-border-bottom: 1px solid #64748b;
+border-right: 1px solid rgba(15, 23, 42, 0.35);
+border-bottom: 1px solid rgba(15, 23, 42, 0.35);
 display: flex;
 align-items: center;
 justify-content: center;
-background: #ffffff;
+background: transparent;
 text-decoration: none;
 -webkit-tap-highlight-color: transparent;
 }
@@ -794,7 +794,7 @@ cursor: pointer;
 transition: background 0.14s ease;
 }
 a.card-sns-icon-cell:hover {
-background: #f1f5f9;
+background: rgba(255, 255, 255, 0.28);
 }
 .card-sns-icon-cell.is-disabled {
 pointer-events: none;
@@ -805,16 +805,18 @@ display: block;
 width: 30px;
 height: 30px;
 object-fit: contain;
+background: transparent;
+mix-blend-mode: multiply;
 }
 .card-sns-count-cell {
 height: 21px;
 padding: 2px;
-border-right: 1px solid #64748b;
-border-bottom: 1px solid #64748b;
+border-right: 1px solid rgba(15, 23, 42, 0.35);
+border-bottom: 1px solid rgba(15, 23, 42, 0.35);
 display: flex;
 align-items: center;
 justify-content: center;
-background: #ffffff;
+background: transparent;
 color: #0f172a;
 font-size: 10px;
 font-weight: 800;
@@ -1560,6 +1562,7 @@ const DEX_PER_PAGE = 12;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
 const RAW_GITHUB_BASE = "https:" + SLASH_CH + SLASH_CH + "raw.githubusercontent.com" + SLASH_CH + "gita9yuki" + SLASH_CH + "vijin" + SLASH_CH + "main" + SLASH_CH;
+const FXTWITTER_API_BASE = "https:" + SLASH_CH + SLASH_CH + "api.fxtwitter.com" + SLASH_CH + "2" + SLASH_CH + "profile" + SLASH_CH;
 const SNS_ICON_BASE = "https:" + SLASH_CH + SLASH_CH + "livedoor.blogimg.jp" + SLASH_CH + "goigoisuu-flfhmc2p" + SLASH_CH + "imgs" + SLASH_CH;
 const SNS_CONFIG = [
 { key: "instagram", label: "Instagram", trigger: "instagram:", iconUrl: SNS_ICON_BASE + "c/0/c011f4a8.png", urlPrefix: "https:" + SLASH_CH + SLASH_CH + "www.instagram.com" + SLASH_CH },
@@ -1689,6 +1692,8 @@ let modalFromGacha = false;
 let isAwakening = false;
 let fxTimers = [];
 let snsCountsPromise = null;
+const snsFallbackCache = new Map();
+const snsFallbackInflight = new Map();
 function clearFxTimers() {
 while (fxTimers.length > 0) clearTimeout(fxTimers.pop());
 }
@@ -1780,33 +1785,126 @@ return String(text || "").split(String.fromCharCode(13)).join(LF).split(LF).map(
 function createEmptySns() {
 return { instagram: "", x: "", tiktok: "", youtube: "" };
 }
+function normalizeSnsHandle(raw) {
+let s = String(raw || "").trim();
+if (!s || s === "-") return "";
+if (s.startsWith("http:" + SLASH_CH + SLASH_CH) || s.startsWith("https:" + SLASH_CH + SLASH_CH)) {
+try {
+const u = new URL(s);
+const segs = u.pathname.split(SLASH_CH).filter((p) => p.length > 0);
+s = segs.length > 0 ? segs[segs.length - 1] : "";
+} catch (e) {}
+}
+s = s.split("?")[0].split("#")[0].split(SLASH_CH)[0].trim();
+while (s.startsWith("@")) s = s.slice(1).trim();
+return s;
+}
 function formatSnsCount(val) {
 if (val === null || val === undefined || val === "" || val === "-") return "-";
-const n = Number(val);
+let n = NaN;
+if (typeof val === "number") {
+n = val;
+} else {
+const s = String(val).split(",").join("").split(" ").join("").trim();
+if (!s || s === "-") return "-";
+const upper = s.toUpperCase();
+if (upper.endsWith("K")) {
+const base = Number(upper.slice(0, upper.length - 1));
+if (Number.isFinite(base)) n = base * 1000;
+} else if (upper.endsWith("M")) {
+const base = Number(upper.slice(0, upper.length - 1));
+if (Number.isFinite(base)) n = base * 1000000;
+} else if (s.endsWith("万")) {
+const base = Number(s.slice(0, s.length - 1));
+if (Number.isFinite(base)) n = base * 10000;
+} else {
+n = Number(s);
+}
+}
 if (!Number.isFinite(n) || n < 0) return "-";
+if (n >= 1000000) return (n * inv(1000000)).toFixed(1) + "M";
 return (n * inv(1000)).toFixed(1) + "K";
 }
 function getSnsCountValue(personName, platformKey, handle) {
 const root = state.snsCounts;
-if (!root || typeof root !== "object") return "-";
+const clean = normalizeSnsHandle(handle);
+const cleanLow = clean.toLowerCase();
+if (root && typeof root === "object") {
 if (personName && root[personName] && typeof root[personName] === "object") {
 const vByName = root[personName][platformKey];
 if (vByName !== undefined && vByName !== null && vByName !== "") {
 return formatSnsCount(vByName);
 }
 }
-if (handle && root[platformKey] && typeof root[platformKey] === "object") {
-const vExact = root[platformKey][handle];
-if (vExact !== undefined && vExact !== null && vExact !== "") {
-return formatSnsCount(vExact);
+if (cleanLow) {
+const flatKey = platformKey + ":" + cleanLow;
+if (root[flatKey] !== undefined && root[flatKey] !== null && root[flatKey] !== "") {
+return formatSnsCount(root[flatKey]);
 }
-const stripped = handle.startsWith("@") ? handle.slice(1) : handle;
-const vStrip = root[platformKey][stripped];
-if (vStrip !== undefined && vStrip !== null && vStrip !== "") {
-return formatSnsCount(vStrip);
+}
+if (handle && root[platformKey] && typeof root[platformKey] === "object") {
+const bucket = root[platformKey];
+const candidates = [handle, clean, "@" + clean, cleanLow, "@" + cleanLow];
+for (let i = 0; i < candidates.length; i += 1) {
+const k = candidates[i];
+if (k && bucket[k] !== undefined && bucket[k] !== null && bucket[k] !== "") {
+return formatSnsCount(bucket[k]);
+}
+}
+}
+}
+if (cleanLow) {
+const cacheKey = platformKey + ":" + cleanLow;
+if (snsFallbackCache.has(cacheKey)) {
+return formatSnsCount(snsFallbackCache.get(cacheKey));
 }
 }
 return "-";
+}
+function fetchXFollowerFallback(handle, cellEl) {
+const clean = normalizeSnsHandle(handle);
+if (!clean) return;
+const cacheKey = "x:" + clean.toLowerCase();
+if (snsFallbackCache.has(cacheKey)) {
+if (cellEl && cellEl.isConnected) cellEl.textContent = formatSnsCount(snsFallbackCache.get(cacheKey));
+return;
+}
+if (snsFallbackInflight.has(cacheKey)) {
+snsFallbackInflight.get(cacheKey).then((val) => {
+if (val !== null && cellEl && cellEl.isConnected) cellEl.textContent = formatSnsCount(val);
+});
+return;
+}
+const p = fetch(FXTWITTER_API_BASE + encodeURIComponent(clean), { cache: "no-store" })
+.then((res) => (res.ok ? res.json() : null))
+.then((data) => {
+const u = data && data.user ? data.user : null;
+if (!u) return null;
+const raw = u.followers !== undefined ? u.followers : u.followers_count;
+const n = Number(raw);
+if (!Number.isFinite(n) || n < 0) return null;
+snsFallbackCache.set(cacheKey, n);
+if (cellEl && cellEl.isConnected) cellEl.textContent = formatSnsCount(n);
+return n;
+})
+.catch(() => null)
+.finally(() => {
+snsFallbackInflight.delete(cacheKey);
+});
+snsFallbackInflight.set(cacheKey, p);
+}
+function refreshOpenModalSnsCounts() {
+if (!el.dexModal.classList.contains("open")) return;
+const cells = el.modalTagsViewport.querySelectorAll(".card-sns-count-cell");
+cells.forEach((cell) => {
+const personName = cell.dataset.snsPerson || "";
+const platformKey = cell.dataset.snsPlatform || "";
+const handle = cell.dataset.snsHandle || "";
+if (!platformKey || !handle) return;
+const val = getSnsCountValue(personName, platformKey, handle);
+cell.textContent = val;
+if (val === "-" && platformKey === "x") fetchXFollowerFallback(handle, cell);
+});
 }
 function buildSnsProfileUrl(cfg, rawHandle) {
 const handle = String(rawHandle || "").trim();
@@ -1814,7 +1912,10 @@ if (!handle || handle === "-") return "";
 if (handle.startsWith("http:" + SLASH_CH + SLASH_CH) || handle.startsWith("https:" + SLASH_CH + SLASH_CH)) {
 return safeUrl(handle, location.href);
 }
-return safeUrl(cfg.urlPrefix + handle, location.href);
+const clean = normalizeSnsHandle(handle);
+if (!clean) return "";
+if (cfg.key === "tiktok") return safeUrl(cfg.urlPrefix + "@" + clean, location.href);
+return safeUrl(cfg.urlPrefix + clean, location.href);
 }
 function parseSnsTriggerLine(line) {
 const normalized = String(line || "").split("：").join(":").trim();
@@ -2228,7 +2329,10 @@ res = await fetch(rawUrl, { cache: "no-store" });
 }
 if (res && res.ok) {
 const json = await res.json();
-if (json && typeof json === "object") state.snsCounts = json;
+if (json && typeof json === "object") {
+state.snsCounts = json;
+refreshOpenModalSnsCounts();
+}
 }
 } catch (e) {}
 }
@@ -2749,7 +2853,14 @@ const cfg = SNS_CONFIG[i];
 const handle = snsMap[cfg.key] || "";
 const countCell = document.createElement("div");
 countCell.className = "card-sns-count-cell";
-countCell.textContent = handle ? getSnsCountValue(personName, cfg.key, handle) : "-";
+countCell.dataset.snsPerson = personName || "";
+countCell.dataset.snsPlatform = cfg.key;
+countCell.dataset.snsHandle = handle;
+const val = handle ? getSnsCountValue(personName, cfg.key, handle) : "-";
+countCell.textContent = val;
+if (handle && val === "-" && cfg.key === "x") {
+fetchXFollowerFallback(handle, countCell);
+}
 grid.appendChild(countCell);
 }
 return grid;
