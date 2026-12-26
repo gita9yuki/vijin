@@ -1786,6 +1786,17 @@ return safeUrl(handle, location.href);
 const clean = normalizeSnsHandle(handle);
 if (!clean) return "";
 if (cfg.key === "tiktok") return safeUrl(cfg.urlPrefix + "@" + clean, location.href);
+if (cfg.key === "youtube") {
+if (clean.startsWith("UC") && clean.length >= 20) {
+return safeUrl(cfg.urlPrefix + "channel" + SLASH_CH + clean, location.href);
+}
+return safeUrl(cfg.urlPrefix + "@" + clean, location.href);
+}
+return safeUrl(cfg.urlPrefix + clean, location.href);
+}
+const clean = normalizeSnsHandle(handle);
+if (!clean) return "";
+if (cfg.key === "tiktok") return safeUrl(cfg.urlPrefix + "@" + clean, location.href);
 return safeUrl(cfg.urlPrefix + clean, location.href);
 }
 function parseSnsTriggerLine(line) {
