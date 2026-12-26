@@ -770,18 +770,18 @@ padding-bottom: 2px;
 }
 .card-sns-grid {
 width: var(--card-inner-w);
-display: grid;
-grid-template-columns: repeat(4, minmax(0, 1fr));
-background: transparent;
-border-top: 1px solid rgba(15, 23, 42, 0.35);
-border-left: 1px solid rgba(15, 23, 42, 0.35);
+display: flex;
+flex-wrap: wrap;
+justify-content: flex-start;
+align-items: center;
+gap: 6px;
 margin: 1px 0 3px;
 }
 .card-sns-icon-cell {
-height: 44px;
-padding: 4px;
-border-right: 1px solid rgba(15, 23, 42, 0.35);
-border-bottom: 1px solid rgba(15, 23, 42, 0.35);
+width: 32px;
+height: 32px;
+padding: 2px;
+border-radius: 8px;
 display: flex;
 align-items: center;
 justify-content: center;
@@ -802,27 +802,11 @@ cursor: default;
 }
 .card-sns-icon {
 display: block;
-width: 30px;
-height: 30px;
+width: 28px;
+height: 28px;
 object-fit: contain;
 background: transparent;
 mix-blend-mode: multiply;
-}
-.card-sns-count-cell {
-height: 21px;
-padding: 2px;
-border-right: 1px solid rgba(15, 23, 42, 0.35);
-border-bottom: 1px solid rgba(15, 23, 42, 0.35);
-display: flex;
-align-items: center;
-justify-content: center;
-background: transparent;
-color: #0f172a;
-font-size: 10px;
-font-weight: 800;
-line-height: 1;
-letter-spacing: 0.02em;
-white-space: nowrap;
 }
 .card-tags {
 display: flex;
@@ -1553,7 +1537,6 @@ to { opacity: 1; }
 (() => {
 const DATA_URL = "data.html";
 const NAME_URL = "name.html";
-const SNS_COUNTS_URL = "sns_counts.json";
 const UNLOCKED_KEY = "gacha_dex_unlocked_v1";
 const ADMIN_KEY = "gacha_admin_mode_v1";
 const ADMIN_PASSCODE = "5284";
@@ -1562,7 +1545,6 @@ const DEX_PER_PAGE = 12;
 const SLASH_CH = String.fromCharCode(47);
 const HTML_MIME = "text" + SLASH_CH + "html";
 const RAW_GITHUB_BASE = "https:" + SLASH_CH + SLASH_CH + "raw.githubusercontent.com" + SLASH_CH + "gita9yuki" + SLASH_CH + "vijin" + SLASH_CH + "main" + SLASH_CH;
-const FXTWITTER_API_BASE = "https:" + SLASH_CH + SLASH_CH + "api.fxtwitter.com" + SLASH_CH + "2" + SLASH_CH + "profile" + SLASH_CH;
 const SNS_ICON_BASE = "https:" + SLASH_CH + SLASH_CH + "livedoor.blogimg.jp" + SLASH_CH + "goigoisuu-flfhmc2p" + SLASH_CH + "imgs" + SLASH_CH;
 const SNS_CONFIG = [
 { key: "instagram", label: "Instagram", trigger: "instagram:", iconUrl: SNS_ICON_BASE + "c/0/c011f4a8.png", urlPrefix: "https:" + SLASH_CH + SLASH_CH + "www.instagram.com" + SLASH_CH },
@@ -1579,7 +1561,6 @@ tagMap: {},
 tagOrder: [],
 nameMap: {},
 nameOrder: [],
-snsCounts: {},
 cards: [],
 uniqueCards: [],
 dexGroups: [],
@@ -1691,9 +1672,6 @@ let pendingAwakenCard = null;
 let modalFromGacha = false;
 let isAwakening = false;
 let fxTimers = [];
-let snsCountsPromise = null;
-const snsFallbackCache = new Map();
-const snsFallbackInflight = new Map();
 function clearFxTimers() {
 while (fxTimers.length > 0) clearTimeout(fxTimers.pop());
 }
@@ -1798,113 +1776,6 @@ s = segs.length > 0 ? segs[segs.length - 1] : "";
 s = s.split("?")[0].split("#")[0].split(SLASH_CH)[0].trim();
 while (s.startsWith("@")) s = s.slice(1).trim();
 return s;
-}
-function formatSnsCount(val) {
-if (val === null || val === undefined || val === "" || val === "-") return "-";
-let n = NaN;
-if (typeof val === "number") {
-n = val;
-} else {
-const s = String(val).split(",").join("").split(" ").join("").trim();
-if (!s || s === "-") return "-";
-const upper = s.toUpperCase();
-if (upper.endsWith("K")) {
-const base = Number(upper.slice(0, upper.length - 1));
-if (Number.isFinite(base)) n = base * 1000;
-} else if (upper.endsWith("M")) {
-const base = Number(upper.slice(0, upper.length - 1));
-if (Number.isFinite(base)) n = base * 1000000;
-} else if (s.endsWith("万")) {
-const base = Number(s.slice(0, s.length - 1));
-if (Number.isFinite(base)) n = base * 10000;
-} else {
-n = Number(s);
-}
-}
-if (!Number.isFinite(n) || n < 0) return "-";
-if (n >= 1000000) return (n * inv(1000000)).toFixed(1) + "M";
-return (n * inv(1000)).toFixed(1) + "K";
-}
-function getSnsCountValue(personName, platformKey, handle) {
-const root = state.snsCounts;
-const clean = normalizeSnsHandle(handle);
-const cleanLow = clean.toLowerCase();
-if (root && typeof root === "object") {
-if (personName && root[personName] && typeof root[personName] === "object") {
-const vByName = root[personName][platformKey];
-if (vByName !== undefined && vByName !== null && vByName !== "") {
-return formatSnsCount(vByName);
-}
-}
-if (cleanLow) {
-const flatKey = platformKey + ":" + cleanLow;
-if (root[flatKey] !== undefined && root[flatKey] !== null && root[flatKey] !== "") {
-return formatSnsCount(root[flatKey]);
-}
-}
-if (handle && root[platformKey] && typeof root[platformKey] === "object") {
-const bucket = root[platformKey];
-const candidates = [handle, clean, "@" + clean, cleanLow, "@" + cleanLow];
-for (let i = 0; i < candidates.length; i += 1) {
-const k = candidates[i];
-if (k && bucket[k] !== undefined && bucket[k] !== null && bucket[k] !== "") {
-return formatSnsCount(bucket[k]);
-}
-}
-}
-}
-if (cleanLow) {
-const cacheKey = platformKey + ":" + cleanLow;
-if (snsFallbackCache.has(cacheKey)) {
-return formatSnsCount(snsFallbackCache.get(cacheKey));
-}
-}
-return "-";
-}
-function fetchXFollowerFallback(handle, cellEl) {
-const clean = normalizeSnsHandle(handle);
-if (!clean) return;
-const cacheKey = "x:" + clean.toLowerCase();
-if (snsFallbackCache.has(cacheKey)) {
-if (cellEl && cellEl.isConnected) cellEl.textContent = formatSnsCount(snsFallbackCache.get(cacheKey));
-return;
-}
-if (snsFallbackInflight.has(cacheKey)) {
-snsFallbackInflight.get(cacheKey).then((val) => {
-if (val !== null && cellEl && cellEl.isConnected) cellEl.textContent = formatSnsCount(val);
-});
-return;
-}
-const p = fetch(FXTWITTER_API_BASE + encodeURIComponent(clean), { cache: "no-store" })
-.then((res) => (res.ok ? res.json() : null))
-.then((data) => {
-const u = data && data.user ? data.user : null;
-if (!u) return null;
-const raw = u.followers !== undefined ? u.followers : u.followers_count;
-const n = Number(raw);
-if (!Number.isFinite(n) || n < 0) return null;
-snsFallbackCache.set(cacheKey, n);
-if (cellEl && cellEl.isConnected) cellEl.textContent = formatSnsCount(n);
-return n;
-})
-.catch(() => null)
-.finally(() => {
-snsFallbackInflight.delete(cacheKey);
-});
-snsFallbackInflight.set(cacheKey, p);
-}
-function refreshOpenModalSnsCounts() {
-if (!el.dexModal.classList.contains("open")) return;
-const cells = el.modalTagsViewport.querySelectorAll(".card-sns-count-cell");
-cells.forEach((cell) => {
-const personName = cell.dataset.snsPerson || "";
-const platformKey = cell.dataset.snsPlatform || "";
-const handle = cell.dataset.snsHandle || "";
-if (!platformKey || !handle) return;
-const val = getSnsCountValue(personName, platformKey, handle);
-cell.textContent = val;
-if (val === "-" && platformKey === "x") fetchXFollowerFallback(handle, cell);
-});
 }
 function buildSnsProfileUrl(cfg, rawHandle) {
 const handle = String(rawHandle || "").trim();
@@ -2316,32 +2187,11 @@ const fallbackRes = await fetch(rawUrl, { cache: "no-store" });
 if (!fallbackRes.ok) throw new Error(relName + " の取得に失敗しました (HTTP " + fallbackRes.status + ")");
 return { text: await fallbackRes.text(), url: rawUrl };
 }
-async function loadSnsCounts() {
-try {
-const primaryUrl = new URL(SNS_COUNTS_URL, location.href).href;
-let res = null;
-try {
-res = await fetch(primaryUrl, { cache: "no-store" });
-} catch (e) {}
-if (!res || !res.ok) {
-const rawUrl = RAW_GITHUB_BASE + SNS_COUNTS_URL;
-res = await fetch(rawUrl, { cache: "no-store" });
-}
-if (res && res.ok) {
-const json = await res.json();
-if (json && typeof json === "object") {
-state.snsCounts = json;
-refreshOpenModalSnsCounts();
-}
-}
-} catch (e) {}
-}
 async function loadAllData() {
 clearError();
 el.gachaHint.hidden = false;
 el.gachaHint.textContent = "データ読込中...";
 try {
-snsCountsPromise = loadSnsCounts();
 const [dataFetched, nameFetched] = await Promise.all([
 fetchTextWithFallback(DATA_URL),
 fetchTextWithFallback(NAME_URL)
@@ -2813,14 +2663,17 @@ const w = viewport.clientWidth;
 if (w > 0) viewport.scrollTo({ left: Math.round(viewport.scrollLeft * inv(w)) * w, behavior: "smooth" });
 }, { passive: true });
 }
-function buildSnsGridElement(personName, info, unlocked) {
+function buildSnsGridElement(info, unlocked) {
+const snsMap = info && info.sns ? info.sns : null;
+if (!snsMap) return null;
 const grid = document.createElement("div");
 grid.className = "card-sns-grid";
-const snsMap = info && info.sns ? info.sns : createEmptySns();
+let count = 0;
 for (let i = 0; i < SNS_CONFIG.length; i += 1) {
 const cfg = SNS_CONFIG[i];
 const handle = snsMap[cfg.key] || "";
-const profileUrl = unlocked && handle ? buildSnsProfileUrl(cfg, handle) : "";
+if (!handle) continue;
+const profileUrl = unlocked ? buildSnsProfileUrl(cfg, handle) : "";
 let cell;
 if (unlocked && profileUrl && profileUrl !== "#") {
 cell = document.createElement("a");
@@ -2847,23 +2700,9 @@ icon.decoding = "async";
 icon.referrerPolicy = "no-referrer";
 cell.appendChild(icon);
 grid.appendChild(cell);
+count += 1;
 }
-for (let i = 0; i < SNS_CONFIG.length; i += 1) {
-const cfg = SNS_CONFIG[i];
-const handle = snsMap[cfg.key] || "";
-const countCell = document.createElement("div");
-countCell.className = "card-sns-count-cell";
-countCell.dataset.snsPerson = personName || "";
-countCell.dataset.snsPlatform = cfg.key;
-countCell.dataset.snsHandle = handle;
-const val = handle ? getSnsCountValue(personName, cfg.key, handle) : "-";
-countCell.textContent = val;
-if (handle && val === "-" && cfg.key === "x") {
-fetchXFollowerFallback(handle, countCell);
-}
-grid.appendChild(countCell);
-}
-return grid;
+return count > 0 ? grid : null;
 }
 function buildTagSlides(card, viewport, unlocked) {
 const slideFrag = document.createDocumentFragment();
@@ -2906,7 +2745,8 @@ sizeBox.className = "card-tags-sizes " + (isMulti ? "is-multi" : "is-single");
 sizeBox.textContent = info.sizes;
 slide.appendChild(sizeBox);
 }
-slide.appendChild(buildSnsGridElement(personName, info, unlocked));
+const snsGrid = buildSnsGridElement(info, unlocked);
+if (snsGrid) slide.appendChild(snsGrid);
 const tagBox = document.createElement("div");
 tagBox.className = "card-tags";
 const tagsToShow = card.personEffective[idx] || [];
@@ -3171,9 +3011,7 @@ cancelAnims(el.gachaMachine);
 cancelAnims(el.gmCapsulePile);
 cancelAnims(el.gmDropCapsule);
 let preloadDone = false;
-const waitTasks = [preloadCardImage(result.displayCard.imgSrc, 8000)];
-if (snsCountsPromise) waitTasks.push(Promise.race([snsCountsPromise, new Promise((r) => setTimeout(r, 2500))]));
-const preloadPromise = Promise.allSettled(waitTasks).then(() => {
+const preloadPromise = preloadCardImage(result.displayCard.imgSrc, 8000).then(() => {
 preloadDone = true;
 });
 el.gmDial.animate([
