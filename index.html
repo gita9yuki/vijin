@@ -112,9 +112,9 @@ transition: background 0.16s ease, color 0.16s ease;
 background: #38bdf8;
 color: #090d16;
 }
-.admin-open-btn {
+.nav-left-btn {
 position: absolute;
-right: 0;
+left: 0;
 top: 0;
 bottom: 0;
 margin: auto 0;
@@ -131,14 +131,34 @@ cursor: pointer;
 white-space: nowrap;
 transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
-.admin-open-btn:hover {
+.nav-left-btn:hover {
 background: rgba(30, 41, 59, 0.96);
 border-color: #38bdf8;
 }
-.admin-open-btn.is-on {
-background: rgba(14, 116, 144, 0.92);
-border-color: #38bdf8;
-color: #f0f9ff;
+.nav-left-btn.is-active {
+background: #38bdf8;
+border-color: #e0f2fe;
+color: #090d16;
+}
+.pt-display {
+position: absolute;
+right: 0;
+top: 0;
+bottom: 0;
+margin: auto 0;
+height: 30px;
+display: flex;
+align-items: center;
+justify-content: center;
+border: 1px solid rgba(250, 204, 21, 0.55);
+background: rgba(15, 23, 42, 0.92);
+color: #fde047;
+font-size: 11px;
+font-weight: 900;
+padding: 0 12px;
+border-radius: 9999px;
+white-space: nowrap;
+letter-spacing: 0.03em;
 }
 .status-banner {
 display: none;
@@ -187,7 +207,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-gap: 12px;
+gap: 10px;
 }
 .gacha-machine-btn {
 position: relative;
@@ -333,12 +353,20 @@ display: flex;
 align-items: center;
 justify-content: center;
 box-shadow: 0 3px 6px rgba(0, 0, 0, 0.24);
+cursor: pointer;
+z-index: 8;
+transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.gm-coin:hover {
+transform: scale(1.06);
+border-color: #fde047;
 }
 .gm-coin-bar {
 width: 7px;
 height: 22px;
 background: #0f172a;
 border-radius: 3px;
+pointer-events: none;
 }
 .gm-chute {
 position: absolute;
@@ -398,10 +426,36 @@ font-weight: 800;
 letter-spacing: 0.04em;
 color: #e2e8f0;
 text-align: center;
-padding: 6px 16px;
+padding: 7px 18px;
 border-radius: 9999px;
-background: rgba(15, 23, 42, 0.78);
-border: 1px solid rgba(148, 163, 184, 0.28);
+background: rgba(15, 23, 42, 0.82);
+border: 1px solid rgba(148, 163, 184, 0.34);
+cursor: pointer;
+}
+.gacha-setting-btn {
+appearance: none;
+border: 1px solid rgba(148, 163, 184, 0.4);
+background: rgba(15, 23, 42, 0.88);
+color: #cbd5e1;
+font-size: 12px;
+font-weight: 800;
+padding: 6px 20px;
+border-radius: 9999px;
+cursor: pointer;
+max-width: 280px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.gacha-setting-btn:hover {
+border-color: #38bdf8;
+color: #f8fafc;
+}
+.gacha-setting-btn.is-on {
+background: rgba(14, 116, 144, 0.92);
+border-color: #38bdf8;
+color: #f0f9ff;
 }
 .capsule-overlay {
 position: fixed;
@@ -615,10 +669,36 @@ border: 1.5px solid #fef08a;
 color: #ffffff;
 font-size: 11px;
 font-weight: 900;
-letter-spacing: 0.08em;
-line-height: 1.1;
+letter-spacing: 0.06em;
+line-height: 1.15;
 box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 pointer-events: none;
+}
+.card-new-badge.badge-pt-N {
+background: whitesmoke;
+border-color: #d4d4d8;
+color: #0f172a;
+}
+.card-new-badge.badge-pt-R {
+background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6);
+border-color: #60a5fa;
+color: #0f172a;
+}
+.card-new-badge.badge-pt-SR {
+background: linear-gradient(145deg, #dcfff4, aquamarine, #34d399);
+border-color: #10b981;
+color: #0f172a;
+}
+.card-new-badge.badge-pt-SSR {
+background: linear-gradient(135deg, #fff6b7 0px, gold 55px, #eab308 110px);
+border-color: #fef08a;
+color: #0f172a;
+}
+.card-new-badge.badge-pt-UR,
+.card-new-badge.badge-awaken {
+background: linear-gradient(125deg, #ff9aa2, #ffdac1, #b5ead7, #c7ceea, #f7b2ff, #ff9aa2);
+border-color: #ffffff;
+color: #090d16;
 }
 .card-media img,
 .dex-thumb,
@@ -651,6 +731,7 @@ border: none !important;
 outline: none !important;
 vertical-align: top !important;
 box-shadow: none !important;
+cursor: zoom-in;
 }
 #dex-modal .card-media .card-locked-box:not([hidden]) {
 display: flex !important;
@@ -1029,13 +1110,21 @@ background: #f59e0b;
 border-color: #fef08a;
 color: #090d16;
 }
+.dex-tag-opt.is-disabled,
+.dex-tag-opt:disabled {
+background: rgba(15, 23, 42, 0.45);
+border-color: rgba(100, 116, 139, 0.25);
+color: #475569;
+cursor: not-allowed;
+opacity: 0.6;
+}
 .dex-gallery {
 width: var(--dex-view-w);
 display: grid;
 grid-template-columns: repeat(4, var(--dex-w));
 justify-content: center;
 gap: var(--dex-gap);
-touch-action: pan-y;
+touch-action: pan-y pinch-zoom;
 user-select: none;
 -webkit-user-select: none;
 }
@@ -1064,6 +1153,34 @@ transform: translateY(-3px);
 box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
 }
 .dex-card.in-progress { opacity: 0.94; }
+.dex-card.bulk-locked { opacity: 0.45; cursor: default; }
+.dex-card.bulk-selected {
+outline: 3px solid #38bdf8;
+outline-offset: -1px;
+box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+}
+.dex-bulk-check {
+position: absolute;
+top: 5px;
+right: 5px;
+width: 22px;
+height: 22px;
+border-radius: 9999px;
+background: rgba(15, 23, 42, 0.82);
+border: 2px solid #cbd5e1;
+color: #090d16;
+font-size: 12px;
+font-weight: 900;
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 6;
+pointer-events: none;
+}
+.dex-card.bulk-selected .dex-bulk-check {
+background: #38bdf8;
+border-color: #ffffff;
+}
 .dex-thumb-wrap {
 position: relative;
 width: calc(var(--dex-w) - 6px);
@@ -1195,7 +1312,7 @@ gap: 10px;
 padding: 8px;
 z-index: 70;
 overflow-y: auto;
-touch-action: pan-y;
+touch-action: pan-y pinch-zoom;
 }
 .dex-modal.open { display: flex; }
 .modal-card-scaler {
@@ -1234,9 +1351,9 @@ cursor: pointer;
 }
 .dex-modal-reset {
 appearance: none;
-border: 1px solid rgba(248, 113, 113, 0.58);
-background: rgba(127, 29, 29, 0.88);
-color: #fee2e2;
+border: 1px solid rgba(250, 204, 21, 0.65);
+background: rgba(146, 64, 14, 0.9);
+color: #fef3c7;
 font-size: 12px;
 font-weight: 800;
 padding: 8px 20px;
@@ -1267,6 +1384,64 @@ padding: 8px 20px;
 border-radius: 9999px;
 cursor: pointer;
 }
+.img-zoom-overlay {
+position: fixed;
+inset: 0;
+background: rgba(2, 6, 23, 0.96);
+display: none;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+z-index: 160;
+overflow: hidden;
+touch-action: none;
+user-select: none;
+-webkit-user-select: none;
+}
+.img-zoom-overlay.open { display: flex; }
+.img-zoom-stage {
+position: relative;
+width: 100vw;
+height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+}
+.img-zoom-target {
+max-width: 96vw;
+max-height: 86vh;
+object-fit: contain;
+transform-origin: center center;
+will-change: transform;
+-webkit-user-drag: none;
+user-select: none;
+touch-action: none;
+}
+.img-zoom-bar {
+position: fixed;
+bottom: 18px;
+left: 0;
+right: 0;
+margin: 0 auto;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+z-index: 165;
+pointer-events: auto;
+}
+.img-zoom-btn {
+appearance: none;
+border: 1px solid rgba(148, 163, 184, 0.45);
+background: rgba(15, 23, 42, 0.92);
+color: #f8fafc;
+font-size: 12px;
+font-weight: 800;
+padding: 7px 14px;
+border-radius: 9999px;
+cursor: pointer;
+}
 .admin-modal {
 position: fixed;
 inset: 0;
@@ -1279,7 +1454,9 @@ z-index: 140;
 }
 .admin-modal.open { display: flex; }
 .admin-dialog {
-width: min(340px, 90vw);
+width: min(360px, 92vw);
+max-height: 82vh;
+overflow-y: auto;
 padding: 18px 16px;
 border-radius: 18px;
 background: #0f172a;
@@ -1332,12 +1509,6 @@ gap: 8px;
 padding-top: 4px;
 flex-wrap: wrap;
 }
-.admin-btn-col {
-display: flex;
-flex-direction: column;
-gap: 8px;
-padding-top: 4px;
-}
 .admin-btn {
 appearance: none;
 border: 1px solid rgba(148, 163, 184, 0.4);
@@ -1354,10 +1525,98 @@ border-color: #38bdf8;
 background: #38bdf8;
 color: #090d16;
 }
-.admin-btn-danger {
-border-color: rgba(248, 113, 113, 0.58);
-background: rgba(127, 29, 29, 0.72);
-color: #fee2e2;
+.rates-list {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.rates-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 14px;
+border-radius: 10px;
+border: 1.5px solid #cbd5e1;
+color: #0f172a;
+font-size: 13px;
+font-weight: 900;
+}
+.rates-row.theme-N { background: whitesmoke; border-color: #d4d4d8; }
+.rates-row.theme-R { background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6); border-color: #60a5fa; }
+.rates-row.theme-SR { background: linear-gradient(145deg, #dcfff4, aquamarine, #34d399); border-color: #10b981; }
+.rates-row.theme-SSR { background: linear-gradient(135deg, #fff6b7 0px, gold 110px, #eab308 210px, #fff2a6 290px, #ca8a04 380px); border-color: #fef08a; }
+.rates-row.theme-UR { background: linear-gradient(125deg, #ff9aa2, #ffdac1, #b5ead7, #c7ceea, #f7b2ff, #ff9aa2); border-color: #ffffff; }
+.setting-tabs {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+}
+.setting-tab {
+appearance: none;
+border: 1px solid rgba(148, 163, 184, 0.35);
+background: #1e293b;
+color: #cbd5e1;
+font-size: 12px;
+font-weight: 800;
+padding: 6px 14px;
+border-radius: 9999px;
+cursor: pointer;
+}
+.setting-tab.active {
+background: #38bdf8;
+border-color: #38bdf8;
+color: #090d16;
+}
+.setting-panel {
+display: flex;
+flex-direction: column;
+gap: 8px;
+min-height: 70px;
+}
+.setting-chip-list {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 6px;
+max-height: 220px;
+overflow-y: auto;
+padding: 2px 0;
+}
+.setting-chip {
+appearance: none;
+font-size: 11px;
+font-weight: 800;
+padding: 5px 12px;
+border-radius: 9999px;
+border: 2px solid #cbd5e1;
+color: #0f172a;
+cursor: pointer;
+}
+.setting-chip.theme-N { background: whitesmoke; border-color: #d4d4d8; }
+.setting-chip.theme-R { background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6); border-color: #60a5fa; }
+.setting-chip.theme-SR { background: linear-gradient(145deg, #dcfff4, aquamarine, #34d399); border-color: #10b981; }
+.setting-chip.theme-SSR { background: linear-gradient(135deg, #fff6b7 0px, gold 80px, #eab308 160px); border-color: #fef08a; }
+.setting-chip.theme-UR { background: linear-gradient(125deg, #ff9aa2, #ffdac1, #b5ead7, #c7ceea, #f7b2ff, #ff9aa2); border-color: #ffffff; }
+.setting-chip.is-selected {
+outline: 3px solid #38bdf8;
+outline-offset: 1px;
+}
+.setting-unowned-btn {
+appearance: none;
+align-self: center;
+border: 2px solid #60a5fa;
+background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6);
+color: #0f172a;
+font-size: 12px;
+font-weight: 900;
+padding: 9px 24px;
+border-radius: 9999px;
+cursor: pointer;
+}
+.setting-unowned-btn.is-selected {
+outline: 3px solid #fde047;
+outline-offset: 2px;
 }
 @keyframes sheenSweep {
 from { transform: translateX(0px) rotate(24deg); opacity: 0.2; }
@@ -1385,11 +1644,13 @@ to { opacity: 1; }
 <div class="aura-ring" id="aura-ring-3"></div>
 <div class="aura-ring" id="aura-ring-4"></div>
 <nav class="app-nav">
+<button type="button" class="nav-left-btn" id="rates-open-btn">提供割合</button>
+<button type="button" class="nav-left-btn" id="bulk-toggle-btn" hidden="">一括選択</button>
 <div class="nav-tabs">
 <button type="button" class="nav-tab active" id="tab-gacha">ガチャ</button>
 <button type="button" class="nav-tab" id="tab-dex">一覧</button>
 </div>
-<button type="button" class="admin-open-btn" id="admin-open-btn">管理人</button>
+<div class="pt-display" id="pt-display">0pt</div>
 </nav>
 <div class="status-banner" id="status-banner">
 <div id="status-text"></div>
@@ -1424,7 +1685,7 @@ to { opacity: 1; }
 <div class="gm-dial-slot gm-dial-slot-b"></div>
 </div>
 </div>
-<div class="gm-coin">
+<div class="gm-coin" id="gm-coin" role="button" tabindex="0" aria-label="パスコード入力">
 <div class="gm-coin-bar"></div>
 </div>
 <div class="gm-chute">
@@ -1437,6 +1698,7 @@ to { opacity: 1; }
 </div>
 </button>
 <div class="gacha-hint" id="gacha-hint">データ読込中...</div>
+<button type="button" class="gacha-setting-btn" id="gacha-setting-btn">設定</button>
 </div>
 </section>
 <section class="dex-view" id="dex-view" hidden="">
@@ -1446,7 +1708,7 @@ to { opacity: 1; }
 <button type="button" class="dex-filter-btn" id="dex-name-drawer-btn">名前一覧</button>
 <button type="button" class="dex-filter-btn" id="dex-tag-drawer-btn">タグ一覧</button>
 <div class="dex-right-btns">
-<button type="button" class="dex-filter-btn" id="dex-sort-drawer-btn">並び替え</button>
+<button type="button" class="dex-filter-btn" id="dex-sort-drawer-btn">整列</button>
 <button type="button" class="dex-reset-btn" id="reset-btn">リセット</button>
 </div>
 </div>
@@ -1507,29 +1769,53 @@ to { opacity: 1; }
 <button type="button" class="dex-modal-again" id="dex-modal-again" hidden="">もう一回引く</button>
 <button type="button" class="dex-modal-awaken" id="dex-modal-awaken" hidden="">覚醒する</button>
 <button type="button" class="dex-modal-close" id="dex-modal-close">戻る</button>
-<button type="button" class="dex-modal-reset" id="dex-modal-reset" hidden="">リセット</button>
+<button type="button" class="dex-modal-reset" id="dex-modal-reset" hidden="">売却</button>
 </div>
 </div>
-<div class="admin-modal" id="admin-pass-modal">
+<div class="img-zoom-overlay" id="img-zoom-overlay">
+<div class="img-zoom-stage" id="img-zoom-stage">
+<img class="img-zoom-target" id="img-zoom-target" alt="zoom image" draggable="false">
+</div>
+<div class="img-zoom-bar">
+<button type="button" class="img-zoom-btn" id="img-zoom-out">-</button>
+<button type="button" class="img-zoom-btn" id="img-zoom-reset">1x</button>
+<button type="button" class="img-zoom-btn" id="img-zoom-in">+</button>
+<button type="button" class="img-zoom-btn" id="img-zoom-close">閉じる</button>
+</div>
+</div>
+<div class="admin-modal" id="rates-modal">
+<div class="admin-dialog">
+<div class="admin-title">提供割合</div>
+<div class="rates-list" id="rates-list"></div>
+<div class="admin-btn-row">
+<button type="button" class="admin-btn" id="rates-close">閉じる</button>
+</div>
+</div>
+</div>
+<div class="admin-modal" id="setting-modal">
+<div class="admin-dialog">
+<div class="admin-title">排出設定</div>
+<div class="setting-tabs">
+<button type="button" class="setting-tab active" id="setting-tab-unowned">未入手</button>
+<button type="button" class="setting-tab" id="setting-tab-name">人物</button>
+<button type="button" class="setting-tab" id="setting-tab-tag">タグ</button>
+</div>
+<div class="setting-panel" id="setting-panel"></div>
+<div class="admin-btn-row">
+<button type="button" class="admin-btn" id="setting-clear">解除</button>
+<button type="button" class="admin-btn admin-btn-primary" id="setting-close">閉じる</button>
+</div>
+</div>
+</div>
+<div class="admin-modal" id="pass-modal">
 <div class="admin-dialog">
 <div class="admin-title">パスコード認証</div>
-<div class="admin-desc">管理人モードへ変更</div>
-<input type="password" inputmode="numeric" autocomplete="off" class="admin-input" id="admin-pass-input" placeholder="パスコード">
-<div class="admin-err" id="admin-pass-err"></div>
+<div class="admin-desc">全ての画像を入手し、999ptを獲得します</div>
+<input type="password" inputmode="numeric" autocomplete="off" class="admin-input" id="pass-input" placeholder="パスコード">
+<div class="admin-err" id="pass-err"></div>
 <div class="admin-btn-row">
-<button type="button" class="admin-btn" id="admin-pass-cancel">キャンセル</button>
-<button type="button" class="admin-btn admin-btn-primary" id="admin-pass-submit">認証</button>
-</div>
-</div>
-</div>
-<div class="admin-modal" id="admin-panel-modal">
-<div class="admin-dialog">
-<div class="admin-title">ゲスト</div>
-<div class="admin-desc">有効中：ガチャは未入手を優先し、一覧の詳細画面から個別にリセットできます</div>
-<div class="admin-btn-col">
-<button type="button" class="admin-btn admin-btn-primary" id="admin-unlock-all">全ての画像を取得済みにする</button>
-<button type="button" class="admin-btn admin-btn-danger" id="admin-exit-mode">ゲストモードへ変更</button>
-<button type="button" class="admin-btn" id="admin-panel-close">閉じる</button>
+<button type="button" class="admin-btn" id="pass-cancel">キャンセル</button>
+<button type="button" class="admin-btn admin-btn-primary" id="pass-submit">認証</button>
 </div>
 </div>
 </div>
@@ -1538,11 +1824,17 @@ to { opacity: 1; }
 const DATA_URL = "data.html";
 const NAME_URL = "name.html";
 const UNLOCKED_KEY = "gacha_dex_unlocked_v1";
-const ADMIN_KEY = "gacha_admin_mode_v1";
-const ADMIN_PASSCODE = "5284";
+const PT_KEY = "gacha_points_v1";
+const MAX_PT = 999;
+const PASSCODE = "5284";
 const RARITY_ORDER = ["N", "R", "SR", "SSR", "UR"];
+const PT_REWARD = { N: 1, R: 2, SR: 3, SSR: 5, UR: 10 };
+const TAG_COST = { N: 10, R: 20, SR: 30, SSR: 40, UR: 50 };
+const UNOWNED_COST = 10;
+const NAME_COST = 50;
 const DEX_PER_PAGE = 12;
 const SLASH_CH = String.fromCharCode(47);
+const PCT_CH = String.fromCharCode(37);
 const HTML_MIME = "text" + SLASH_CH + "html";
 const RAW_GITHUB_BASE = "https:" + SLASH_CH + SLASH_CH + "raw.githubusercontent.com" + SLASH_CH + "gita9yuki" + SLASH_CH + "vijin" + SLASH_CH + "main" + SLASH_CH;
 const SNS_ICON_BASE = "https:" + SLASH_CH + SLASH_CH + "livedoor.blogimg.jp" + SLASH_CH + "goigoisuu-flfhmc2p" + SLASH_CH + "imgs" + SLASH_CH;
@@ -1556,11 +1848,12 @@ const inv = (n) => Math.pow(n, -1);
 const byId = (id) => document.getElementById(id);
 const state = {
 view: "gacha",
-adminMode: false,
+points: 0,
 tagMap: {},
 tagOrder: [],
 nameMap: {},
 nameOrder: [],
+nameRankMap: new Map(),
 cards: [],
 uniqueCards: [],
 dexGroups: [],
@@ -1576,6 +1869,10 @@ dexSortKey: "no",
 dexSortDir: "asc",
 dexPage: 1,
 dexTotalPages: 1,
+bulkMode: false,
+bulkSelected: new Set(),
+gachaSetting: { mode: "none", value: "" },
+settingTab: "unowned",
 filtersDirty: true,
 availRarities: [],
 availTags: [],
@@ -1587,9 +1884,11 @@ fxFlash: byId("fx-flash"),
 fxRays: byId("fx-rays"),
 fxPillar: byId("fx-pillar"),
 auraRings: [byId("aura-ring-1"), byId("aura-ring-2"), byId("aura-ring-3"), byId("aura-ring-4")],
+ratesOpenBtn: byId("rates-open-btn"),
+bulkToggleBtn: byId("bulk-toggle-btn"),
 tabGacha: byId("tab-gacha"),
 tabDex: byId("tab-dex"),
-adminOpenBtn: byId("admin-open-btn"),
+ptDisplay: byId("pt-display"),
 statusBanner: byId("status-banner"),
 statusText: byId("status-text"),
 retryBtn: byId("retry-btn"),
@@ -1598,8 +1897,10 @@ gachaMachineBtn: byId("gacha-machine-btn"),
 gachaMachine: byId("gacha-machine"),
 gmCapsulePile: byId("gm-capsule-pile"),
 gmDial: byId("gm-dial"),
+gmCoin: byId("gm-coin"),
 gmDropCapsule: byId("gm-drop-capsule"),
 gachaHint: byId("gacha-hint"),
+gachaSettingBtn: byId("gacha-setting-btn"),
 capsuleOverlay: byId("capsule-overlay"),
 capsuleLoading: byId("capsule-loading"),
 capsuleCoreGlow: byId("capsule-core-glow"),
@@ -1644,15 +1945,28 @@ dexModalAgain: byId("dex-modal-again"),
 dexModalAwaken: byId("dex-modal-awaken"),
 dexModalClose: byId("dex-modal-close"),
 dexModalReset: byId("dex-modal-reset"),
-adminPassModal: byId("admin-pass-modal"),
-adminPassInput: byId("admin-pass-input"),
-adminPassErr: byId("admin-pass-err"),
-adminPassCancel: byId("admin-pass-cancel"),
-adminPassSubmit: byId("admin-pass-submit"),
-adminPanelModal: byId("admin-panel-modal"),
-adminUnlockAll: byId("admin-unlock-all"),
-adminExitMode: byId("admin-exit-mode"),
-adminPanelClose: byId("admin-panel-close")
+imgZoomOverlay: byId("img-zoom-overlay"),
+imgZoomStage: byId("img-zoom-stage"),
+imgZoomTarget: byId("img-zoom-target"),
+imgZoomOut: byId("img-zoom-out"),
+imgZoomReset: byId("img-zoom-reset"),
+imgZoomIn: byId("img-zoom-in"),
+imgZoomClose: byId("img-zoom-close"),
+ratesModal: byId("rates-modal"),
+ratesList: byId("rates-list"),
+ratesClose: byId("rates-close"),
+settingModal: byId("setting-modal"),
+settingTabUnowned: byId("setting-tab-unowned"),
+settingTabName: byId("setting-tab-name"),
+settingTabTag: byId("setting-tab-tag"),
+settingPanel: byId("setting-panel"),
+settingClear: byId("setting-clear"),
+settingClose: byId("setting-close"),
+passModal: byId("pass-modal"),
+passInput: byId("pass-input"),
+passErr: byId("pass-err"),
+passCancel: byId("pass-cancel"),
+passSubmit: byId("pass-submit")
 };
 const ctx = el.canvas.getContext("2d", { alpha: true });
 let particles = [];
@@ -1672,6 +1986,20 @@ let pendingAwakenCard = null;
 let modalFromGacha = false;
 let isAwakening = false;
 let fxTimers = [];
+const zoomState = {
+scale: 1,
+tx: 0,
+ty: 0,
+dragging: false,
+startX: 0,
+startY: 0,
+startTx: 0,
+startTy: 0,
+pinching: false,
+pinchDist: 0,
+pinchScale: 1,
+lastTapTime: 0
+};
 function clearFxTimers() {
 while (fxTimers.length > 0) clearTimeout(fxTimers.pop());
 }
@@ -1683,9 +2011,55 @@ return id;
 function isCardUnlocked(card) {
 return state.unlockedSet.has(card.key);
 }
-function updateAdminBtnUI() {
-el.adminOpenBtn.textContent = state.adminMode ? "管理人" : "ゲスト";
-el.adminOpenBtn.classList.toggle("is-on", state.adminMode);
+function getGachaCost() {
+const s = state.gachaSetting;
+if (s.mode === "unowned") return UNOWNED_COST;
+if (s.mode === "name" && s.value) return NAME_COST;
+if (s.mode === "tag" && s.value) {
+const r = state.tagMap[s.value] || "N";
+return TAG_COST[r] || UNOWNED_COST;
+}
+return 0;
+}
+function updatePtDisplay() {
+el.ptDisplay.textContent = state.points + "pt";
+}
+function updateGachaControlsUI() {
+const cost = getGachaCost();
+const costSuffix = cost > 0 ? "(-" + cost + "pt)" : "";
+if (gachaPhase === "idle") {
+if (state.uniqueCards.length === 0) {
+el.gachaHint.textContent = el.statusBanner.classList.contains("show") ? "読込エラー" : "データ読込中...";
+} else {
+el.gachaHint.textContent = "ガチャをタップして回す" + costSuffix;
+}
+}
+el.dexModalAgain.textContent = "もう一回引く" + costSuffix;
+const s = state.gachaSetting;
+if (s.mode === "unowned") {
+el.gachaSettingBtn.textContent = "設定: 未入手";
+el.gachaSettingBtn.classList.add("is-on");
+} else if (s.mode === "name" && s.value) {
+el.gachaSettingBtn.textContent = "設定: " + s.value;
+el.gachaSettingBtn.classList.add("is-on");
+} else if (s.mode === "tag" && s.value) {
+el.gachaSettingBtn.textContent = "設定: " + s.value;
+el.gachaSettingBtn.classList.add("is-on");
+} else {
+el.gachaSettingBtn.textContent = "設定";
+el.gachaSettingBtn.classList.remove("is-on");
+}
+}
+function addPoints(amount) {
+const next = Math.min(MAX_PT, Math.max(0, state.points + Math.max(0, amount)));
+state.points = next;
+savePoints();
+}
+function savePoints() {
+updatePtDisplay();
+try {
+localStorage.setItem(PT_KEY, String(state.points));
+} catch (e) {}
 }
 function loadSaveData() {
 state.unlockedSet.clear();
@@ -1699,21 +2073,22 @@ if (typeof arr[i] === "string" && arr[i]) state.unlockedSet.add(arr[i]);
 }
 }
 }
-state.adminMode = localStorage.getItem(ADMIN_KEY) === "1";
-} catch (e) {}
-updateAdminBtnUI();
+const rawPt = Number(localStorage.getItem(PT_KEY));
+if (Number.isFinite(rawPt) && rawPt >= 0) {
+state.points = Math.min(MAX_PT, Math.floor(rawPt));
+} else {
+state.points = 0;
+}
+} catch (e) {
+state.points = 0;
+}
+updatePtDisplay();
 state.filtersDirty = true;
 }
 function saveUnlocked() {
 state.filtersDirty = true;
 try {
 localStorage.setItem(UNLOCKED_KEY, JSON.stringify(Array.from(state.unlockedSet)));
-} catch (e) {}
-}
-function saveAdminMode() {
-updateAdminBtnUI();
-try {
-localStorage.setItem(ADMIN_KEY, state.adminMode ? "1" : "0");
 } catch (e) {}
 }
 function resizeCanvas() {
@@ -1893,6 +2268,14 @@ if (exact !== null && (minVal === null || exact < minVal)) minVal = exact;
 }
 }
 return minVal;
+}
+function getCardNameRank(card) {
+let minRank = 999999;
+for (let i = 0; i < card.names.length; i += 1) {
+const r = state.nameRankMap.get(card.names[i]);
+if (r !== undefined && r < minRank) minRank = r;
+}
+return minRank;
 }
 function parseDaySortValue(dayStr) {
 const s = String(dayStr || "").trim().split(SLASH_CH).join("-").split(".").join("-").split("年").join("-").split("月").join("-").split("日").join("");
@@ -2145,6 +2528,15 @@ return g.cards[idx + 1];
 }
 return null;
 }
+function findLockedNextAwaken(card) {
+const g = state.groupMap.get(card.groupKey || card.key);
+if (!g || g.cards.length <= 1) return null;
+const idx = g.cards.findIndex((c) => c.key === card.key);
+if (idx >= 0 && idx + 1 < g.cards.length && !isCardUnlocked(g.cards[idx + 1])) {
+return g.cards[idx + 1];
+}
+return null;
+}
 function formatCardHeaderMeta(card) {
 const nameParts = [];
 const jobs = [];
@@ -2180,7 +2572,18 @@ el.tabGacha.classList.toggle("active", isGacha);
 el.tabDex.classList.toggle("active", !isGacha);
 el.gachaView.hidden = !isGacha;
 el.dexView.hidden = isGacha;
-if (!isGacha) updateDexUI();
+el.ratesOpenBtn.hidden = !isGacha;
+el.bulkToggleBtn.hidden = isGacha;
+if (isGacha) {
+if (state.bulkMode) {
+state.bulkMode = false;
+state.bulkSelected.clear();
+el.bulkToggleBtn.classList.remove("is-active");
+}
+updateGachaControlsUI();
+} else {
+updateDexUI();
+}
 }
 async function fetchTextWithFallback(relName) {
 const primaryUrl = new URL(relName, location.href).href;
@@ -2222,25 +2625,30 @@ state.tagMap = parsedData.tagMap;
 state.tagOrder = parsedData.tagOrder;
 state.nameMap = parsedName.nameMap;
 state.nameOrder = parsedName.nameOrder;
+state.nameRankMap = new Map();
+for (let i = 0; i < state.nameOrder.length; i += 1) {
+state.nameRankMap.set(state.nameOrder[i], i);
+}
 state.cards = allCards;
 buildUniqueCards();
 el.gachaHint.hidden = false;
-el.gachaHint.textContent = "ガチャをタップして回す";
+updateGachaControlsUI();
 updateDexUI();
 } catch (err) {
 state.tagMap = {};
 state.tagOrder = [];
 state.nameMap = {};
 state.nameOrder = [];
+state.nameRankMap = new Map();
 state.cards = [];
 state.uniqueCards = [];
 state.dexGroups = [];
 state.groupMap = new Map();
 state.filtersDirty = true;
 el.gachaHint.hidden = false;
-el.gachaHint.textContent = "読込エラー";
-updateDexUI();
 showError(err && err.message ? err.message : "データの読み込みに失敗しました。");
+updateGachaControlsUI();
+updateDexUI();
 }
 }
 function preloadCardImage(src, timeoutMs) {
@@ -2795,11 +3203,29 @@ el.modalTitle.title = card.title;
 el.modalTitle.href = card.link;
 setCardMetaVisibility(showMeta);
 }
+function applyModalBadge(opts, card, unlocked) {
+if (!unlocked) {
+el.modalNewBadge.hidden = true;
+return;
+}
+if (opts.badgeText) {
+el.modalNewBadge.textContent = opts.badgeText;
+el.modalNewBadge.className = "card-new-badge " + (opts.badgeClass || "");
+el.modalNewBadge.hidden = false;
+return;
+}
+if (opts.isNew) {
+el.modalNewBadge.textContent = "NEW";
+el.modalNewBadge.className = "card-new-badge";
+el.modalNewBadge.hidden = false;
+return;
+}
+el.modalNewBadge.hidden = true;
+}
 function openCardModal(card, options) {
 const opts = options || {};
 const unlocked = opts.forceUnlocked ? true : isCardUnlocked(card);
 const showAgain = !!opts.fromGacha;
-const showNew = !!(unlocked && opts.isNew);
 const triggerFx = !!opts.playFx;
 let awakenTarget = opts.awakenTarget || null;
 if (!showAgain && unlocked && !awakenTarget) awakenTarget = findUnlockedNextAwaken(card);
@@ -2818,8 +3244,9 @@ el.modalImg.onerror = null;
 el.modalImgFallback.hidden = true;
 el.dexModalAgain.hidden = !showAgain;
 el.dexModalAwaken.hidden = !awakenTarget;
-el.dexModalReset.hidden = !(!showAgain && unlocked && state.adminMode);
-el.modalNewBadge.hidden = !showNew;
+el.dexModalReset.hidden = !(!showAgain && unlocked);
+applyModalBadge(opts, card, unlocked);
+updateGachaControlsUI();
 if (unlocked) {
 applyModalTextData(card, true, true);
 el.modalMedia.classList.remove("is-locked");
@@ -2911,38 +3338,77 @@ el.modalMedia.classList.remove("is-locked");
 el.dexModal.classList.remove("open");
 if (state.view === "dex") updateDexUI();
 }
+function getGachaPool() {
+const s = state.gachaSetting;
+if (s.mode === "unowned") {
+return state.uniqueCards.filter((c) => !isCardUnlocked(c));
+}
+if (s.mode === "name" && s.value) {
+return state.uniqueCards.filter((c) => c.names.includes(s.value));
+}
+if (s.mode === "tag" && s.value) {
+return state.uniqueCards.filter((c) => c.allTags.includes(s.value));
+}
+return state.uniqueCards;
+}
 function pickGachaDraw() {
-if (state.dexGroups.length === 0) return { error: "カードデータがまだ読み込まれていません。" };
-let pool = state.dexGroups;
-if (state.adminMode) {
-const unowned = [];
-for (let i = 0; i < state.dexGroups.length; i += 1) {
-const g = state.dexGroups[i];
-if (g.cards.some((c) => !isCardUnlocked(c))) unowned.push(g);
+if (state.uniqueCards.length === 0) return { error: "カードデータがまだ読み込まれていません。" };
+const s = state.gachaSetting;
+const pool = getGachaPool();
+if (pool.length === 0) {
+if (s.mode === "unowned") return { error: "全ての画像を入手済みです。" };
+return { error: "選択中の条件に一致する画像がありません。" };
 }
-if (unowned.length > 0) pool = unowned;
+if ((s.mode === "name" || s.mode === "tag") && pool.every((c) => isCardUnlocked(c))) {
+const ok = window.confirm("選択中の条件の画像は全て入手済みです。このまま回しますか？");
+if (!ok) return { cancelled: true };
 }
-const group = pool[Math.floor(Math.random() * pool.length)];
-const cards = group.cards;
-let lockedIdx = -1;
-for (let i = 0; i < cards.length; i += 1) {
-if (!isCardUnlocked(cards[i])) {
-lockedIdx = i;
-break;
+const cost = getGachaCost();
+if (state.points < cost) {
+return { error: "ptが足りません。" };
 }
+if (cost > 0) {
+state.points -= cost;
+savePoints();
 }
-if (lockedIdx === 0) {
-const drawnCard = cards[0];
+const drawnCard = pool[Math.floor(Math.random() * pool.length)];
+const alreadyOwned = isCardUnlocked(drawnCard);
+if (!alreadyOwned) {
 state.unlockedSet.add(drawnCard.key);
 saveUnlocked();
-return { displayCard: drawnCard, awakenTarget: null, capsuleRarity: drawnCard.rarity, fxRarity: drawnCard.rarity, isNew: true };
+return {
+displayCard: drawnCard,
+awakenTarget: null,
+capsuleRarity: drawnCard.rarity,
+fxRarity: drawnCard.rarity,
+isNew: true,
+badgeText: "NEW",
+badgeClass: ""
+};
 }
-if (lockedIdx > 0) {
-const prevCard = cards[lockedIdx - 1];
-return { displayCard: prevCard, awakenTarget: cards[lockedIdx], capsuleRarity: prevCard.rarity, fxRarity: prevCard.rarity, isNew: false };
+const nextAwaken = findLockedNextAwaken(drawnCard);
+if (nextAwaken) {
+return {
+displayCard: drawnCard,
+awakenTarget: nextAwaken,
+capsuleRarity: drawnCard.rarity,
+fxRarity: drawnCard.rarity,
+isNew: false,
+badgeText: "覚醒可能",
+badgeClass: "badge-awaken"
+};
 }
-const repeatCard = cards[cards.length - 1];
-return { displayCard: repeatCard, awakenTarget: null, capsuleRarity: repeatCard.rarity, fxRarity: repeatCard.rarity, isNew: false };
+const reward = PT_REWARD[drawnCard.rarity] || 1;
+addPoints(reward);
+return {
+displayCard: drawnCard,
+awakenTarget: null,
+capsuleRarity: drawnCard.rarity,
+fxRarity: drawnCard.rarity,
+isNew: false,
+badgeText: "+" + reward + "pt",
+badgeClass: "badge-pt-" + drawnCard.rarity
+};
 }
 function getRarityClass(rarity) {
 const r = String(rarity || "N").toLowerCase();
@@ -2993,16 +3459,26 @@ if (rollToken !== gachaRollToken) return;
 resetCapsuleOverlayVisual();
 cancelAnims(el.gmDropCapsule);
 el.gmDropCapsule.style.opacity = "0";
-el.gachaHint.textContent = "ガチャをタップして回す";
-el.gachaHint.hidden = false;
 gachaPhase = "idle";
-openCardModal(result.displayCard, { forceUnlocked: true, fromGacha: true, awakenTarget: result.awakenTarget, playFx: true, fxRarity: result.fxRarity, isNew: result.isNew });
+updateGachaControlsUI();
+el.gachaHint.hidden = false;
+openCardModal(result.displayCard, {
+forceUnlocked: true,
+fromGacha: true,
+awakenTarget: result.awakenTarget,
+playFx: true,
+fxRarity: result.fxRarity,
+isNew: result.isNew,
+badgeText: result.badgeText,
+badgeClass: result.badgeClass
+});
 }, 740);
 }
 function startGachaRoll() {
 if (gachaPhase !== "idle") return;
 if (el.dexModal.classList.contains("open")) closeDexModal();
 const result = pickGachaDraw();
+if (result.cancelled) return;
 if (result.error) {
 alert(result.error);
 return;
@@ -3221,6 +3697,14 @@ const ra = RARITY_ORDER.indexOf(a.rarity);
 const rb = RARITY_ORDER.indexOf(b.rarity);
 return ra !== rb ? (ra - rb) * dir : a.no - b.no;
 }
+if (key === "name") {
+const na = getCardNameRank(a);
+const nb = getCardNameRank(b);
+if (na === 999999 && nb === 999999) return a.no - b.no;
+if (na === 999999) return 1;
+if (nb === 999999) return -1;
+return na !== nb ? (na - nb) * dir : a.no - b.no;
+}
 if (key === "age") {
 const aa = getCardMinAgeExact(a);
 const ab = getCardMinAgeExact(b);
@@ -3232,6 +3716,18 @@ return aa !== ab ? (aa - ab) * dir : a.no - b.no;
 return (a.no - b.no) * dir;
 });
 }
+function updateBulkControlsUI() {
+el.bulkToggleBtn.classList.toggle("is-active", state.bulkMode);
+if (state.bulkMode) {
+el.dexSortDrawerBtn.textContent = "全て";
+el.dexSortDrawerBtn.classList.remove("active");
+el.resetBtn.textContent = "売却する";
+el.dexSortDrawer.classList.remove("open");
+} else {
+el.dexSortDrawerBtn.textContent = "整列";
+el.resetBtn.textContent = "リセット";
+}
+}
 function updateDexUI() {
 refreshAvailableFilters();
 const availRarities = state.availRarities;
@@ -3240,14 +3736,24 @@ const availNames = state.availNames;
 if (state.dexFilter !== "ALL" && !availRarities.includes(state.dexFilter)) state.dexFilter = "ALL";
 state.dexTags = state.dexTags.filter((t) => availTags.includes(t));
 state.dexNames = state.dexNames.filter((n) => availNames.includes(n));
+const validKeys = new Set();
+for (let i = 0; i < state.uniqueCards.length; i += 1) {
+const c = state.uniqueCards[i];
+if (isCardUnlocked(c)) validKeys.add(c.key);
+}
+Array.from(state.bulkSelected).forEach((k) => {
+if (!validKeys.has(k)) state.bulkSelected.delete(k);
+});
+if (state.bulkMode && state.dexDrawer === "sort") state.dexDrawer = "none";
 el.dexRarityDrawer.classList.toggle("open", state.dexDrawer === "rarity");
 el.dexRarityDrawerBtn.classList.toggle("active", state.dexDrawer === "rarity");
 el.dexNameDrawer.classList.toggle("open", state.dexDrawer === "name");
 el.dexNameDrawerBtn.classList.toggle("active", state.dexDrawer === "name");
 el.dexTagDrawer.classList.toggle("open", state.dexDrawer === "tag");
 el.dexTagDrawerBtn.classList.toggle("active", state.dexDrawer === "tag");
-el.dexSortDrawer.classList.toggle("open", state.dexDrawer === "sort");
-el.dexSortDrawerBtn.classList.toggle("active", state.dexDrawer === "sort");
+el.dexSortDrawer.classList.toggle("open", !state.bulkMode && state.dexDrawer === "sort");
+el.dexSortDrawerBtn.classList.toggle("active", !state.bulkMode && state.dexDrawer === "sort");
+updateBulkControlsUI();
 const activeFrag = document.createDocumentFragment();
 if (state.dexFilter !== "ALL") {
 const rChip = document.createElement("button");
@@ -3312,8 +3818,18 @@ const galFrag = document.createDocumentFragment();
 for (let i = 0; i < pageCards.length; i += 1) {
 const card = pageCards[i];
 const unlocked = isCardUnlocked(card);
+const selected = state.bulkMode && unlocked && state.bulkSelected.has(card.key);
 const item = document.createElement("div");
-item.className = unlocked ? "dex-card theme-" + card.rarity : "dex-card in-progress theme-" + card.rarity;
+let cls = unlocked ? "dex-card theme-" + card.rarity : "dex-card in-progress theme-" + card.rarity;
+if (state.bulkMode && !unlocked) cls += " bulk-locked";
+if (selected) cls += " bulk-selected";
+item.className = cls;
+if (state.bulkMode && unlocked) {
+const check = document.createElement("div");
+check.className = "dex-bulk-check";
+check.textContent = selected ? "✓" : "";
+item.appendChild(check);
+}
 const thumbWrap = document.createElement("div");
 thumbWrap.className = "dex-thumb-wrap";
 if (unlocked) {
@@ -3348,6 +3864,13 @@ thumbWrap.appendChild(awakenHint);
 }
 item.addEventListener("click", () => {
 if (Date.now() < suppressDexClickUntil) return;
+if (state.bulkMode) {
+if (!unlocked) return;
+if (state.bulkSelected.has(card.key)) state.bulkSelected.delete(card.key);
+else state.bulkSelected.add(card.key);
+updateDexUI();
+return;
+}
 openCardModal(card, { forceUnlocked: false, fromGacha: false, playFx: false, isNew: false });
 });
 const cap = document.createElement("div");
@@ -3398,14 +3921,25 @@ span.textContent = "入手済みのレア度がありません";
 rarityFrag.appendChild(span);
 }
 el.dexRarityList.replaceChildren(rarityFrag);
+const unlockedCards = state.uniqueCards.filter((c) => isCardUnlocked(c));
+const hasNameOrTag = state.dexNames.length > 0 || state.dexTags.length > 0;
 const nameFrag = document.createDocumentFragment();
 for (let i = 0; i < availNames.length; i += 1) {
 const n = availNames[i];
+const isSelected = state.dexNames.includes(n);
+let compatible = true;
+if (!isSelected && hasNameOrTag) {
+const nextNames = state.dexNames.concat([n]);
+compatible = unlockedCards.some((c) => matchesTagAndNameFilter(c, state.dexTags, nextNames));
+}
 const btn = document.createElement("button");
 btn.type = "button";
-btn.className = "dex-tag-opt name-opt" + (state.dexNames.includes(n) ? " selected" : "");
+btn.className = "dex-tag-opt name-opt" + (isSelected ? " selected" : "") + (!compatible ? " is-disabled" : "");
 btn.textContent = n;
+btn.disabled = !compatible;
+if (compatible) {
 btn.addEventListener("click", () => toggleDexName(n));
+}
 nameFrag.appendChild(btn);
 }
 if (nameFrag.childNodes.length === 0) {
@@ -3418,11 +3952,20 @@ el.dexNameList.replaceChildren(nameFrag);
 const tagFrag = document.createDocumentFragment();
 for (let i = 0; i < availTags.length; i += 1) {
 const t = availTags[i];
+const isSelected = state.dexTags.includes(t);
+let compatible = true;
+if (!isSelected && hasNameOrTag) {
+const nextTags = state.dexTags.concat([t]);
+compatible = unlockedCards.some((c) => matchesTagAndNameFilter(c, nextTags, state.dexNames));
+}
 const btn = document.createElement("button");
 btn.type = "button";
-btn.className = "dex-tag-opt" + (state.dexTags.includes(t) ? " selected" : "");
+btn.className = "dex-tag-opt" + (isSelected ? " selected" : "") + (!compatible ? " is-disabled" : "");
 btn.textContent = t;
+btn.disabled = !compatible;
+if (compatible) {
 btn.addEventListener("click", () => toggleDexTag(t));
+}
 tagFrag.appendChild(btn);
 }
 if (tagFrag.childNodes.length === 0) {
@@ -3433,7 +3976,12 @@ tagFrag.appendChild(span);
 }
 el.dexTagList.replaceChildren(tagFrag);
 const sortFrag = document.createDocumentFragment();
-const sortOptions = [{ key: "no", label: "No," }, { key: "rarity", label: "レア度" }, { key: "age", label: "年齢" }];
+const sortOptions = [
+{ key: "no", label: "No," },
+{ key: "rarity", label: "レア度" },
+{ key: "name", label: "名前" },
+{ key: "age", label: "年齢" }
+];
 for (let i = 0; i < sortOptions.length; i += 1) {
 const opt = sortOptions[i];
 const btn = document.createElement("button");
@@ -3512,42 +4060,316 @@ updateDexUI();
 frag.appendChild(nextBtn);
 el.dexPager.replaceChildren(frag);
 }
-function openAdminEntry() {
-if (state.adminMode) {
-el.adminPanelModal.classList.add("open");
+function openRatesModal() {
+const frag = document.createDocumentFragment();
+const total = state.uniqueCards.length;
+const counts = { N: 0, R: 0, SR: 0, SSR: 0, UR: 0 };
+for (let i = 0; i < total; i += 1) {
+const r = state.uniqueCards[i].rarity;
+if (counts[r] !== undefined) counts[r] += 1;
+}
+for (let i = 0; i < RARITY_ORDER.length; i += 1) {
+const r = RARITY_ORDER[i];
+const row = document.createElement("div");
+row.className = "rates-row theme-" + r;
+const left = document.createElement("span");
+left.textContent = r;
+const right = document.createElement("span");
+if (total > 0) {
+const pct = ((counts[r] * inv(total)) * 100).toFixed(2);
+right.textContent = pct + PCT_CH;
+} else {
+right.textContent = "-";
+}
+row.appendChild(left);
+row.appendChild(right);
+frag.appendChild(row);
+}
+el.ratesList.replaceChildren(frag);
+el.ratesModal.classList.add("open");
+}
+function closeRatesModal() {
+el.ratesModal.classList.remove("open");
+}
+function renderSettingPanel() {
+refreshAvailableFilters();
+el.settingTabUnowned.classList.toggle("active", state.settingTab === "unowned");
+el.settingTabName.classList.toggle("active", state.settingTab === "name");
+el.settingTabTag.classList.toggle("active", state.settingTab === "tag");
+const frag = document.createDocumentFragment();
+if (state.settingTab === "unowned") {
+const btn = document.createElement("button");
+btn.type = "button";
+const selected = state.gachaSetting.mode === "unowned";
+btn.className = "setting-unowned-btn" + (selected ? " is-selected" : "");
+btn.textContent = selected ? "未入手のみ排出中" : "未入手のみ排出にする";
+btn.addEventListener("click", () => {
+if (selected) state.gachaSetting = { mode: "none", value: "" };
+else state.gachaSetting = { mode: "unowned", value: "" };
+updateGachaControlsUI();
+renderSettingPanel();
+});
+frag.appendChild(btn);
+} else if (state.settingTab === "name") {
+const list = document.createElement("div");
+list.className = "setting-chip-list";
+if (state.availNames.length === 0) {
+const info = document.createElement("span");
+info.className = "dex-page-info";
+info.textContent = "入手済みの人物がいません";
+list.appendChild(info);
+} else {
+for (let i = 0; i < state.availNames.length; i += 1) {
+const n = state.availNames[i];
+const btn = document.createElement("button");
+btn.type = "button";
+const selected = state.gachaSetting.mode === "name" && state.gachaSetting.value === n;
+btn.className = "setting-chip theme-UR" + (selected ? " is-selected" : "");
+btn.textContent = n;
+btn.addEventListener("click", () => {
+if (selected) state.gachaSetting = { mode: "none", value: "" };
+else state.gachaSetting = { mode: "name", value: n };
+updateGachaControlsUI();
+renderSettingPanel();
+});
+list.appendChild(btn);
+}
+}
+frag.appendChild(list);
+} else if (state.settingTab === "tag") {
+const list = document.createElement("div");
+list.className = "setting-chip-list";
+if (state.availTags.length === 0) {
+const info = document.createElement("span");
+info.className = "dex-page-info";
+info.textContent = "入手済みのタグがいません";
+list.appendChild(info);
+} else {
+for (let i = 0; i < state.availTags.length; i += 1) {
+const t = state.availTags[i];
+const rarity = state.tagMap[t] || "N";
+const btn = document.createElement("button");
+btn.type = "button";
+const selected = state.gachaSetting.mode === "tag" && state.gachaSetting.value === t;
+btn.className = "setting-chip theme-" + rarity + (selected ? " is-selected" : "");
+btn.textContent = t;
+btn.addEventListener("click", () => {
+if (selected) state.gachaSetting = { mode: "none", value: "" };
+else state.gachaSetting = { mode: "tag", value: t };
+updateGachaControlsUI();
+renderSettingPanel();
+});
+list.appendChild(btn);
+}
+}
+frag.appendChild(list);
+}
+el.settingPanel.replaceChildren(frag);
+}
+function openSettingModal() {
+if (state.gachaSetting.mode === "name") state.settingTab = "name";
+else if (state.gachaSetting.mode === "tag") state.settingTab = "tag";
+else state.settingTab = "unowned";
+renderSettingPanel();
+el.settingModal.classList.add("open");
+}
+function closeSettingModal() {
+el.settingModal.classList.remove("open");
+}
+function openPassModal() {
+el.passInput.value = "";
+el.passErr.textContent = "";
+el.passModal.classList.add("open");
+setTimeout(() => el.passInput.focus(), 40);
+}
+function closePassModal() {
+el.passModal.classList.remove("open");
+el.passErr.textContent = "";
+}
+function submitPass() {
+const val = el.passInput.value.trim();
+if (val === PASSCODE) {
+if (state.uniqueCards.length === 0) {
+el.passErr.textContent = "カードデータがまだ読み込まれていません";
 return;
 }
-el.adminPassInput.value = "";
-el.adminPassErr.textContent = "";
-el.adminPassModal.classList.add("open");
-setTimeout(() => el.adminPassInput.focus(), 40);
+for (let i = 0; i < state.uniqueCards.length; i += 1) {
+state.unlockedSet.add(state.uniqueCards[i].key);
 }
-function closeAdminPassModal() {
-el.adminPassModal.classList.remove("open");
-el.adminPassErr.textContent = "";
-}
-function closeAdminPanelModal() {
-el.adminPanelModal.classList.remove("open");
-}
-function submitAdminPass() {
-const val = el.adminPassInput.value.trim();
-if (val === ADMIN_PASSCODE) {
-closeAdminPassModal();
-state.adminMode = true;
-saveAdminMode();
-if (el.dexModal.classList.contains("open") && state.currentModalCard && !modalFromGacha && isCardUnlocked(state.currentModalCard)) {
-el.dexModalReset.hidden = false;
-}
-el.adminPanelModal.classList.add("open");
+state.points = MAX_PT;
+saveUnlocked();
+savePoints();
+updateDexUI();
+closePassModal();
+alert("全ての画像を入手し、999ptを獲得しました。");
 } else {
-el.adminPassErr.textContent = "パスコードが違います";
-el.adminPassInput.value = "";
-el.adminPassInput.focus();
+el.passErr.textContent = "パスコードが違います";
+el.passInput.value = "";
+el.passInput.focus();
 }
 }
+function applyZoomTransform() {
+el.imgZoomTarget.style.transform = "translate(" + zoomState.tx.toFixed(1) + "px, " + zoomState.ty.toFixed(1) + "px) scale(" + zoomState.scale.toFixed(3) + ")";
+el.imgZoomReset.textContent = zoomState.scale.toFixed(1) + "x";
+}
+function resetZoom() {
+zoomState.scale = 1;
+zoomState.tx = 0;
+zoomState.ty = 0;
+applyZoomTransform();
+}
+function openImgZoom(src) {
+if (!src || src === "#") return;
+el.imgZoomTarget.referrerPolicy = "no-referrer";
+el.imgZoomTarget.src = src;
+resetZoom();
+el.imgZoomOverlay.classList.add("open");
+}
+function closeImgZoom() {
+el.imgZoomOverlay.classList.remove("open");
+el.imgZoomTarget.removeAttribute("src");
+resetZoom();
+}
+function getTouchDist(t1, t2) {
+return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+}
+el.modalImg.addEventListener("click", (e) => {
+e.stopPropagation();
+if (el.modalMedia.classList.contains("is-locked")) return;
+if (el.modalImg.src) openImgZoom(el.modalImg.src);
+});
+el.imgZoomClose.addEventListener("click", closeImgZoom);
+el.imgZoomReset.addEventListener("click", resetZoom);
+el.imgZoomIn.addEventListener("click", () => {
+zoomState.scale = Math.min(4, zoomState.scale + 0.5);
+applyZoomTransform();
+});
+el.imgZoomOut.addEventListener("click", () => {
+zoomState.scale = Math.max(1, zoomState.scale - 0.5);
+if (zoomState.scale <= 1) { zoomState.tx = 0; zoomState.ty = 0; }
+applyZoomTransform();
+});
+el.imgZoomStage.addEventListener("wheel", (e) => {
+e.preventDefault();
+const delta = e.deltaY < 0 ? 0.25 : -0.25;
+zoomState.scale = Math.min(4, Math.max(1, zoomState.scale + delta));
+if (zoomState.scale <= 1) { zoomState.tx = 0; zoomState.ty = 0; }
+applyZoomTransform();
+}, { passive: false });
+el.imgZoomStage.addEventListener("touchstart", (e) => {
+if (e.touches.length === 2) {
+zoomState.pinching = true;
+zoomState.dragging = false;
+zoomState.pinchDist = getTouchDist(e.touches[0], e.touches[1]);
+zoomState.pinchScale = zoomState.scale;
+} else if (e.touches.length === 1) {
+const now = Date.now();
+if (now - zoomState.lastTapTime < 280) {
+if (zoomState.scale > 1.1) {
+resetZoom();
+} else {
+zoomState.scale = 2.5;
+applyZoomTransform();
+}
+zoomState.lastTapTime = 0;
+return;
+}
+zoomState.lastTapTime = now;
+if (zoomState.scale > 1) {
+zoomState.dragging = true;
+zoomState.startX = e.touches[0].clientX;
+zoomState.startY = e.touches[0].clientY;
+zoomState.startTx = zoomState.tx;
+zoomState.startTy = zoomState.ty;
+}
+}
+}, { passive: true });
+el.imgZoomStage.addEventListener("touchmove", (e) => {
+if (zoomState.pinching && e.touches.length === 2) {
+e.preventDefault();
+const dist = getTouchDist(e.touches[0], e.touches[1]);
+if (zoomState.pinchDist > 0) {
+zoomState.scale = Math.min(4, Math.max(1, zoomState.pinchScale * dist * inv(zoomState.pinchDist)));
+if (zoomState.scale <= 1) { zoomState.tx = 0; zoomState.ty = 0; }
+applyZoomTransform();
+}
+} else if (zoomState.dragging && e.touches.length === 1) {
+e.preventDefault();
+zoomState.tx = zoomState.startTx + (e.touches[0].clientX - zoomState.startX);
+zoomState.ty = zoomState.startTy + (e.touches[0].clientY - zoomState.startY);
+applyZoomTransform();
+}
+}, { passive: false });
+el.imgZoomStage.addEventListener("touchend", (e) => {
+if (e.touches.length < 2) zoomState.pinching = false;
+if (e.touches.length === 0) zoomState.dragging = false;
+}, { passive: true });
+el.imgZoomStage.addEventListener("pointerdown", (e) => {
+if (e.pointerType !== "mouse" || zoomState.scale <= 1) return;
+zoomState.dragging = true;
+zoomState.startX = e.clientX;
+zoomState.startY = e.clientY;
+zoomState.startTx = zoomState.tx;
+zoomState.startTy = zoomState.ty;
+}, { passive: true });
+window.addEventListener("pointermove", (e) => {
+if (!zoomState.dragging || e.pointerType !== "mouse") return;
+zoomState.tx = zoomState.startTx + (e.clientX - zoomState.startX);
+zoomState.ty = zoomState.startTy + (e.clientY - zoomState.startY);
+applyZoomTransform();
+}, { passive: true });
+window.addEventListener("pointerup", (e) => {
+if (e.pointerType === "mouse") zoomState.dragging = false;
+}, { passive: true });
+el.imgZoomStage.addEventListener("dblclick", () => {
+if (zoomState.scale > 1.1) resetZoom();
+else {
+zoomState.scale = 2.5;
+applyZoomTransform();
+}
+});
+el.ratesOpenBtn.addEventListener("click", openRatesModal);
+el.ratesClose.addEventListener("click", closeRatesModal);
+el.ratesModal.addEventListener("click", (e) => {
+if (e.target === el.ratesModal) closeRatesModal();
+});
+el.bulkToggleBtn.addEventListener("click", () => {
+state.bulkMode = !state.bulkMode;
+if (!state.bulkMode) state.bulkSelected.clear();
+updateDexUI();
+});
 el.tabGacha.addEventListener("click", () => setView("gacha"));
 el.tabDex.addEventListener("click", () => setView("dex"));
-el.gachaMachineBtn.addEventListener("click", startGachaRoll);
+el.gmCoin.addEventListener("click", (e) => {
+e.stopPropagation();
+e.preventDefault();
+openPassModal();
+});
+el.gmCoin.addEventListener("keydown", (e) => {
+if (e.key === "Enter" || e.key === " ") {
+e.stopPropagation();
+e.preventDefault();
+openPassModal();
+}
+});
+el.gachaMachineBtn.addEventListener("click", (e) => {
+if (e.target && e.target.closest("#gm-coin")) return;
+startGachaRoll();
+});
+el.gachaHint.addEventListener("click", startGachaRoll);
+el.gachaSettingBtn.addEventListener("click", openSettingModal);
+el.settingTabUnowned.addEventListener("click", () => { state.settingTab = "unowned"; renderSettingPanel(); });
+el.settingTabName.addEventListener("click", () => { state.settingTab = "name"; renderSettingPanel(); });
+el.settingTabTag.addEventListener("click", () => { state.settingTab = "tag"; renderSettingPanel(); });
+el.settingClear.addEventListener("click", () => {
+state.gachaSetting = { mode: "none", value: "" };
+updateGachaControlsUI();
+renderSettingPanel();
+});
+el.settingClose.addEventListener("click", closeSettingModal);
+el.settingModal.addEventListener("click", (e) => {
+if (e.target === el.settingModal) closeSettingModal();
+});
 el.dexModalAwaken.addEventListener("click", triggerAwaken);
 el.dexModalAgain.addEventListener("click", () => {
 closeDexModal();
@@ -3557,9 +4379,11 @@ setTimeout(startGachaRoll, 80);
 el.dexModalClose.addEventListener("click", closeDexModal);
 el.dexModalReset.addEventListener("click", () => {
 const target = state.currentModalCard;
-if (!target || !state.adminMode || !isCardUnlocked(target)) return;
-if (window.confirm("No," + target.no + " を未入手状態に戻しますか？")) {
+if (!target || !isCardUnlocked(target)) return;
+const reward = PT_REWARD[target.rarity] || 1;
+if (window.confirm("No," + target.no + " を売却して +" + reward + "pt を獲得しますか？")) {
 state.unlockedSet.delete(target.key);
+addPoints(reward);
 saveUnlocked();
 updateDexUI();
 openCardModal(target, { forceUnlocked: false, fromGacha: false, playFx: false, isNew: false });
@@ -3583,12 +4407,64 @@ window.addEventListener("pointercancel", onDexGalleryPointerCancel, { passive: t
 el.dexRarityDrawerBtn.addEventListener("click", () => { state.dexDrawer = state.dexDrawer === "rarity" ? "none" : "rarity"; updateDexUI(); });
 el.dexNameDrawerBtn.addEventListener("click", () => { state.dexDrawer = state.dexDrawer === "name" ? "none" : "name"; updateDexUI(); });
 el.dexTagDrawerBtn.addEventListener("click", () => { state.dexDrawer = state.dexDrawer === "tag" ? "none" : "tag"; updateDexUI(); });
-el.dexSortDrawerBtn.addEventListener("click", () => { state.dexDrawer = state.dexDrawer === "sort" ? "none" : "sort"; updateDexUI(); });
+el.dexSortDrawerBtn.addEventListener("click", () => {
+if (state.bulkMode) {
+for (let i = 0; i < state.uniqueCards.length; i += 1) {
+const c = state.uniqueCards[i];
+if (isCardUnlocked(c)) state.bulkSelected.add(c.key);
+}
+updateDexUI();
+return;
+}
+state.dexDrawer = state.dexDrawer === "sort" ? "none" : "sort";
+updateDexUI();
+});
 el.resetBtn.addEventListener("click", () => {
-if (window.confirm("獲得済みの画像データをリセットしますか？")) {
+if (state.bulkMode) {
+const keys = Array.from(state.bulkSelected);
+if (keys.length === 0) {
+alert("売却する画像を選択してください。");
+return;
+}
+let totalGain = 0;
+let sellCount = 0;
+const keyMap = new Map();
+for (let i = 0; i < state.uniqueCards.length; i += 1) {
+keyMap.set(state.uniqueCards[i].key, state.uniqueCards[i]);
+}
+for (let i = 0; i < keys.length; i += 1) {
+const c = keyMap.get(keys[i]);
+if (c && isCardUnlocked(c)) {
+totalGain += PT_REWARD[c.rarity] || 1;
+sellCount += 1;
+}
+}
+if (sellCount === 0) {
+alert("売却できる画像がありません。");
+return;
+}
+if (window.confirm(sellCount + "枚の画像を売却して +" + totalGain + "pt を獲得しますか？")) {
+for (let i = 0; i < keys.length; i += 1) {
+const c = keyMap.get(keys[i]);
+if (c && isCardUnlocked(c)) state.unlockedSet.delete(c.key);
+}
+state.bulkSelected.clear();
+addPoints(totalGain);
+saveUnlocked();
+updateDexUI();
+alert(sellCount + "枚を売却しました。");
+}
+return;
+}
+if (window.confirm("獲得済みの画像データとptをリセットしますか？")) {
 closeDexModal();
 state.unlockedSet.clear();
+state.points = 0;
+state.gachaSetting = { mode: "none", value: "" };
+state.bulkMode = false;
+state.bulkSelected.clear();
 saveUnlocked();
+savePoints();
 state.dexFilter = "ALL";
 state.dexTags = [];
 state.dexNames = [];
@@ -3596,44 +4472,22 @@ state.dexSortKey = "no";
 state.dexSortDir = "asc";
 state.dexDrawer = "none";
 state.dexPage = 1;
+updateGachaControlsUI();
 updateDexUI();
 alert("リセットしました。");
 }
 });
-el.adminOpenBtn.addEventListener("click", openAdminEntry);
-el.adminPassCancel.addEventListener("click", closeAdminPassModal);
-el.adminPassSubmit.addEventListener("click", submitAdminPass);
-el.adminPassInput.addEventListener("keydown", (e) => {
-if (e.key === "Enter") submitAdminPass();
+el.passCancel.addEventListener("click", closePassModal);
+el.passSubmit.addEventListener("click", submitPass);
+el.passInput.addEventListener("keydown", (e) => {
+if (e.key === "Enter") submitPass();
 });
-el.adminPassModal.addEventListener("click", (e) => {
-if (e.target === el.adminPassModal) closeAdminPassModal();
-});
-el.adminUnlockAll.addEventListener("click", () => {
-if (state.uniqueCards.length === 0) {
-alert("カードデータがまだ読み込まれていません。");
-return;
-}
-for (let i = 0; i < state.uniqueCards.length; i += 1) {
-state.unlockedSet.add(state.uniqueCards[i].key);
-}
-saveUnlocked();
-updateDexUI();
-closeAdminPanelModal();
-alert("全ての画像を取得済みにしました。");
-});
-el.adminExitMode.addEventListener("click", () => {
-state.adminMode = false;
-saveAdminMode();
-el.dexModalReset.hidden = true;
-closeAdminPanelModal();
-});
-el.adminPanelClose.addEventListener("click", closeAdminPanelModal);
-el.adminPanelModal.addEventListener("click", (e) => {
-if (e.target === el.adminPanelModal) closeAdminPanelModal();
+el.passModal.addEventListener("click", (e) => {
+if (e.target === el.passModal) closePassModal();
 });
 el.retryBtn.addEventListener("click", loadAllData);
 loadSaveData();
+updateGachaControlsUI();
 updateDexUI();
 loadAllData();
 })();
