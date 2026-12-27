@@ -4055,10 +4055,11 @@ el.dexPager.replaceChildren(frag);
 }
 function openRatesModal() {
 const frag = document.createDocumentFragment();
-const total = state.uniqueCards.length;
+const pool = getGachaPool();
+const total = pool.length;
 const counts = { N: 0, R: 0, SR: 0, SSR: 0, UR: 0 };
 for (let i = 0; i < total; i += 1) {
-const r = state.uniqueCards[i].rarity;
+const r = pool[i].rarity;
 if (counts[r] !== undefined) counts[r] += 1;
 }
 for (let i = 0; i < RARITY_ORDER.length; i += 1) {
