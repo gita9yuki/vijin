@@ -1154,11 +1154,6 @@ box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
 }
 .dex-card.in-progress { opacity: 0.94; }
 .dex-card.bulk-locked { opacity: 0.45; cursor: default; }
-.dex-card.bulk-selected {
-outline: 3px solid #38bdf8;
-outline-offset: -1px;
-box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
-}
 .dex-bulk-check {
 position: absolute;
 top: 5px;
@@ -1598,25 +1593,17 @@ cursor: pointer;
 .setting-chip.theme-SR { background: linear-gradient(145deg, #dcfff4, aquamarine, #34d399); border-color: #10b981; }
 .setting-chip.theme-SSR { background: linear-gradient(135deg, #fff6b7 0px, gold 80px, #eab308 160px); border-color: #fef08a; }
 .setting-chip.theme-UR { background: linear-gradient(125deg, #ff9aa2, #ffdac1, #b5ead7, #c7ceea, #f7b2ff, #ff9aa2); border-color: #ffffff; }
-.setting-chip.is-selected {
-outline: 3px solid #38bdf8;
-outline-offset: 1px;
-}
 .setting-unowned-btn {
 appearance: none;
 align-self: center;
-border: 2px solid #60a5fa;
-background: linear-gradient(145deg, #e0f4ff, lightblue, #8ecae6);
+border: 2px solid #d4d4d8;
+background: whitesmoke;
 color: #0f172a;
 font-size: 12px;
 font-weight: 900;
 padding: 9px 24px;
 border-radius: 9999px;
 cursor: pointer;
-}
-.setting-unowned-btn.is-selected {
-outline: 3px solid #fde047;
-outline-offset: 2px;
 }
 @keyframes sheenSweep {
 from { transform: translateX(0px) rotate(24deg); opacity: 0.2; }
@@ -3340,16 +3327,17 @@ if (state.view === "dex") updateDexUI();
 }
 function getGachaPool() {
 const s = state.gachaSetting;
+const eligible = state.uniqueCards.filter((c) => getAwakenPrevCard(c) === null || isCardUnlocked(c));
 if (s.mode === "unowned") {
-return state.uniqueCards.filter((c) => !isCardUnlocked(c));
+return eligible.filter((c) => !isCardUnlocked(c));
 }
 if (s.mode === "name" && s.value) {
-return state.uniqueCards.filter((c) => c.names.includes(s.value));
+return eligible.filter((c) => c.names.includes(s.value));
 }
 if (s.mode === "tag" && s.value) {
-return state.uniqueCards.filter((c) => c.allTags.includes(s.value));
+return eligible.filter((c) => c.allTags.includes(s.value));
 }
-return state.uniqueCards;
+return eligible;
 }
 function pickGachaDraw() {
 if (state.uniqueCards.length === 0) return { error: "カードデータがまだ読み込まれていません。" };
@@ -3383,7 +3371,8 @@ capsuleRarity: drawnCard.rarity,
 fxRarity: drawnCard.rarity,
 isNew: true,
 badgeText: "NEW",
-badgeClass: ""
+badgeClass: "",
+ptReward: 0
 };
 }
 const nextAwaken = findLockedNextAwaken(drawnCard);
@@ -3395,11 +3384,11 @@ capsuleRarity: drawnCard.rarity,
 fxRarity: drawnCard.rarity,
 isNew: false,
 badgeText: "覚醒可能",
-badgeClass: "badge-awaken"
+badgeClass: "badge-awaken",
+ptReward: 0
 };
 }
 const reward = PT_REWARD[drawnCard.rarity] || 1;
-addPoints(reward);
 return {
 displayCard: drawnCard,
 awakenTarget: null,
@@ -3407,7 +3396,8 @@ capsuleRarity: drawnCard.rarity,
 fxRarity: drawnCard.rarity,
 isNew: false,
 badgeText: "+" + reward + "pt",
-badgeClass: "badge-pt-" + drawnCard.rarity
+badgeClass: "badge-pt-" + drawnCard.rarity,
+ptReward: reward
 };
 }
 function getRarityClass(rarity) {
@@ -3472,6 +3462,9 @@ isNew: result.isNew,
 badgeText: result.badgeText,
 badgeClass: result.badgeClass
 });
+if (result.ptReward > 0) {
+addPoints(result.ptReward);
+}
 }, 740);
 }
 function startGachaRoll() {
@@ -4100,14 +4093,12 @@ const frag = document.createDocumentFragment();
 if (state.settingTab === "unowned") {
 const btn = document.createElement("button");
 btn.type = "button";
-const selected = state.gachaSetting.mode === "unowned";
-btn.className = "setting-unowned-btn" + (selected ? " is-selected" : "");
-btn.textContent = selected ? "未入手のみ排出中" : "未入手のみ排出にする";
+btn.className = "setting-unowned-btn";
+btn.textContent = "未入手のみ排出にする";
 btn.addEventListener("click", () => {
-if (selected) state.gachaSetting = { mode: "none", value: "" };
-else state.gachaSetting = { mode: "unowned", value: "" };
+state.gachaSetting = { mode: "unowned", value: "" };
 updateGachaControlsUI();
-renderSettingPanel();
+closeSettingModal();
 });
 frag.appendChild(btn);
 } else if (state.settingTab === "name") {
@@ -4123,14 +4114,12 @@ for (let i = 0; i < state.availNames.length; i += 1) {
 const n = state.availNames[i];
 const btn = document.createElement("button");
 btn.type = "button";
-const selected = state.gachaSetting.mode === "name" && state.gachaSetting.value === n;
-btn.className = "setting-chip theme-UR" + (selected ? " is-selected" : "");
+btn.className = "setting-chip theme-UR";
 btn.textContent = n;
 btn.addEventListener("click", () => {
-if (selected) state.gachaSetting = { mode: "none", value: "" };
-else state.gachaSetting = { mode: "name", value: n };
+state.gachaSetting = { mode: "name", value: n };
 updateGachaControlsUI();
-renderSettingPanel();
+closeSettingModal();
 });
 list.appendChild(btn);
 }
@@ -4150,14 +4139,12 @@ const t = state.availTags[i];
 const rarity = state.tagMap[t] || "N";
 const btn = document.createElement("button");
 btn.type = "button";
-const selected = state.gachaSetting.mode === "tag" && state.gachaSetting.value === t;
-btn.className = "setting-chip theme-" + rarity + (selected ? " is-selected" : "");
+btn.className = "setting-chip theme-" + rarity;
 btn.textContent = t;
 btn.addEventListener("click", () => {
-if (selected) state.gachaSetting = { mode: "none", value: "" };
-else state.gachaSetting = { mode: "tag", value: t };
+state.gachaSetting = { mode: "tag", value: t };
 updateGachaControlsUI();
-renderSettingPanel();
+closeSettingModal();
 });
 list.appendChild(btn);
 }
